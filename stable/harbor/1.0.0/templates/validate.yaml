@@ -1,0 +1,15 @@
+{{- if not (regexMatch "^https?://[^/]+/?$" .Values.harbor.externalURL) -}}
+  {{- fail "Set the Harbor external URL to the registry origin, including http:// or https://" -}}
+{{- end -}}
+{{- if or (lt (len .Values.harbor.harborAdminPassword) 12) (eq .Values.harbor.harborAdminPassword "Harbor12345") -}}
+  {{- fail "Set a unique Harbor admin password of at least 12 characters" -}}
+{{- end -}}
+{{- if not (regexMatch "^[A-Za-z0-9]{16}$" .Values.harbor.secretKey) -}}
+  {{- fail "Set a random 16-character alphanumeric Harbor encryption key and keep it across upgrades" -}}
+{{- end -}}
+{{- if or (lt (len .Values.harbor.database.internal.password) 12) (eq .Values.harbor.database.internal.password "changeit") -}}
+  {{- fail "Set a unique Harbor database password of at least 12 characters" -}}
+{{- end -}}
+{{- if or (lt (len .Values.harbor.registry.credentials.password) 12) (eq .Values.harbor.registry.credentials.password "harbor_registry_password") -}}
+  {{- fail "Set a unique Harbor internal registry password of at least 12 characters" -}}
+{{- end -}}

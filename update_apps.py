@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -36,6 +37,13 @@ REPO_ROOT = Path(__file__).resolve().parent
 # skip_digest: if True, don't attempt to fetch an image digest
 
 APPS = [
+    {
+        "name": "harbor",
+        "path": "stable/harbor",
+        "version_source": "github_release",
+        "github_repo": "goharbor/harbor-helm",
+        "helm_repository": "https://helm.goharbor.io",
+    },
     {
         "name": "adguard-home",
         "path": "stable/adguard-home",
@@ -586,6 +594,80 @@ def update_image_block(text, key, repository, tag):
 
 # ── Main update logic ────────────────────────────────────────────────────────
 
+def update_helm_dependency(app_config, chart_version, current_app_version, version_dir,
+                           upstream_version, dry_run):
+    """Update the bundled upstream chart as a unit, including its image tags."""
+    name = app_config["name"]
+    if not re.fullmatch(r"\d+\.\d+\.\d+", upstream_version):
+        raise ValueError(f"{name}: unexpected upstream chart version {upstream_version!r}")
+
+    chart_text = (version_dir / "Chart.yaml").read_text()
+    dependency_pattern = rf"(?m)(^  - name: {re.escape(name)}\n    version: )(\d+\.\d+\.\d+)$"
+    dependency = re.search(dependency_pattern, chart_text)
+    if dependency is None:
+        raise ValueError(f"{name}: bundled Helm dependency missing from Chart.yaml")
+    def version_key(version):
+        return tuple(map(int, version.split(".")))
+
+    if version_key(upstream_version) <= version_key(dependency[2]):
+        log(f"{name}: up to date ({current_app_version}, upstream chart {dependency[2]})")
+        return None, None
+
+    new_chart_version = increment_patch(chart_version)
+    # Stage outside the catalog's version directories until validation succeeds.
+    with tempfile.TemporaryDirectory(prefix=f"{name}-update-", dir=None if dry_run else version_dir.parent) as temp:
+        staging = Path(temp)
+        subprocess.run(
+            ["helm", "pull", name, "--repo", app_config["helm_repository"],
+             "--version", upstream_version, "--destination", str(staging)],
+            check=True, timeout=90,
+        )
+        package = staging / f"{name}-{upstream_version}.tgz"
+        metadata = subprocess.run(
+            ["helm", "show", "chart", str(package)],
+            check=True, capture_output=True, text=True, timeout=30,
+        ).stdout
+        app_match = re.search(r'^appVersion:\s*["\']?(\d+\.\d+\.\d+)["\']?$', metadata, re.MULTILINE)
+        if not app_match:
+            raise ValueError(f"{name}: unexpected appVersion in upstream Helm chart")
+        app_version = app_match[1]
+        if version_key(app_version) < version_key(current_app_version):
+            raise ValueError(f"{name}: refusing application downgrade to {app_version}")
+
+        draft = staging / new_chart_version
+        shutil.copytree(version_dir, draft)
+        (draft / "charts" / f"{name}-{dependency[2]}.tgz").unlink()
+        shutil.move(package, draft / "charts" / package.name)
+        chart_text = re.sub(dependency_pattern, lambda match: match[1] + upstream_version, chart_text)
+        chart_text = re.sub(r"(?m)^version: .*$", f"version: {new_chart_version}", chart_text)
+        chart_text = re.sub(r"(?m)^appVersion: .*$", f'appVersion: "{app_version}"', chart_text)
+        (draft / "Chart.yaml").write_text(chart_text)
+
+        rendered = subprocess.run(
+            ["helm", "template", name, str(draft), "--namespace", f"ix-{name}",
+             "--kube-version", "1.29.0",
+             "--set", "harbor.externalURL=https://harbor.example.invalid",
+             "--set-string", "harbor.harborAdminPassword=validation-only-admin",
+             "--set-string", "harbor.secretKey=XxYyZz1234567890",
+             "--set-string", "harbor.database.internal.password=validation-only-db",
+             "--set-string", "harbor.registry.credentials.password=validation-only-registry"],
+            check=True, capture_output=True, text=True, timeout=60,
+        ).stdout
+        images = set(re.findall(r"""(?m)^\s+image: *["']?([^ "'\n]+)["']? *$""", rendered))
+        if not images:
+            raise ValueError(f"{name}: upstream chart rendered no container images")
+        for image in sorted(images):
+            repository, tag = image.rsplit(":", 1)
+            if image_exists(repository, tag) is not True:
+                log(f"{name}: cannot confirm image {image}; skipping", "WARN")
+                return None, None
+
+        if not dry_run:
+            draft.rename(version_dir.parent / new_chart_version)
+        log(f"{name}: upstream chart {upstream_version}, application {app_version}")
+        return name, app_version
+
+
 def update_app(app_config, dry_run=False):
     """
     Check and update a single app.
@@ -603,6 +685,10 @@ def update_app(app_config, dry_run=False):
     if not latest_version:
         log(f"{name}: could not determine latest upstream version", "WARN")
         return None, None
+
+    if "helm_repository" in app_config:
+        return update_helm_dependency(app_config, chart_version, current_app_version,
+                                      version_dir, latest_version, dry_run)
 
     if latest_version == current_app_version:
         log(f"{name}: up to date ({current_app_version})")

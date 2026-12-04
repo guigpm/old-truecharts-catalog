@@ -25406,6 +25406,29 @@
             "categories": [
                 "media"
             ]
+        },
+        "harbor": {
+            "name": "harbor",
+            "description": "Harbor container registry with optional host storage for image blobs.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://goharbor.io",
+            "location": "/home/runner/_work/catalog/catalog/stable/harbor",
+            "latest_version": "1.0.0",
+            "latest_app_version": "2.15.4",
+            "latest_human_version": "2.15.4_1.0.0",
+            "last_update": "2026-12-04 17:10:11",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>Harbor container registry with optional host storage for image blobs.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/harbor\">https://truecharts.org/charts/stable/harbor</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Harbor",
+            "sources": [],
+            "maintainers": [],
+            "icon_url": "https://raw.githubusercontent.com/goharbor/website/main/static/img/logos/harbor-icon-color.png",
+            "categories": [
+                "storage"
+            ]
         }
     },
     "system": {

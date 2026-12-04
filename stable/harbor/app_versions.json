@@ -1,0 +1,234 @@
+{
+    "1.0.0": {
+        "version": "1.0.0",
+        "human_version": "2.15.4_1.0.0",
+        "location": "/home/runner/_work/catalog/catalog/stable/harbor/1.0.0",
+        "last_update": "2026-12-04 17:05:16",
+        "healthy": true,
+        "supported": true,
+        "healthy_error": null,
+        "required_features": [],
+        "chart_metadata": {
+            "apiVersion": "v2",
+            "name": "harbor",
+            "description": "Harbor container registry with optional host storage for image blobs.",
+            "version": "1.0.0",
+            "appVersion": "2.15.4",
+            "type": "application",
+            "home": "https://goharbor.io",
+            "icon": "https://raw.githubusercontent.com/goharbor/website/main/static/img/logos/harbor-icon-color.png",
+            "kubeVersion": ">=1.24.0-0",
+            "sources": [
+                "https://github.com/goharbor/harbor",
+                "https://github.com/goharbor/harbor-helm"
+            ],
+            "dependencies": [
+                {
+                    "name": "harbor",
+                    "version": "1.19.4",
+                    "repository": "https://helm.goharbor.io"
+                }
+            ]
+        },
+        "schema": {
+            "groups": [
+                {
+                    "name": "Harbor",
+                    "description": "Registry URL and credentials."
+                },
+                {
+                    "name": "Storage",
+                    "description": "Choose where Harbor stores image layers."
+                }
+            ],
+            "questions": [
+                {
+                    "variable": "harbor",
+                    "label": "Harbor",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "externalURL",
+                                "label": "External URL (including scheme and port if needed)",
+                                "schema": {
+                                    "type": "string",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "harborAdminPassword",
+                                "label": "Initial admin password (12+ characters)",
+                                "schema": {
+                                    "type": "string",
+                                    "required": true,
+                                    "private": true
+                                }
+                            },
+                            {
+                                "variable": "secretKey",
+                                "label": "Encryption key (16 random letters or digits)",
+                                "schema": {
+                                    "type": "string",
+                                    "required": true,
+                                    "private": true
+                                }
+                            },
+                            {
+                                "variable": "database",
+                                "label": "Database",
+                                "schema": {
+                                    "type": "dict",
+                                    "attrs": [
+                                        {
+                                            "variable": "internal",
+                                            "label": "Internal database",
+                                            "schema": {
+                                                "type": "dict",
+                                                "attrs": [
+                                                    {
+                                                        "variable": "password",
+                                                        "label": "Database password (12+ characters)",
+                                                        "schema": {
+                                                            "type": "string",
+                                                            "required": true,
+                                                            "private": true
+                                                        }
+                                                    }
+                                                ],
+                                                "additional_attrs": true
+                                            }
+                                        }
+                                    ],
+                                    "additional_attrs": true
+                                }
+                            },
+                            {
+                                "variable": "registry",
+                                "label": "Registry",
+                                "schema": {
+                                    "type": "dict",
+                                    "attrs": [
+                                        {
+                                            "variable": "credentials",
+                                            "label": "Internal registry credentials",
+                                            "schema": {
+                                                "type": "dict",
+                                                "attrs": [
+                                                    {
+                                                        "variable": "password",
+                                                        "label": "Registry password (12+ characters)",
+                                                        "schema": {
+                                                            "type": "string",
+                                                            "required": true,
+                                                            "private": true
+                                                        }
+                                                    }
+                                                ],
+                                                "additional_attrs": true
+                                            }
+                                        }
+                                    ],
+                                    "additional_attrs": true
+                                }
+                            },
+                            {
+                                "variable": "expose",
+                                "label": "Network",
+                                "schema": {
+                                    "type": "dict",
+                                    "attrs": [
+                                        {
+                                            "variable": "nodePort",
+                                            "label": "NodePort",
+                                            "schema": {
+                                                "type": "dict",
+                                                "attrs": [
+                                                    {
+                                                        "variable": "ports",
+                                                        "label": "Ports",
+                                                        "schema": {
+                                                            "type": "dict",
+                                                            "attrs": [
+                                                                {
+                                                                    "variable": "http",
+                                                                    "label": "HTTP",
+                                                                    "schema": {
+                                                                        "type": "dict",
+                                                                        "attrs": [
+                                                                            {
+                                                                                "variable": "nodePort",
+                                                                                "label": "HTTP NodePort",
+                                                                                "schema": {
+                                                                                    "type": "int",
+                                                                                    "default": 30080,
+                                                                                    "min": 30000,
+                                                                                    "max": 32767
+                                                                                }
+                                                                            }
+                                                                        ],
+                                                                        "additional_attrs": true
+                                                                    }
+                                                                }
+                                                            ],
+                                                            "additional_attrs": true
+                                                        }
+                                                    }
+                                                ],
+                                                "additional_attrs": true
+                                            }
+                                        }
+                                    ],
+                                    "additional_attrs": true
+                                }
+                            }
+                        ],
+                        "additional_attrs": true
+                    },
+                    "group": "Harbor"
+                },
+                {
+                    "variable": "registryStorage",
+                    "label": "Image storage",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "hostPath",
+                                "label": "Registry Host Path (empty uses a PVC)",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "size",
+                                "label": "Registry volume size (e.g. 50Gi)",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "50Gi",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "storageClass",
+                                "label": "Storage class for the registry PVC",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "openebs-zfspv-default",
+                                    "required": true
+                                }
+                            }
+                        ],
+                        "additional_attrs": true
+                    },
+                    "group": "Storage"
+                }
+            ]
+        },
+        "app_metadata": null,
+        "app_readme": "<p>Harbor OCI registry for TrueNAS SCALE 24.04 with optional Host Path for image blobs.</p>",
+        "detailed_readme": "<p>Configure the external URL, passwords and registry storage before installation.</p>",
+        "changelog": "<p>Initial Harbor 2.15.4 chart.</p>"
+    }
+}

@@ -51,6 +51,13 @@ def load_chart_yaml(chart_path: Path) -> Dict[str, Any]:
             m = re.search(rf"^{key}:\s*(.+)$", text, re.MULTILINE)
             if m:
                 result[key] = m.group(1).strip().strip('"\'')
+        # The Harbor wrapper uses the standard indented dependency block.
+        match = re.search(
+            r"^dependencies:\n  - name: (\S+)\n    version: (\S+)\n    repository: (\S+)$",
+            text, re.MULTILINE,
+        )
+        if match:
+            result["dependencies"] = [dict(zip(("name", "version", "repository"), match.groups()))]
         return result
 
 
@@ -187,6 +194,9 @@ def process_app(
             app_version=app_version,
             location_base=location_base,
         )
+
+        if "dependencies" in chart_data and "chart_metadata" in entry:
+            entry["chart_metadata"]["dependencies"] = chart_data["dependencies"]
 
         if dry_run:
             logger.info(f"[DRY RUN] Would add {app_name}/{ver} (appVersion={app_version})")

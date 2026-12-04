@@ -1,0 +1,39 @@
+registryStorage:
+  hostPath: ""
+  size: 50Gi
+  storageClass: openebs-zfspv-default
+
+harbor:
+  expose:
+    type: nodePort
+    tls:
+      enabled: false
+    nodePort:
+      name: harbor
+      ports:
+        http:
+          nodePort: 30080
+  externalURL: ""
+  harborAdminPassword: ""
+  secretKey: ""
+  updateStrategy:
+    type: Recreate
+  persistence:
+    persistentVolumeClaim:
+      registry:
+        existingClaim: harbor-image-data
+      jobservice:
+        jobLog:
+          storageClass: openebs-zfspv-default
+      database:
+        storageClass: openebs-zfspv-default
+      redis:
+        storageClass: openebs-zfspv-default
+      trivy:
+        storageClass: openebs-zfspv-default
+  database:
+    internal:
+      password: ""
+  registry:
+    credentials:
+      password: ""

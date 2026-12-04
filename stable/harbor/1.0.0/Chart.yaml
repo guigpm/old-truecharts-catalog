@@ -1,0 +1,16 @@
+apiVersion: v2
+name: harbor
+description: Harbor container registry with optional host storage for image blobs.
+version: 1.0.0
+appVersion: "2.15.4"
+type: application
+home: https://goharbor.io
+icon: https://raw.githubusercontent.com/goharbor/website/main/static/img/logos/harbor-icon-color.png
+kubeVersion: ">=1.24.0-0"
+sources:
+  - https://github.com/goharbor/harbor
+  - https://github.com/goharbor/harbor-helm
+dependencies:
+  - name: harbor
+    version: 1.19.4
+    repository: https://helm.goharbor.io

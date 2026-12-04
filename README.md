@@ -23,6 +23,7 @@ A daily GitHub Actions cron job ([`update_apps.py`](update_apps.py)):
 
 | App | Source |
 |-----|--------|
+| Harbor | Official Harbor Helm chart from helm.goharbor.io |
 | AdGuard Home (0.x) | docker.io/adguard/adguardhome |
 | Cloudflared | docker.io/cloudflare/cloudflared |
 | Jellyfin (10.x) | ghcr.io/jellyfin/jellyfin |
@@ -51,6 +52,22 @@ pending review of the [database changes in Jellyfin 12](https://github.com/jelly
 Radarr, Sonarr, Prowlarr, and Lidarr use `rolling` image tags and auto-update via container restart.
 
 The catalog also contains **740+ other stable apps** from the original TrueCharts archive (not auto-updated).
+
+### Harbor registry storage
+
+Install `harbor` from the `stable` train. Set the registry's external URL and
+credentials. The default HTTP NodePort is `30080`. Use a TLS reverse proxy for
+HTTPS access.
+
+In **Registry Host Path**, select a dedicated directory such as
+`/mnt/tank/harbor/images`, with write access for UID/GID 10000. Leave the
+field empty to use a PVC. The chosen path stores image blobs and separate
+PVCs store PostgreSQL, Valkey, and other state. Keep the same path and
+credentials across upgrades.
+
+The daily workflow updates the bundled upstream chart as a unit, renders it,
+and checks its container images before publishing a new catalog version.
+The [Harbor app guide](stable/harbor/1.0.0/app-readme.md) describes the form.
 
 ## Setup
 

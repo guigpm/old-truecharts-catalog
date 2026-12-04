@@ -1,0 +1,49 @@
+{{- $storage := .Values.registryStorage -}}
+{{- $name := "harbor-image-data" -}}
+{{- $hostPath := trim $storage.hostPath -}}
+{{- $volume := printf "%s-%s" .Release.Namespace $name -}}
+{{- if $hostPath }}
+{{- if not (regexMatch "^/mnt/[^/]+/[^/]+(/[^/]+)*$" $hostPath) }}
+{{- fail "Registry host path must point to a dedicated directory below /mnt/<pool>/" }}
+{{- end }}
+{{- if or (has ".." (splitList "/" $hostPath)) (has "." (splitList "/" $hostPath)) }}
+{{- fail "Registry host path cannot contain . or .. components" }}
+{{- end }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $volume }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  capacity:
+    storage: {{ $storage.size | quote }}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+  hostPath:
+    path: {{ $hostPath | quote }}
+    type: Directory
+---
+{{- end }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ $storage.size | quote }}
+  {{- if $hostPath }}
+  storageClassName: ""
+  volumeName: {{ $volume }}
+  {{- else }}
+  storageClassName: {{ $storage.storageClass | quote }}
+  {{- end }}
