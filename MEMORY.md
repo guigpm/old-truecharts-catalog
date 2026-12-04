@@ -2,6 +2,9 @@
 
 ## Resumo atual
 
+- `stable/harbor/1.0.0` oferece Harbor 2.15.4, com PVC ou Host Path dedicado
+  para imagens. O atualizador diário acompanha o pacote Helm upstream.
+
 - `stable/immich-v3/1.0.1` oferece Immich 3.4.2 como instalação separada
   com PostgreSQL 16 + VectorChord, armazenamento próprio e porta 10324.
   O fluxo diário acompanha a série 3.x com imagens CPU e CUDA.
@@ -27,6 +30,45 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-04 — Instruções e mapa do catálogo
+
+- Adaptado o modelo WEB em `AGENTS.md` e criado `MAP.md` na raiz.
+  As instruções diferenciam a memória do trabalho, o mapa operacional e o guia
+  de automação. O mapa localiza charts, formulários, índices e workflows.
+- Conferidos os links locais, os pontos de entrada dos scripts e os gatilhos
+  dos workflows. Alterações de documentação pendentes de commit.
+
+### 2026-12-04 — Sincronização de main
+
+- Avançada a branch local até `a854b5755` por fast-forward. O índice local
+  anterior ficou guardado em um stash e foi regenerado sobre o índice remoto.
+  A comparação JSON confirmou que a única diferença é a entrada do Harbor.
+  As alterações locais seguem pendentes de commit.
+
+### 2026-12-04 — Harbor instalável e rastreado
+
+- Criado `stable/harbor/1.0.0` com o chart oficial 1.19.4 empacotado. Formulário
+  expõe URL, credenciais, NodePort HTTP 30080 e caminho de imagens. Host Path
+  usa PV estático retido, diretório existente e acesso de escrita para UID/GID
+  10000. Sem caminho, o PVC usa OpenEBS. O modo Host Path destina-se a um nó.
+- `update_apps.py --dry-run --apps harbor` verifica releases de
+  `goharbor/harbor-helm`. Para atualização, o workflow baixa o pacote com Helm
+  3.14.4, renderiza para Kubernetes 1.29 e confirma todas as imagens antes de
+  gravar a versão. Alinhados os índices e o README.
+- Helm lint e renders com PVC e Host Path passaram. Verificados o vínculo
+  PV/PVC e o volume do registry. Os 9 testes Python passaram. A consulta real
+  confirmou 1.19.4 e a simulação de upgrade a partir de 1.19.3 em cópia
+  temporária confirmou substituição do pacote e preservação do armazenamento.
+- Pendente publicar e testar no TrueNAS, incluindo login e push/pull de imagem
+  no volume escolhido. O Harbor de outro catálogo permanece uma instalação separada.
+
+### 2026-12-04 — Harbor na lista de automação
+
+- Entrada adicionada em Pending automation no README. Conferidos o inventário
+  de charts, a lista de `update_apps.py` e o diff. Falta definir se será criado
+  um chart para SCALE 24.04 ou se a instalação TrueNAS existente será gerenciada
+  no ambiente de origem.
 
 ### 2026-11-26 — Falha podSpec na instalação do Immich v3
 

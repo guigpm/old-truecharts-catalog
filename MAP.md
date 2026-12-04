@@ -1,0 +1,38 @@
+# Mapa do catálogo
+
+Este repositório distribui charts Helm para o TrueNAS SCALE com Kubernetes.
+Para retomar um trabalho, consulte o [estado e histórico em MEMORY.md](MEMORY.md).
+Para o procedimento geral de atualização, consulte o [AI_UPDATE_GUIDE.md](AI_UPDATE_GUIDE.md).
+
+| Para localizar | Comece por |
+| --- | --- |
+| App exibido no Discover do TrueNAS | [catalog.json](catalog.json), depois o diretório do app no train indicado |
+| Valores, imagens e dependências de uma versão | `<train>/<app>/<versão>/Chart.yaml`, `ix_values.yaml`, `values.yaml` e `charts/` |
+| Campos da interface de instalação | `<train>/<app>/<versão>/questions.yaml` e o `schema` da versão em `app_versions.json` |
+| Manifests de Kubernetes | `<train>/<app>/<versão>/templates/` e as dependências empacotadas em `charts/` |
+| Fonte de versões e lógica de atualização | Lista `APPS` e função `update_app` em [update_apps.py](update_apps.py) |
+| Auditoria de imagens | [audit_images.py](audit_images.py) |
+| Remoção de versões antigas | [cleanup_versions.py](cleanup_versions.py) |
+
+Os trains listados no índice geral são [stable](stable/), [incubator](incubator/),
+[system](system/) e [premium](premium/). O `item.yaml` de cada app contém dados
+como categoria e ícone. Seu `app_versions.json` indexa os charts versionados,
+incluindo os metadados e o formulário consumido pelo TrueNAS.
+
+## Fluxos de atualização
+
+- O [workflow diário](.github/workflows/weekly-update.yaml) executa
+  `update_apps.py`. O script consulta as fontes configuradas, prepara novas
+  versões e chama os geradores de índices. O workflow publica as mudanças
+  geradas no repositório.
+- O [workflow Build Catalog](.github/workflows/build-catalog.yaml) também roda
+  os geradores após pushes em `main` que alteram `stable`, `incubator` ou
+  `system`, e aceita execução manual.
+- [build_app_versions.py](build_app_versions.py) adiciona versões novas aos
+  índices por app. [build_catalog.py](build_catalog.py) atualiza o índice
+  geral com a versão mais recente de cada app.
+
+Para simular uma atualização, use `python3 update_apps.py --dry-run --apps <app>`.
+Para verificar os índices, use `--dry-run` nos geradores. Os testes do
+atualizador ficam em [tests/](tests/) e rodam com
+`python3 -m unittest discover -s tests`.
