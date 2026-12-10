@@ -25,6 +25,9 @@ incluindo os metadados e o formulário consumido pelo TrueNAS.
   `update_apps.py`. O script consulta as fontes configuradas, prepara novas
   versões e chama os geradores de índices. O workflow publica as mudanças
   geradas no repositório.
+- Para apps configurados com `refresh_digest`, como `cloudflareddns`, o script
+  também prepara um chart quando o registro republica a mesma tag com outro
+  digest. O `appVersion` fica igual e a versão do chart avança.
 - O [workflow Build Catalog](.github/workflows/build-catalog.yaml) também roda
   os geradores após pushes em `main` que alteram `stable`, `incubator` ou
   `system`, e aceita execução manual.

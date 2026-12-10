@@ -20,6 +20,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+from urllib.parse import urljoin
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -53,6 +54,15 @@ APPS = [
         "github_repo": "AdguardTeam/AdGuardHome",
         "require_image_confirmation": True,
         "version_major": 0,
+    },
+    {
+        "name": "cloudflareddns",
+        "path": "stable/cloudflareddns",
+        "image_repo": "oci.trueforge.org/containerforge/cloudflareddns",
+        "version_source": "oci_tags",
+        "tag_pattern": r"^3\.\d+\.\d+\.\d+$",
+        "require_image_confirmation": True,
+        "refresh_digest": True,
     },
     {
         "name": "cloudflared",
@@ -352,28 +362,30 @@ def get_latest_github_tag(repo, prefix=""):
     return None
 
 
-def get_latest_ghcr_tag(repo, pattern):
-    """Get latest version tag from GitHub Container Registry."""
+def get_latest_registry_tag(repo, pattern, registry="ghcr.io"):
+    """Get the highest matching version tag from an OCI registry."""
     try:
-        token_url = f"https://ghcr.io/token?scope=repository:{repo}:pull"
-        with urllib.request.urlopen(token_url, timeout=15) as resp:
-            token = json.loads(resp.read())["token"]
+        headers = {}
+        if registry == "ghcr.io":
+            token_url = f"https://{registry}/token?scope=repository:{repo}:pull"
+            with urllib.request.urlopen(token_url, timeout=15) as resp:
+                headers["Authorization"] = f"Bearer {json.loads(resp.read())['token']}"
 
-        # GHCR pages tags/list at 100 entries and returns the rest via a Link
-        # header. Without following it, repos with >100 tags (sonarr, radarr,
-        # prowlarr) silently stop updating at whatever is on page 1.
         tags = []
-        url = f"https://ghcr.io/v2/{repo}/tags/list?n=1000"
+        url = f"https://{registry}/v2/{repo}/tags/list?n=1000"
         for _ in range(50):
-            req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=15) as resp:
                 tags += json.loads(resp.read()).get("tags", []) or []
                 link = resp.headers.get("Link", "")
             m = re.search(r"<([^>]+)>;\s*rel=\"next\"", link)
             if not m:
                 break
-            nxt = m.group(1)
-            url = nxt if nxt.startswith("http") else "https://ghcr.io" + nxt
+            url = urljoin(url, m.group(1))
+            if not url.startswith(f"https://{registry}/v2/"):
+                raise ValueError("invalid registry pagination URL")
+        else:
+            raise ValueError("registry tag pagination limit exceeded")
 
         regex = re.compile(pattern)
         version_tags = [t for t in tags if regex.match(t)]
@@ -386,7 +398,7 @@ def get_latest_ghcr_tag(repo, pattern):
         )
         return version_tags[0]
     except Exception as e:
-        log(f"GHCR tag lookup failed for {repo}: {e}", "ERROR")
+        log(f"Registry tag lookup failed for {registry}/{repo}: {e}", "ERROR")
         return None
 
 
@@ -420,7 +432,10 @@ def get_latest_version(app_config):
         prefix = app_config.get("github_tag_prefix", "")
         return get_latest_github_tag(app_config["github_repo"], prefix)
     elif source == "ghcr_tags":
-        return get_latest_ghcr_tag(app_config["ghcr_repo"], app_config["tag_pattern"])
+        return get_latest_registry_tag(app_config["ghcr_repo"], app_config["tag_pattern"])
+    elif source == "oci_tags":
+        registry, repo = app_config["image_repo"].split("/", 1)
+        return get_latest_registry_tag(repo, app_config["tag_pattern"], registry)
     elif source == "dockerhub_tags":
         return get_latest_dockerhub_tag(app_config["dockerhub_repo"], app_config["tag_pattern"])
     return None
@@ -448,6 +463,7 @@ def get_digest_docker(image_repo, tag):
 def get_digest_registry(image_repo, tag):
     """Get image digest via container registry HTTP API."""
     try:
+        token_url = None
         if image_repo.startswith("ghcr.io/"):
             repo_path = image_repo[len("ghcr.io/"):]
             token_url = f"https://ghcr.io/token?scope=repository:{repo_path}:pull"
@@ -461,21 +477,23 @@ def get_digest_registry(image_repo, tag):
             repo_path = image_repo
             token_url = f"https://auth.docker.io/token?service=registry.docker.io&scope=repository:{repo_path}:pull"
             manifest_url = f"https://registry-1.docker.io/v2/{repo_path}/manifests/{tag}"
+        elif image_repo.startswith("oci."):
+            host, repo_path = image_repo.split("/", 1)
+            manifest_url = f"https://{host}/v2/{repo_path}/manifests/{tag}"
         else:
             return None
-
-        with urllib.request.urlopen(token_url, timeout=15) as resp:
-            token = json.loads(resp.read())["token"]
 
         accept = ", ".join([
             "application/vnd.oci.image.index.v1+json",
             "application/vnd.docker.distribution.manifest.list.v2+json",
             "application/vnd.docker.distribution.manifest.v2+json",
+            "application/vnd.oci.image.manifest.v1+json",
         ])
-        req = urllib.request.Request(manifest_url, headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": accept,
-        })
+        headers = {"Accept": accept}
+        if token_url:
+            with urllib.request.urlopen(token_url, timeout=15) as resp:
+                headers["Authorization"] = f"Bearer {json.loads(resp.read())['token']}"
+        req = urllib.request.Request(manifest_url, headers=headers)
         with urllib.request.urlopen(req, timeout=15) as resp:
             return resp.headers.get("docker-content-digest")
     except Exception as e:
@@ -690,7 +708,8 @@ def update_app(app_config, dry_run=False):
         return update_helm_dependency(app_config, chart_version, current_app_version,
                                       version_dir, latest_version, dry_run)
 
-    if latest_version == current_app_version:
+    refresh_digest = app_config.get("refresh_digest", False)
+    if latest_version == current_app_version and not refresh_digest:
         log(f"{name}: up to date ({current_app_version})")
         return None, None
 
@@ -700,7 +719,8 @@ def update_app(app_config, dry_run=False):
         log(f"{name}: upstream {latest_version} is older than current {current_app_version}; not downgrading", "WARN")
         return None, None
 
-    log(f"{name}: {current_app_version} -> {latest_version}")
+    if latest_version != current_app_version:
+        log(f"{name}: {current_app_version} -> {latest_version}")
 
     images = [{"key": "image", **app_config}] + app_config.get("additional_images", [])
     # Require positive registry confirmation for all variants of multi-image apps
@@ -713,13 +733,17 @@ def update_app(app_config, dry_run=False):
             log(f"{name}: image {image['image_repo']}:{tag} unavailable or lookup failed; skipping", "WARN")
             return None, None
 
-    ix_text = (version_dir / "ix_values.yaml").read_text()
+    original_ix = (version_dir / "ix_values.yaml").read_text()
+    ix_text = original_ix
     for image in images:
         tag = image.get("tag_format", "{version}").format(version=latest_version)
         digest = None
-        if not dry_run and not image.get("skip_digest", False):
+        if refresh_digest or (not dry_run and not image.get("skip_digest", False)):
             log(f"{name}: fetching digest for {image['image_repo']}:{tag}...")
             digest = get_image_digest(image["image_repo"], tag)
+            if refresh_digest and not re.fullmatch(r"sha256:[0-9a-f]{64}", digest or ""):
+                log(f"{name}: could not verify digest for {tag}; skipping", "WARN")
+                return None, None
             if not digest:
                 log(f"{name}: no digest found, using tag only", "WARN")
         value = f"{tag}@{digest}" if digest else tag
@@ -732,6 +756,12 @@ def update_app(app_config, dry_run=False):
                 lambda m: m.group(1) + json.dumps(value),
                 ix_text, count=1, flags=re.MULTILINE,
             )
+
+    if refresh_digest and latest_version == current_app_version:
+        if ix_text == original_ix:
+            log(f"{name}: up to date ({current_app_version}, image digest unchanged)")
+            return None, None
+        log(f"{name}: refreshed image digest for {current_app_version}")
 
     if dry_run:
         return name, latest_version

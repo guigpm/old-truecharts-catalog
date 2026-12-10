@@ -2,6 +2,9 @@
 
 ## Resumo atual
 
+- Cloudflare DDNS está no fluxo diário. Chart 10.1.1 fixa o novo digest
+  de 3.0.0.4856 no registro OCI da TrueForge.
+
 - `stable/harbor/1.0.0` oferece Harbor 2.15.4, com PVC ou Host Path dedicado
   para imagens. O atualizador diário acompanha o pacote Helm upstream.
 
@@ -30,6 +33,27 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-10 — Integração dos remotos
+
+- `main` avançou por fast-forward até `origin/main` em `feeef9ae2`.
+  O índice foi regenerado e, comparado ao remoto, a única diferença na
+  seção stable é a atualização local do Cloudflare DDNS.
+- `Flangvik/main` em `7a9d437b9` tem atualizações para oito apps, mas seus
+  charts mais recentes são idênticos aos nossos. `v3DJG6GL/main` em
+  `48a64cc30` já é ancestral de `main`. Nenhuma integração adicional necessária.
+
+### 2026-12-10 — Cloudflare DDNS
+
+- `stable/cloudflareddns/10.1.1` mantém a versão 3.0.0.4856 e atualiza o
+  digest a partir do mesmo registro. Índices atualizados com `update_apps.py`.
+- A lista `APPS` acompanha tags numéricas de quatro partes na série 3.x
+  e também detecta republicações da mesma tag por digest.
+- 9 testes Python passaram. Helm lint e render em contexto SCALE confirmaram
+  o digest do índice OCI, que inclui amd64 e arm64. O dry-run com rede
+  confirmou que o chart já está em dia e não propôs nova versão.
+- Pendentes a publicação e a atualização no TrueNAS. Instalações de outros
+  catálogos não recebem o chart desta lista.
 
 ### 2026-12-04 — Instruções e mapa do catálogo
 

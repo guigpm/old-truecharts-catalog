@@ -25,6 +25,7 @@ A daily GitHub Actions cron job ([`update_apps.py`](update_apps.py)):
 |-----|--------|
 | Harbor | Official Harbor Helm chart from helm.goharbor.io |
 | AdGuard Home (0.x) | docker.io/adguard/adguardhome |
+| Cloudflare DDNS (3.x) | oci.trueforge.org/containerforge/cloudflareddns |
 | Cloudflared | docker.io/cloudflare/cloudflared |
 | Jellyfin (10.x) | ghcr.io/jellyfin/jellyfin |
 | Navidrome | docker.io/deluan/navidrome |
