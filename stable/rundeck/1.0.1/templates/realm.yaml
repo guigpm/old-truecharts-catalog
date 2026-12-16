@@ -1,0 +1,11 @@
+{{- if not (regexMatch "^[A-Za-z0-9_-]{16,}$" .Values.rundeck.adminPassword) -}}
+  {{- fail "Set an admin password with at least 16 letters, digits, underscores or hyphens" -}}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-realm
+type: Opaque
+stringData:
+  realm.properties: |
+    admin: {{ .Values.rundeck.adminPassword }},user,admin
