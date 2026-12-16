@@ -2,8 +2,8 @@
 
 ## Resumo atual
 
-- Cloudflare DDNS está no fluxo diário. Chart 10.1.1 fixa o novo digest
-  de 3.0.0.4856 no registro OCI da TrueForge.
+- Cloudflare DDNS está no fluxo diário. O índice atual aponta para o chart 10.1.4
+  com appVersion 3.0.0.4856 no registro OCI da TrueForge.
 
 - `stable/harbor/1.0.0` oferece Harbor 2.15.4, com PVC ou Host Path dedicado
   para imagens. O atualizador diário acompanha o pacote Helm upstream.
@@ -27,12 +27,38 @@
 
 ## Onde registrar informações
 
+- Use `TODO.md` para acompanhar pendências acionáveis e seus critérios de validação.
+
 - Consulte este arquivo primeiro para localizar pontos de entrada e verificações anteriores.
 - Mantenha neste arquivo os detalhes por aplicativo, atalhos de busca, decisões e
   aprendizados que reduzam trabalho repetido. Atualize o resumo e preserve o histórico.
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-16 — Sincronização dos remotos
+
+- Avançada a `main` por fast-forward até `origin/main` em `57759419f`.
+  O índice passou a listar Cloudflare DDNS 10.1.4.
+- Comparado `Flangvik/main` em `287447e46`. Nove charts atuais são idênticos
+  aos nossos e o Jackett de origin está mais novo. `v3DJG6GL/main` em
+  `48a64cc30` já é ancestral da main. Não houve mudanças úteis para importar.
+- Os nove testes Python passaram e `build_catalog.py --dry-run` confirmou
+  o índice em dia. Preservadas as alterações locais em AGENTS, TODO e memória.
+
+### 2026-12-10 — Inicialização do Cloudflare DDNS
+
+- Reproduzido no Docker o erro de `/start.sh` com o digest `d8500f22…` do
+  chart 10.1.0. O script aponta para `/command/with-contenv`, indisponível na
+  imagem. O digest `f3a11c7e…` do chart 10.1.1 usa `/usr/bin/env bash` e
+  inicia pelo entrypoint original com UID/GID 0. Validação local sem rede nem
+  credenciais. Falta confirmar a imagem efetivamente implantada no NAS.
+
+### 2026-12-10 — Lista de pendências
+
+- Incorporadas no `AGENTS.md` as regras de consulta e manutenção do `TODO.md`.
+  Criada a lista com validações pendentes de Harbor, Immich v3 e Kasm.
+  Conferidos os links locais e o diff.
 
 ### 2026-12-10 — Integração dos remotos
 
