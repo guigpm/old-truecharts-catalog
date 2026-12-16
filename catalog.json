@@ -25429,6 +25429,29 @@
             "categories": [
                 "storage"
             ]
+        },
+        "rundeck": {
+            "name": "rundeck",
+            "description": "Rundeck Community for scheduling and running operational jobs.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://www.rundeck.com/open-source",
+            "location": "/home/runner/_work/catalog/catalog/stable/rundeck",
+            "latest_version": "1.0.0",
+            "latest_app_version": "6.4.0",
+            "latest_human_version": "6.4.0_1.0.0",
+            "last_update": "2026-12-16 14:53:10",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>Rundeck Community for scheduling and running operational jobs.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/rundeck\">https://truecharts.org/charts/stable/rundeck</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Rundeck",
+            "sources": [],
+            "maintainers": [],
+            "icon_url": "",
+            "categories": [
+                "tools-utilities"
+            ]
         }
     },
     "system": {

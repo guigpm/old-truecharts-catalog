@@ -23,6 +23,7 @@ A daily GitHub Actions cron job ([`update_apps.py`](update_apps.py)):
 
 | App | Source |
 |-----|--------|
+| Rundeck Community (6.x) | docker.io/rundeck/rundeck |
 | Harbor | Official Harbor Helm chart from helm.goharbor.io |
 | AdGuard Home (0.x) | docker.io/adguard/adguardhome |
 | Cloudflare DDNS (3.x) | oci.trueforge.org/containerforge/cloudflareddns |

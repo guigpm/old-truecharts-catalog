@@ -2,6 +2,9 @@
 
 ## Resumo atual
 
+- Rundeck Community 6.4.0 disponível no chart 1.0.0. O atualizador acompanha
+  imagens estáveis 6.x no Docker Hub e fixa o digest.
+
 - Cloudflare DDNS está no fluxo diário. O índice atual aponta para o chart 10.1.5
   com appVersion 3.0.0.4856 no registro OCI da TrueForge.
 
@@ -35,6 +38,19 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-16 — Rundeck Community
+
+- Criado `stable/rundeck/1.0.0` para SCALE 24.04, com URL externa e senha
+  de administrador definidas no formulário. Instância única com H2 e PVCs
+  separados para dados, projetos e logs. Processo roda com UID/GID 1000.
+- Incluído em `APPS` de `update_apps.py` com tags numéricas 6.x da imagem oficial,
+  confirmação de publicação e acompanhamento de digest. Atualizados os índices,
+  README e mapa.
+- Helm lint e render confirmaram serviço, credencial e três volumes.
+  O contêiner local isolado permitiu login, respondeu à API e criou o banco
+  no volume. Nove testes Python passaram e o dry-run confirmou a tag e o
+  digest atuais. Pendente validar instalação e reinício no TrueNAS.
 
 ### 2026-12-16 — Controles IPv4 e IPv6 do Cloudflare DDNS
 

@@ -5,3 +5,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Validar Harbor no TrueNAS SCALE 24.04. Instalar o [chart Harbor](stable/harbor/), confirmar que o registry consegue gravar no Host Path escolhido e testar login, push e pull.
 - [ ] Validar o deploy completo do Immich v3 no TrueNAS. No [chart Immich v3](stable/immich-v3/), confirmar CloudNativePG, volumes, workers e ML, e fazer um upload de teste.
 - [ ] Avaliar a atualização do Kasm com dados existentes. No [chart Kasm](stable/kasm/), verificar em uma cópia se a troca de imagem preserva a instalação e os dados do volume persistente.
+
+- [ ] Validar o [Rundeck](stable/rundeck/) no TrueNAS SCALE 24.04. Instalar, fazer login e confirmar que um projeto e seu histórico sobrevivem ao reinício.

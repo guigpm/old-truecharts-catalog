@@ -39,6 +39,16 @@ REPO_ROOT = Path(__file__).resolve().parent
 
 APPS = [
     {
+        "name": "rundeck",
+        "path": "stable/rundeck",
+        "image_repo": "docker.io/rundeck/rundeck",
+        "version_source": "dockerhub_tags",
+        "dockerhub_repo": "rundeck/rundeck",
+        "tag_pattern": r"^6\.\d+\.\d+$",
+        "require_image_confirmation": True,
+        "refresh_digest": True,
+    },
+    {
         "name": "harbor",
         "path": "stable/harbor",
         "version_source": "github_release",
