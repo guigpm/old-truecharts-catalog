@@ -44,9 +44,12 @@ No Cloudflare DDNS, os controles IPv4 e IPv6 ficam em `questions.yaml` e
 `ix_values.yaml`. O template `templates/_secret.tpl` fornece os valores
 quando não há uma variável manual correspondente no contêiner principal.
 
-O [chart Rundeck](stable/rundeck/1.0.2/app-readme.md) configura a URL e a
+O [chart Rundeck](stable/rundeck/1.0.3/app-readme.md) configura a URL e a
 credencial do administrador em `questions.yaml`, gera o Secret de autenticação
 e usa PVCs separados para o banco H2, os projetos e os logs de execução.
 Quando a URL está vazia, `templates/deployment.yaml` combina o IP primário
 do nó (`status.hostIP`) com a porta do serviço em `RUNDECK_GRAILS_URL`. A fonte de versões
 é a lista de tags estáveis 6.x da imagem oficial no Docker Hub.
+
+O botão Web Portal do Rundeck usa `questions.yaml` e o ConfigMap gerado por
+`templates/portal.yaml` para resolver a URL explícita ou o IP do NAS e a porta.

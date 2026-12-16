@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Rundeck Community 6.4.0 no chart 1.0.2, com URL padrão por IP e porta. O atualizador acompanha
+- Rundeck Community 6.4.0 no chart 1.0.3, com URL padrão por IP e porta. O atualizador acompanha
   imagens estáveis 6.x no Docker Hub e fixa o digest.
 
 - Cloudflare DDNS está no fluxo diário. O índice atual aponta para o chart 10.1.5
@@ -38,6 +38,13 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-16 — Portal web do Rundeck
+
+- Chart 1.0.3 declara o portal aberto no formulário e no índice do app.
+  O ConfigMap fornece protocolo, host e porta ao middleware do TrueNAS.
+- Helm lint e renders validaram IP padrão, porta personalizada, HTTPS com
+  e sem porta explícita e URL IPv6. Falta publicar e verificar o botão no NAS.
 
 ### 2026-12-16 — Diagnóstico da senha do Rundeck
 
