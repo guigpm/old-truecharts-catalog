@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Cloudflare DDNS está no fluxo diário. O índice atual aponta para o chart 10.1.4
+- Cloudflare DDNS está no fluxo diário. O índice atual aponta para o chart 10.1.5
   com appVersion 3.0.0.4856 no registro OCI da TrueForge.
 
 - `stable/harbor/1.0.0` oferece Harbor 2.15.4, com PVC ou Host Path dedicado
@@ -35,6 +35,16 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-16 — Controles IPv4 e IPv6 do Cloudflare DDNS
+
+- Chart 10.1.5 adiciona os controles IPv4 (ligado) e IPv6 (desligado) ao
+  formulário e ao índice por app. Configurações manuais no contêiner principal
+  prevalecem por variável. O template evita duplicidade no Secret.
+- Mantidos a imagem e o appVersion 3.0.0.4856. Atualizado o índice geral.
+- Helm lint e renders no contexto SCALE passaram com padrões, opções
+  invertidas, dois valores manuais, um valor manual e o mapa Helm de env.
+  Pendente publicação e validação no NAS.
 
 ### 2026-12-16 — Sincronização dos remotos
 

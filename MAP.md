@@ -39,3 +39,7 @@ Para simular uma atualização, use `python3 update_apps.py --dry-run --apps <ap
 Para verificar os índices, use `--dry-run` nos geradores. Os testes do
 atualizador ficam em [tests/](tests/) e rodam com
 `python3 -m unittest discover -s tests`.
+
+No Cloudflare DDNS, os controles IPv4 e IPv6 ficam em `questions.yaml` e
+`ix_values.yaml`. O template `templates/_secret.tpl` fornece os valores
+quando não há uma variável manual correspondente no contêiner principal.
