@@ -1,0 +1,11 @@
+rundeck:
+  externalURL: ""
+  adminPassword: ""
+  behindProxy: false
+service:
+  port: 4440
+storage:
+  storageClass: openebs-zfspv-default
+  dataSize: 10Gi
+  logsSize: 10Gi
+  projectsSize: 5Gi

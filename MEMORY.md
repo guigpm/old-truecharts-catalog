@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Rundeck Community 6.4.0 no chart 1.0.1, com URL padrão por IP e porta. O atualizador acompanha
+- Rundeck Community 6.4.0 no chart 1.0.2, com URL padrão por IP e porta. O atualizador acompanha
   imagens estáveis 6.x no Docker Hub e fixa o digest.
 
 - Cloudflare DDNS está no fluxo diário. O índice atual aponta para o chart 10.1.5
@@ -38,6 +38,14 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-16 — Diagnóstico da senha do Rundeck
+
+- Chart 1.0.2 adiciona a validação ao campo Admin password e distingue
+  senha ausente de senha inválida no Helm. O erro do 1.0.1 não diferenciava
+  essas causas. Formulário e índices sincronizados.
+- Helm lint e renders confirmaram senha válida, ausente e fora do formato.
+  Pendente publicar e validar o envio do formulário no TrueNAS.
 
 ### 2026-12-16 — URL padrão do Rundeck
 

@@ -1,0 +1,15 @@
+{{- $password := .Values.rundeck.adminPassword | default "" -}}
+{{- if not $password -}}
+  {{- fail "Rundeck did not receive an Admin password. Fill in Rundeck settings > Admin password and submit the form again." -}}
+{{- end -}}
+{{- if not (and (kindIs "string" $password) (regexMatch "^[A-Za-z0-9_-]{16,}$" $password)) -}}
+  {{- fail "Admin password must have at least 16 characters and use only A-Z, a-z, 0-9, _ or -." -}}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-realm
+type: Opaque
+stringData:
+  realm.properties: |
+    admin: {{ $password }},user,admin

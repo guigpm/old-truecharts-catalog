@@ -1,0 +1,92 @@
+{{- $externalURL := .Values.rundeck.externalURL | trim -}}
+{{- if and $externalURL (not (regexMatch "^https?://[^/[:space:]]+/?$" $externalURL)) -}}
+  {{- fail "Set the external URL used by clients, including http:// or https://" -}}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/name: rundeck
+  template:
+    metadata:
+      annotations:
+        checksum/realm: {{ include (print $.Template.BasePath "/realm.yaml") . | sha256sum }}
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/name: rundeck
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: rundeck
+          image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            {{- if not $externalURL }}
+            - name: RUNDECK_NODE_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+            {{- end }}
+            - name: RUNDECK_GRAILS_URL
+              {{- if $externalURL }}
+              value: {{ $externalURL | trimSuffix "/" | quote }}
+              {{- else }}
+              value: {{ printf "http://$(RUNDECK_NODE_IP):%v" .Values.service.port | quote }}
+              {{- end }}
+            - name: RUNDECK_SERVER_FORWARDED
+              value: {{ .Values.rundeck.behindProxy | quote }}
+          resources:
+            requests:
+              memory: 1Gi
+              cpu: 250m
+            limits:
+              memory: 4Gi
+          ports:
+            - name: http
+              containerPort: 4440
+          startupProbe:
+            tcpSocket:
+              port: http
+            failureThreshold: 60
+            periodSeconds: 5
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          volumeMounts:
+            - name: realm
+              mountPath: /home/rundeck/server/config/realm.properties
+              subPath: realm.properties
+              readOnly: true
+            - name: data
+              mountPath: /home/rundeck/server/data
+            - name: logs
+              mountPath: /home/rundeck/var/logs
+            - name: projects
+              mountPath: /home/rundeck/projects
+      volumes:
+        - name: realm
+          secret:
+            secretName: {{ .Release.Name }}-realm
+        {{- range $name := list "data" "logs" "projects" }}
+        - name: {{ $name }}
+          persistentVolumeClaim:
+            claimName: {{ $.Release.Name }}-{{ $name }}
+        {{- end }}

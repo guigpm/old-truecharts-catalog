@@ -1,0 +1,11 @@
+apiVersion: v2
+name: rundeck
+description: Rundeck Community for scheduling and running operational jobs.
+type: application
+version: 1.0.2
+appVersion: "6.4.0"
+kubeVersion: ">=1.24.0-0"
+home: https://www.rundeck.com/open-source
+sources:
+  - https://github.com/rundeck/rundeck
+  - https://hub.docker.com/r/rundeck/rundeck
