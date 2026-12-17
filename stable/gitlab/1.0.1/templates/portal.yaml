@@ -1,0 +1,15 @@
+{{- $url := urlParse .Values.gitlab.externalURL -}}
+{{- $host := $url.hostname -}}
+{{- if contains ":" $host -}}
+  {{- $host = printf "[%s]" $host -}}
+{{- end -}}
+{{- $explicitPort := regexFind ":[0-9]+$" $url.host | trimPrefix ":" -}}
+{{- $port := $explicitPort | default (ternary "443" "80" (eq $url.scheme "https")) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gitlab-portal
+data:
+  protocol: {{ $url.scheme | quote }}
+  host: {{ $host | quote }}
+  port: {{ $port | quote }}

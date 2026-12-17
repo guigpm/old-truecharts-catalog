@@ -55,10 +55,23 @@ O botão Web Portal do Rundeck usa `questions.yaml` e o ConfigMap gerado por
 `templates/portal.yaml` para resolver a URL explícita ou o IP do NAS e a porta.
 
 
-O [chart GitLab](stable/gitlab/1.0.0/app-readme.md) instala o GitLab CE
+O [chart GitLab](stable/gitlab/1.0.1/app-readme.md) instala o GitLab CE
 e, quando `runners.replicas` é maior que zero, cria um StatefulSet de runners.
 Cada réplica tem estado próprio e um daemon Docker DinD, ligado ao runner e
 aos jobs por socket local. Os pontos de entrada ficam em `templates/deployment.yaml`,
 `templates/runners.yaml` e no formulário `questions.yaml`. A lista `APPS` do
 atualizador acompanha patches do GitLab e do Runner com a mesma versão
 e consulta separadamente as tags de patch do DinD.
+
+No GitLab, `storage.hostPaths` permite escolher diretórios existentes para
+configuração, dados e logs. O Deployment monta cada Host Path informado e
+usa um PVC quando o campo fica vazio. `templates/storage.yaml` preserva
+os PVCs já gerenciados ao trocar o volume para um Host Path.
+
+As interfaces do GitLab usam `scaleExternalInterface` no formulário e a
+configuração CNI normalizada pelo SCALE em `templates/network-attachments.yaml`.
+A anotação Multus é adicionada ao Deployment do GitLab. O Service publica as
+portas configuradas do NAS e encaminha para 80 e 22 no contêiner.
+
+O portal do GitLab lê protocolo, host e porta da URL externa no ConfigMap
+gerado por `templates/portal.yaml`. O formulário declara o botão em `portals`.

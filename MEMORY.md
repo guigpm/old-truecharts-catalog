@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- GitLab CE 19.7.0 no chart 1.0.0, com runners DinD opcionais. O atualizador
+- GitLab CE 19.7.0 no chart 1.0.1, com runners DinD opcionais. O atualizador
   acompanha patches de GitLab e Runner 19.7.x e Docker DinD 29.10.x.
 
 - Rundeck Community 6.4.0 no chart 1.0.3, com URL padrão por IP e porta. O atualizador acompanha
@@ -41,6 +41,39 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-17 — Portal web do GitLab
+
+- Chart 1.0.1 usa `questions.yaml` e `templates/portal.yaml` para criar o
+  botão Web Portal apontando para a External URL. Sincronizado o schema
+  de `app_versions.json`.
+- Helm lint e render passaram para IP do NAS com porta 33080, proxy HTTPS
+  e IPv6. Pendente publicar e confirmar o botão no TrueNAS.
+
+### 2026-12-17 — Rede do GitLab
+
+- A versão local 1.0.1 inclui entradas para múltiplas interfaces SCALE com
+  DHCP ou IP estático e rotas opcionais. Helm usa a saída do normalizador
+  TrueNAS para criar as definições Multus do servidor. Runners seguem na
+  rede padrão do cluster.
+- Formulário e índice permitem configurar as portas publicadas HTTP e SSH
+  e, separadamente, a porta anunciada para clone SSH. Acesso direto pelo
+  IP adicional usa as portas 80 e 22 do contêiner.
+- Helm lint e render validaram duas interfaces, portas 33080 e 33022,
+  três Host Paths e dois runners; o render padrão não cria interfaces.
+  Pendente publicar e validar a conectividade no TrueNAS.
+
+### 2026-12-17 — Host Paths do GitLab
+
+- Chart 1.0.1 expõe caminhos opcionais para configuração, dados e logs
+  no formulário. Cada campo vazio usa PVC. Caminhos preenchidos montam
+  diretórios existentes e devem ser distintos, sob `/mnt/<pool>/`.
+- Deployment e índice do app atualizados. O template de armazenamento mantém
+  os PVCs existentes ao trocar o destino. A escolha de Host Path monta o
+  diretório em uso e não copia dados. Documentados backup, desativação da
+  instância antiga e revisão da versão antes de reutilizar o banco.
+- Helm lint e renders passaram com PVCs, modo misto, todos os Host Paths e
+  dois runners. Pendente publicar e testar a reutilização no NAS.
 
 ### 2026-12-17 — GitLab CE com runners DinD
 

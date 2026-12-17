@@ -1,0 +1,20 @@
+{{- range $name, $size := dict "config" .Values.storage.configSize "data" .Values.storage.dataSize "logs" .Values.storage.logsSize }}
+{{- $claim := printf "%s-%s" $.Release.Name $name }}
+{{- $path := index $.Values.storage.hostPaths $name | default "" | trim }}
+{{/* Keep previously managed claims when switching an installed app to Host Path. */}}
+{{- if or (not $path) (lookup "v1" "PersistentVolumeClaim" $.Release.Namespace $claim) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $claim }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ $.Values.storage.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ $size | quote }}
+{{- end }}
+{{- end }}
