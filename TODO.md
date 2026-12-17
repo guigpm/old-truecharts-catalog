@@ -7,3 +7,4 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Avaliar a atualização do Kasm com dados existentes. No [chart Kasm](stable/kasm/), verificar em uma cópia se a troca de imagem preserva a instalação e os dados do volume persistente.
 
 - [ ] Validar o [Rundeck](stable/rundeck/) no TrueNAS SCALE 24.04. Instalar, fazer login e confirmar que um projeto e seu histórico sobrevivem ao reinício.
+- [ ] Validar o [GitLab e seus runners](stable/gitlab/) no TrueNAS. Instalar com zero réplicas, cadastrar o runner, ativar duas réplicas e rodar pipelines de teste com Docker.

@@ -23,6 +23,7 @@ A daily GitHub Actions cron job ([`update_apps.py`](update_apps.py)):
 
 | App | Source |
 |-----|--------|
+| GitLab CE (19.7.x) | docker.io/gitlab/gitlab-ce, gitlab-runner and Docker DinD |
 | Rundeck Community (6.x) | docker.io/rundeck/rundeck |
 | Harbor | Official Harbor Helm chart from helm.goharbor.io |
 | AdGuard Home (0.x) | docker.io/adguard/adguardhome |

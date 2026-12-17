@@ -53,3 +53,12 @@ do nó (`status.hostIP`) com a porta do serviço em `RUNDECK_GRAILS_URL`. A font
 
 O botão Web Portal do Rundeck usa `questions.yaml` e o ConfigMap gerado por
 `templates/portal.yaml` para resolver a URL explícita ou o IP do NAS e a porta.
+
+
+O [chart GitLab](stable/gitlab/1.0.0/app-readme.md) instala o GitLab CE
+e, quando `runners.replicas` é maior que zero, cria um StatefulSet de runners.
+Cada réplica tem estado próprio e um daemon Docker DinD, ligado ao runner e
+aos jobs por socket local. Os pontos de entrada ficam em `templates/deployment.yaml`,
+`templates/runners.yaml` e no formulário `questions.yaml`. A lista `APPS` do
+atualizador acompanha patches do GitLab e do Runner com a mesma versão
+e consulta separadamente as tags de patch do DinD.

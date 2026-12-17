@@ -2,6 +2,9 @@
 
 ## Resumo atual
 
+- GitLab CE 19.7.0 no chart 1.0.0, com runners DinD opcionais. O atualizador
+  acompanha patches de GitLab e Runner 19.7.x e Docker DinD 29.10.x.
+
 - Rundeck Community 6.4.0 no chart 1.0.3, com URL padrão por IP e porta. O atualizador acompanha
   imagens estáveis 6.x no Docker Hub e fixa o digest.
 
@@ -38,6 +41,24 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-17 — GitLab CE com runners DinD
+
+- Sincronizada a main por fast-forward até `7d349896c`.
+- Criado `stable/gitlab/1.0.0` com GitLab CE, três PVCs e serviço HTTP/SSH.
+  O formulário expõe URL externa, portas e `runners.replicas` (padrão zero).
+  Com token `glrt-` e uma ou mais réplicas, o StatefulSet sobe um Runner e um
+  daemon DinD por réplica. O socket é local ao pod e o estado do runner
+  fica em PVC. O cache Docker é temporário.
+- `update_apps.py` confirma imagens e digests. GitLab e Runner usam a mesma
+  versão 19.7.x para respeitar os saltos de upgrade. A imagem DinD consulta
+  sua própria série de patch 29.10.x. Atualizados índices, README e mapa.
+- Helm lint e renders para 0, 1 e 3 runners passaram. Confirmada a rejeição
+  de token ausente com runners ligados. Dez testes Python passaram. O dry-run
+  real confirmou as imagens já atualizadas. Em Docker local isolado, GitLab
+  retornou prontidão e gerou a credencial inicial, o binário do Runner exibiu
+  19.7.0 e o DinD respondeu pelo socket. Falta testar o chart e uma pipeline
+  de ponta a ponta no TrueNAS.
 
 ### 2026-12-16 — Portal web do Rundeck
 

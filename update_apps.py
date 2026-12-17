@@ -39,6 +39,25 @@ REPO_ROOT = Path(__file__).resolve().parent
 
 APPS = [
     {
+        "name": "gitlab",
+        "path": "stable/gitlab",
+        "image_repo": "docker.io/gitlab/gitlab-ce",
+        # GitLab has required upgrade stops. Track patches within the installed minor line.
+        "version_source": "dockerhub_tags",
+        "dockerhub_repo": "gitlab/gitlab-ce",
+        "tag_pattern": r"^19\.7\.\d+-ce\.0$",
+        "version_tag_suffix": "-ce.0",
+        "tag_format": "{version}-ce.0",
+        "refresh_digest": True,
+        "additional_images": [
+            {"key": "runnerImage", "image_repo": "docker.io/gitlab/gitlab-runner",
+             "tag_format": "alpine-v{version}"},
+            {"key": "dindImage", "image_repo": "docker.io/library/docker",
+             "version_source": "dockerhub_tags", "dockerhub_repo": "library/docker",
+             "tag_pattern": r"^29\.10\.\d+-dind$", "tag_format": "{version}"},
+        ],
+    },
+    {
         "name": "rundeck",
         "path": "stable/rundeck",
         "image_repo": "docker.io/rundeck/rundeck",
@@ -447,7 +466,8 @@ def get_latest_version(app_config):
         registry, repo = app_config["image_repo"].split("/", 1)
         return get_latest_registry_tag(repo, app_config["tag_pattern"], registry)
     elif source == "dockerhub_tags":
-        return get_latest_dockerhub_tag(app_config["dockerhub_repo"], app_config["tag_pattern"])
+        tag = get_latest_dockerhub_tag(app_config["dockerhub_repo"], app_config["tag_pattern"])
+        return tag.removesuffix(app_config.get("version_tag_suffix", "")) if tag else None
     return None
 
 
@@ -736,8 +756,16 @@ def update_app(app_config, dry_run=False):
     # Require positive registry confirmation for all variants of multi-image apps
     # and for apps that opt into strict checks.
     require_confirmation = len(images) > 1 or app_config.get("require_image_confirmation", False)
+    image_tags = []
     for image in images:
-        tag = image.get("tag_format", "{version}").format(version=latest_version)
+        version = latest_version
+        if image["key"] != "image" and "version_source" in image:
+            version = get_latest_version(image)
+        if not version:
+            log(f"{name}: could not determine version for {image['image_repo']}; skipping", "WARN")
+            return None, None
+        tag = image.get("tag_format", "{version}").format(version=version)
+        image_tags.append((image, tag))
         exists = image_exists(image["image_repo"], tag)
         if exists is False or (require_confirmation and exists is not True):
             log(f"{name}: image {image['image_repo']}:{tag} unavailable or lookup failed; skipping", "WARN")
@@ -745,8 +773,7 @@ def update_app(app_config, dry_run=False):
 
     original_ix = (version_dir / "ix_values.yaml").read_text()
     ix_text = original_ix
-    for image in images:
-        tag = image.get("tag_format", "{version}").format(version=latest_version)
+    for image, tag in image_tags:
         digest = None
         if refresh_digest or (not dry_run and not image.get("skip_digest", False)):
             log(f"{name}: fetching digest for {image['image_repo']}:{tag}...")

@@ -1,0 +1,169 @@
+{
+    "1.0.0": {
+        "version": "1.0.0",
+        "human_version": "19.7.0_1.0.0",
+        "location": "/home/runner/_work/catalog/catalog/stable/gitlab/1.0.0",
+        "last_update": "2026-12-17 14:56:01",
+        "healthy": true,
+        "supported": true,
+        "healthy_error": null,
+        "required_features": [],
+        "app_metadata": null,
+        "chart_metadata": {
+            "apiVersion": "v2",
+            "name": "gitlab",
+            "description": "GitLab Community Edition with optional GitLab Runner replicas using Docker-in-Docker.",
+            "type": "application",
+            "version": "1.0.0",
+            "appVersion": "19.7.0",
+            "kubeVersion": ">=1.24.0-0",
+            "home": "https://about.gitlab.com/",
+            "sources": [
+                "https://gitlab.com/gitlab-org/omnibus-gitlab",
+                "https://gitlab.com/gitlab-org/gitlab-runner"
+            ]
+        },
+        "schema": {
+            "groups": [
+                {
+                    "name": "GitLab",
+                    "description": "GitLab service and network settings."
+                },
+                {
+                    "name": "Runners",
+                    "description": "Optional GitLab Runner replicas with a separate Docker daemon for each replica."
+                },
+                {
+                    "name": "Storage",
+                    "description": "Persistent GitLab and runner storage."
+                }
+            ],
+            "questions": [
+                {
+                    "variable": "gitlab",
+                    "group": "GitLab",
+                    "label": "GitLab settings",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "externalURL",
+                                "label": "External URL",
+                                "description": "Full URL reachable by browsers and runners. For direct HTTP access, use the NAS IP and the HTTP service port.",
+                                "schema": {
+                                    "type": "string",
+                                    "required": true
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "service",
+                    "group": "GitLab",
+                    "label": "Network",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "webPort",
+                                "label": "HTTP service port",
+                                "schema": {
+                                    "type": "int",
+                                    "min": 1,
+                                    "max": 65535,
+                                    "default": 18080
+                                }
+                            },
+                            {
+                                "variable": "sshPort",
+                                "label": "Git SSH service port",
+                                "schema": {
+                                    "type": "int",
+                                    "min": 1,
+                                    "max": 65535,
+                                    "default": 2224
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "runners",
+                    "group": "Runners",
+                    "label": "GitLab Runners",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "replicas",
+                                "label": "Runner count",
+                                "description": "Zero disables runners. Each replica runs one job at a time with its own DinD daemon. Use for trusted projects only.",
+                                "schema": {
+                                    "type": "int",
+                                    "min": 0,
+                                    "default": 0
+                                }
+                            },
+                            {
+                                "variable": "token",
+                                "label": "Runner authentication token",
+                                "description": "Create the runner in GitLab and paste its glrt- token here before enabling replicas.",
+                                "schema": {
+                                    "type": "string",
+                                    "private": true,
+                                    "default": ""
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "storage",
+                    "group": "Storage",
+                    "label": "Persistent volumes",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "storageClass",
+                                "label": "Storage class",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "openebs-zfspv-default"
+                                }
+                            },
+                            {
+                                "variable": "configSize",
+                                "label": "Configuration volume",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "2Gi"
+                                }
+                            },
+                            {
+                                "variable": "dataSize",
+                                "label": "Data volume",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "50Gi"
+                                }
+                            },
+                            {
+                                "variable": "logsSize",
+                                "label": "Logs volume",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "10Gi"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "app_readme": "<p>GitLab CE with optional Docker-in-Docker runners. Install with zero runners, then add a runner token and choose the number of replicas.</p>",
+        "detailed_readme": "<p>GitLab CE for Kubernetes-based TrueNAS SCALE with persistent configuration, data and logs.</p>",
+        "changelog": "<p>Initial GitLab CE 19.7.0 chart with optional GitLab Runner replicas.</p>"
+    }
+}

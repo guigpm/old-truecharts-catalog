@@ -1,3 +1,4 @@
+import re
 import shutil
 import tempfile
 import unittest
@@ -81,6 +82,36 @@ class ImmichUpdateTests(unittest.TestCase):
         values = (self.new / 'ix_values.yaml').read_text()
         self.assertIn('tag: v2.4.1-cuda', values)
         self.assertIn('v2.5.0@sha256:', values)
+
+
+class GitLabUpdateTests(unittest.TestCase):
+    def test_dind_update_keeps_gitlab_and_runner_on_the_same_version(self):
+        config = next(app for app in updater.APPS if app["name"] == "gitlab")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = updater.REPO_ROOT / config["path"] / "1.0.0"
+            current = root / config["path"] / "1.0.0"
+            shutil.copytree(source, current)
+            _, app_version, _ = updater.get_current_version_info(config["path"])
+            initial = (current / "ix_values.yaml").read_text()
+            images = {
+                updater_repo: digest
+                for updater_repo, digest in re.findall(
+                    r'repository: "([^"]+)"\n  tag: "[^"@]+@(sha256:[0-9a-f]+)"', initial
+                )
+            }
+            images["docker.io/library/docker"] = "sha256:" + "a" * 64
+            with patch.object(updater, "REPO_ROOT", root), \
+                 patch.object(updater, "get_latest_version", side_effect=[app_version, "29.10.999-dind"]), \
+                 patch.object(updater, "image_exists", return_value=True), \
+                 patch.object(updater, "get_image_digest", side_effect=lambda repo, tag: images[repo]):
+                self.assertEqual(updater.update_app(config), ("gitlab", app_version))
+            new = current.parent / "1.0.1"
+            values = (new / "ix_values.yaml").read_text()
+            self.assertIn(f'{app_version}-ce.0@{images["docker.io/gitlab/gitlab-ce"]}', values)
+            self.assertIn(f'alpine-v{app_version}@{images["docker.io/gitlab/gitlab-runner"]}', values)
+            self.assertIn(f'29.10.999-dind@{images["docker.io/library/docker"]}', values)
+            self.assertIn(f'appVersion: "{app_version}"', (new / "Chart.yaml").read_text())
 
 
 class ReleaseTests(unittest.TestCase):
