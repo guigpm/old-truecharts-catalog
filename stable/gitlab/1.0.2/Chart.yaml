@@ -1,0 +1,11 @@
+apiVersion: v2
+name: gitlab
+description: GitLab Community Edition with optional GitLab Runner replicas using Docker-in-Docker.
+type: application
+version: 1.0.2
+appVersion: "19.7.0"
+kubeVersion: ">=1.24.0-0"
+home: https://about.gitlab.com/
+sources:
+  - https://gitlab.com/gitlab-org/omnibus-gitlab
+  - https://gitlab.com/gitlab-org/gitlab-runner

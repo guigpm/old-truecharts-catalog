@@ -1,0 +1,113 @@
+{{- $replicas := int .Values.runners.replicas -}}
+{{- if lt $replicas 0 -}}
+  {{- fail "Runner count cannot be negative" -}}
+{{- end -}}
+{{- if gt $replicas 0 }}
+{{- if not (regexMatch "^glrt-[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$" .Values.runners.token) -}}
+  {{- fail "Set a GitLab runner authentication token (glrt-...) before enabling runners" -}}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-runners
+type: Opaque
+stringData:
+  config.toml: |
+    concurrent = 1
+    check_interval = 3
+
+    [[runners]]
+      name = "TrueNAS Docker runner"
+      url = {{ .Values.gitlab.externalURL | trimSuffix "/" | quote }}
+      token = {{ .Values.runners.token | quote }}
+      executor = "docker"
+
+      [runners.docker]
+        host = "unix:///var/run/docker.sock"
+        image = {{ printf "%s:%s" .Values.dindImage.repository (.Values.dindImage.tag | splitList "@" | first | trimSuffix "-dind" | printf "%s-cli") | quote }}
+        privileged = false
+        volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-runners
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: runner
+  ports:
+    - {name: placeholder, port: 9252}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-runners
+spec:
+  serviceName: {{ .Release.Name }}-runners
+  replicas: {{ $replicas }}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: runner
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: runner
+      annotations:
+        checksum/config: {{ list .Values.gitlab.externalURL .Values.runners.token .Values.dindImage.tag | toJson | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: runner
+          image: {{ printf "%s:%s" .Values.runnerImage.repository .Values.runnerImage.tag | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["/usr/bin/dumb-init", "--", "/bin/sh", "-ec"]
+          args:
+            - |
+              umask 077
+              if [ ! -f /etc/gitlab-runner/config.toml ] ||
+                 ! cmp -s /runner-config/config.toml /etc/gitlab-runner/.last-config.toml; then
+                cp /runner-config/config.toml /etc/gitlab-runner/config.toml
+                cp /runner-config/config.toml /etc/gitlab-runner/.last-config.toml
+              fi
+              exec gitlab-runner run --config /etc/gitlab-runner/config.toml
+          volumeMounts:
+            - {name: runner-config, mountPath: /runner-config, readOnly: true}
+            - {name: runner-state, mountPath: /etc/gitlab-runner}
+            - {name: docker-socket, mountPath: /var/run}
+        - name: docker
+          image: {{ printf "%s:%s" .Values.dindImage.repository .Values.dindImage.tag | quote }}
+          imagePullPolicy: IfNotPresent
+          args: ["dockerd", "--host=unix:///var/run/docker.sock"]
+          securityContext:
+            privileged: true
+          readinessProbe:
+            exec:
+              command: ["docker", "-H", "unix:///var/run/docker.sock", "info"]
+            periodSeconds: 10
+          volumeMounts:
+            - {name: docker-socket, mountPath: /var/run}
+            - {name: docker-graph, mountPath: /var/lib/docker}
+      volumes:
+        - name: runner-config
+          secret:
+            secretName: {{ .Release.Name }}-runners
+        - name: docker-socket
+          emptyDir: {}
+        - name: docker-graph
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: runner-state
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: {{ .Values.storage.storageClass | quote }}
+        resources:
+          requests:
+            storage: 1Gi
+{{- end }}

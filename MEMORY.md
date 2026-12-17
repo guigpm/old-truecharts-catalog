@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- GitLab CE 19.7.0 no chart 1.0.1, com runners DinD opcionais. O atualizador
+- GitLab CE 19.7.0 no chart 1.0.2, com runners DinD opcionais. O atualizador
   acompanha patches de GitLab e Runner 19.7.x e Docker DinD 29.10.x.
 
 - Rundeck Community 6.4.0 no chart 1.0.3, com URL padrão por IP e porta. O atualizador acompanha
@@ -41,6 +41,21 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-17 — Seletor de pastas do GitLab
+
+- Os três campos Host Path do chart 1.0.2 usam o tipo nativo do TrueNAS
+  em `questions.yaml` e no índice por app. Campos vazios mantêm os PVCs.
+- Comparados o schema e o índice. Helm validou PVCs com campos vazios e
+  montagem dos três diretórios com token fictício no formato atualizado.
+  Falta confirmar o seletor na interface do NAS.
+
+### 2026-12-17 — Formato do token do GitLab Runner
+
+- Chart 1.0.2 aceita segmentos separados por pontos nos tokens `glrt-`.
+  Índices e link do mapa atualizados. Helm lint e render com tokens
+  fictícios confirmaram ambos os formatos e rejeitaram segmentos vazios.
+  Falta publicar e registrar um runner no NAS.
 
 ### 2026-12-17 — Portal web do GitLab
 

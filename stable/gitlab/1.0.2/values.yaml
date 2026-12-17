@@ -1,0 +1,20 @@
+gitlab:
+  externalURL: ""
+service:
+  webPort: 18080
+  sshPort: 2224
+  sshAdvertisedPort: 0
+storage:
+  storageClass: openebs-zfspv-default
+  configSize: 2Gi
+  dataSize: 50Gi
+  logsSize: 10Gi
+  hostPaths:
+    config: ""
+    data: ""
+    logs: ""
+runners:
+  replicas: 0
+  token: ""
+
+scaleExternalInterface: []

@@ -1,0 +1,9 @@
+image:
+  repository: "docker.io/gitlab/gitlab-ce"
+  tag: "19.7.0-ce.0@sha256:ee679d1bf127f7494bf39b8028193b4fab2dc71705856c19fc6f78ef94fc3716"
+runnerImage:
+  repository: "docker.io/gitlab/gitlab-runner"
+  tag: "alpine-v19.7.0@sha256:d98406bb9822398c685e22861fb70a0305f9bb6cd6c36138f862de91a4d7ead3"
+dindImage:
+  repository: "docker.io/library/docker"
+  tag: "29.10.2-dind@sha256:13e787938caa6db4659ffe840640dddf1c406e2cff139d315df75c3407345ca5"

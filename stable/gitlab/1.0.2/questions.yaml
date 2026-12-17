@@ -1,0 +1,208 @@
+groups:
+  - name: GitLab
+    description: GitLab service and network settings.
+  - name: Runners
+    description: Optional GitLab Runner replicas with a separate Docker daemon for each replica.
+  - name: Networking
+    description: Published ports and optional additional TrueNAS interfaces.
+  - name: Storage
+    description: Persistent GitLab and runner storage.
+portals:
+  open:
+    protocols:
+      - "$kubernetes-resource_configmap_gitlab-portal_protocol"
+    host:
+      - "$kubernetes-resource_configmap_gitlab-portal_host"
+    ports:
+      - "$kubernetes-resource_configmap_gitlab-portal_port"
+questions:
+  - variable: gitlab
+    group: GitLab
+    label: GitLab settings
+    schema:
+      type: dict
+      attrs:
+        - variable: externalURL
+          label: External URL
+          description: Full URL reachable by browsers and runners. For direct HTTP access, use the NAS IP and the HTTP service port.
+          schema:
+            type: string
+            required: true
+  - variable: service
+    group: Networking
+    label: Port forwarding
+    schema:
+      type: dict
+      attrs:
+        - variable: webPort
+          label: HTTP port on the NAS
+          description: Forwards TCP traffic on the NAS to port 80 in GitLab.
+          schema:
+            type: int
+            min: 1
+            max: 65535
+            default: 18080
+        - variable: sshPort
+          label: Git SSH port on the NAS
+          description: Forwards TCP traffic on the NAS to port 22 in GitLab.
+          schema:
+            type: int
+            min: 1
+            max: 65535
+            default: 2224
+        - variable: sshAdvertisedPort
+          label: SSH port shown in clone URLs
+          description: Zero uses the NAS SSH service port. Use 22 for direct SSH access on an additional interface address.
+          schema:
+            type: int
+            min: 0
+            max: 65535
+            default: 0
+  - variable: scaleExternalInterface
+    description: Attach additional TrueNAS interfaces to the GitLab server pod.
+    label: Add External Interfaces
+    group: Networking
+    schema:
+      type: list
+      default: []
+      items:
+        - variable: interfaceConfiguration
+          description: Interface Configuration
+          label: Interface Configuration
+          schema:
+            additional_attrs: true
+            type: dict
+            $ref:
+              - "normalize/interfaceConfiguration"
+            attrs:
+              - variable: hostInterface
+                description: Please Specify Host Interface
+                label: Host Interface
+                schema:
+                  type: string
+                  required: true
+                  $ref:
+                    - "definitions/interface"
+              - variable: ipam
+                description: Define how IP Address will be managed
+                label: IP Address Management
+                schema:
+                  additional_attrs: true
+                  type: dict
+                  required: true
+                  attrs:
+                    - variable: type
+                      description: Specify type for IPAM
+                      label: IPAM Type
+                      schema:
+                        type: string
+                        required: true
+                        enum:
+                          - value: dhcp
+                            description: Use DHCP
+                          - value: static
+                            description: Use Static IP
+                    - variable: staticIPConfigurations
+                      label: Static IP Addresses
+                      schema:
+                        type: list
+                        show_if: [["type", "=", "static"]]
+                        items:
+                          - variable: staticIP
+                            label: Static IP
+                            schema:
+                              type: ipaddr
+                              cidr: true
+                    - variable: staticRoutes
+                      label: Static Routes
+                      schema:
+                        type: list
+                        show_if: [["type", "=", "static"]]
+                        items:
+                          - variable: staticRouteConfiguration
+                            label: Static Route Configuration
+                            schema:
+                              additional_attrs: true
+                              type: dict
+                              attrs:
+                                - variable: destination
+                                  label: Destination
+                                  schema:
+                                    type: ipaddr
+                                    cidr: true
+                                    required: true
+                                - variable: gateway
+                                  label: Gateway
+                                  schema:
+                                    type: ipaddr
+                                    cidr: false
+                                    required: true
+  - variable: runners
+    group: Runners
+    label: GitLab Runners
+    schema:
+      type: dict
+      attrs:
+        - variable: replicas
+          label: Runner count
+          description: Zero disables runners. Each replica runs one job at a time with its own DinD daemon. Use for trusted projects only.
+          schema:
+            type: int
+            min: 0
+            default: 0
+        - variable: token
+          label: Runner authentication token
+          description: Create the runner in GitLab and paste its glrt- token here before enabling replicas.
+          schema:
+            type: string
+            private: true
+            default: ""
+  - variable: storage
+    group: Storage
+    label: Persistent volumes
+    schema:
+      type: dict
+      attrs:
+        - variable: storageClass
+          label: Storage class
+          schema:
+            type: string
+            default: openebs-zfspv-default
+        - variable: configSize
+          label: Configuration volume
+          schema:
+            type: string
+            default: 2Gi
+        - variable: dataSize
+          label: Data volume
+          schema:
+            type: string
+            default: 50Gi
+        - variable: logsSize
+          label: Logs volume
+          schema:
+            type: string
+            default: 10Gi
+        - variable: hostPaths
+          label: Existing folders on the NAS
+          schema:
+            type: dict
+            attrs:
+              - variable: config
+                label: Configuration Host Path
+                description: Existing NAS directory mounted at /etc/gitlab. Leave blank to use a PVC.
+                schema:
+                  type: hostpath
+                  empty: true
+              - variable: data
+                label: Data Host Path
+                description: Existing NAS directory mounted at /var/opt/gitlab. Leave blank to use a PVC.
+                schema:
+                  type: hostpath
+                  empty: true
+              - variable: logs
+                label: Logs Host Path
+                description: Existing NAS directory mounted at /var/log/gitlab. Leave blank to use a PVC.
+                schema:
+                  type: hostpath
+                  empty: true
