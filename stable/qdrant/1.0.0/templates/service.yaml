@@ -1,0 +1,19 @@
+{{- if eq (int .Values.service.restPort) (int .Values.service.grpcPort) -}}
+  {{- fail "Qdrant REST and gRPC ports must differ" -}}
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/name: qdrant
+  ports:
+    - name: http
+      port: {{ .Values.service.restPort }}
+      targetPort: http
+    - name: grpc
+      port: {{ .Values.service.grpcPort }}
+      targetPort: grpc

@@ -1,0 +1,171 @@
+{
+    "1.0.0": {
+        "version": "1.0.0",
+        "human_version": "1.20.4_1.0.0",
+        "location": "/home/runner/_work/catalog/catalog/stable/qdrant/1.0.0",
+        "last_update": "2026-12-18 21:18:14",
+        "healthy": true,
+        "supported": true,
+        "healthy_error": null,
+        "required_features": [],
+        "chart_metadata": {
+            "apiVersion": "v2",
+            "name": "qdrant",
+            "description": "Qdrant vector database with persistent storage for collections and snapshots.",
+            "type": "application",
+            "version": "1.0.0",
+            "appVersion": "1.20.4",
+            "kubeVersion": ">=1.24.0-0",
+            "home": "https://qdrant.tech/",
+            "icon": "https://qdrant.tech/favicon/apple-touch-icon.png",
+            "sources": [
+                "https://github.com/qdrant/qdrant",
+                "https://hub.docker.com/r/qdrant/qdrant"
+            ]
+        },
+        "schema": {
+            "groups": [
+                {
+                    "name": "Qdrant",
+                    "description": "API access and telemetry settings."
+                },
+                {
+                    "name": "Networking",
+                    "description": "Published REST, dashboard, and gRPC ports."
+                },
+                {
+                    "name": "Storage",
+                    "description": "Persistent storage for collections and snapshots."
+                }
+            ],
+            "portals": {
+                "open": {
+                    "protocols": [
+                        "$kubernetes-resource_configmap_qdrant-portal_protocol"
+                    ],
+                    "host": [
+                        "$kubernetes-resource_configmap_qdrant-portal_host"
+                    ],
+                    "ports": [
+                        "$kubernetes-resource_configmap_qdrant-portal_port"
+                    ],
+                    "path": "/dashboard"
+                }
+            },
+            "questions": [
+                {
+                    "variable": "qdrant",
+                    "group": "Qdrant",
+                    "label": "Qdrant settings",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "apiKey",
+                                "label": "API key",
+                                "description": "Optional. When set, clients must send it in the api-key header for read and write access. Leave blank only on trusted networks.",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "",
+                                    "private": true
+                                }
+                            },
+                            {
+                                "variable": "readOnlyApiKey",
+                                "label": "Read-only API key",
+                                "description": "Optional. Allows read-only requests without granting write access. Must differ from the API key.",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "",
+                                    "private": true
+                                }
+                            },
+                            {
+                                "variable": "telemetryDisabled",
+                                "label": "Disable telemetry",
+                                "description": "Prevent Qdrant from sending usage statistics to its developers.",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": true
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "service",
+                    "group": "Networking",
+                    "label": "Port forwarding",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "restPort",
+                                "label": "REST and dashboard port on the NAS",
+                                "description": "Forwards TCP traffic on the NAS to the REST API and web dashboard on port 6333.",
+                                "schema": {
+                                    "type": "int",
+                                    "min": 1,
+                                    "max": 65535,
+                                    "default": 6333
+                                }
+                            },
+                            {
+                                "variable": "grpcPort",
+                                "label": "gRPC port on the NAS",
+                                "description": "Forwards TCP traffic on the NAS to the gRPC API on port 6334.",
+                                "schema": {
+                                    "type": "int",
+                                    "min": 1,
+                                    "max": 65535,
+                                    "default": 6334
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "storage",
+                    "group": "Storage",
+                    "label": "Persistent volumes",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "storageClass",
+                                "label": "Storage class",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "openebs-zfspv-default",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "dataSize",
+                                "label": "Collections volume size",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "20Gi",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "snapshotsSize",
+                                "label": "Snapshots volume size",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "10Gi",
+                                    "required": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "app_metadata": null,
+        "app_readme": "<p>Qdrant vector database for TrueNAS SCALE with REST and gRPC APIs, persistent collections and snapshots, and an optional web dashboard portal.</p>",
+        "detailed_readme": "<p>Single-instance Qdrant chart with configurable REST and gRPC ports, optional API keys, disabled telemetry, and separate persistent volumes for collections and snapshots.</p>",
+        "changelog": "<p>Initial Qdrant 1.20.4 chart.</p>"
+    }
+}

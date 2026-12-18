@@ -1,0 +1,13 @@
+{{- range $name, $size := dict "data" .Values.storage.dataSize "snapshots" .Values.storage.snapshotsSize }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ $.Values.storage.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ $size | quote }}
+{{- end }}

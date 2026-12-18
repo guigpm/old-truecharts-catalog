@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qdrant-portal
+data:
+  protocol: "http"
+  host: "$node_ip"
+  port: {{ toString .Values.service.restPort | quote }}

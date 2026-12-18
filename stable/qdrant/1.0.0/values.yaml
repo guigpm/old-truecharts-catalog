@@ -1,0 +1,11 @@
+qdrant:
+  apiKey: ""
+  readOnlyApiKey: ""
+  telemetryDisabled: true
+service:
+  restPort: 6333
+  grpcPort: 6334
+storage:
+  storageClass: openebs-zfspv-default
+  dataSize: 20Gi
+  snapshotsSize: 10Gi
