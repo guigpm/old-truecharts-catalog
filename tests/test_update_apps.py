@@ -84,6 +84,76 @@ class ImmichUpdateTests(unittest.TestCase):
         self.assertIn('v2.5.0@sha256:', values)
 
 
+class QdrantUpdateTests(unittest.TestCase):
+    def setUp(self):
+        self.app = next(app for app in updater.APPS if app["name"] == "qdrant")
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.old = self.root / "stable/qdrant/1.0.0"
+        shutil.copytree(updater.REPO_ROOT / "stable/qdrant/1.0.0", self.old)
+        self.new = self.old.parent / "1.0.1"
+        self.original = {str(p.relative_to(self.old)): p.read_bytes()
+                         for p in self.old.rglob("*") if p.is_file()}
+        root_patch = patch.object(updater, "REPO_ROOT", self.root)
+        root_patch.start()
+        self.addCleanup(root_patch.stop)
+
+    def test_tracks_stable_1x_releases_with_digest_confirmation(self):
+        self.assertEqual(self.app["image_repo"], "docker.io/qdrant/qdrant")
+        self.assertEqual(self.app["tag_format"], "v{version}")
+        self.assertEqual(self.app["version_major"], 1)
+        self.assertTrue(self.app["require_image_confirmation"])
+        self.assertTrue(self.app["refresh_digest"])
+
+    def test_updates_image_and_preserves_chart_files(self):
+        digest = "sha256:" + "b" * 64
+        with patch.object(updater, "get_latest_version", return_value="1.21.0"), \
+             patch.object(updater, "image_exists", return_value=True), \
+             patch.object(updater, "get_image_digest", return_value=digest) as get_digest:
+            result = updater.update_app(self.app)
+        self.assertEqual(result, ("qdrant", "1.21.0"))
+        get_digest.assert_called_once_with("docker.io/qdrant/qdrant", "v1.21.0")
+        values = (self.new / "ix_values.yaml").read_text()
+        self.assertIn('repository: "docker.io/qdrant/qdrant"', values)
+        self.assertIn(f'tag: "v1.21.0@{digest}"', values)
+        chart = (self.new / "Chart.yaml").read_text()
+        self.assertIn('appVersion: "1.21.0"', chart)
+        self.assertIn("version: 1.0.1", chart)
+        for path, content in self.original.items():
+            self.assertEqual((self.old / path).read_bytes(), content)
+            if path not in ("Chart.yaml", "ix_values.yaml"):
+                self.assertEqual((self.new / path).read_bytes(), content)
+
+    def test_missing_or_unknown_image_does_not_create_chart(self):
+        for availability in (False, None):
+            with self.subTest(availability=availability):
+                with patch.object(updater, "get_latest_version", return_value="1.21.0"), \
+                     patch.object(updater, "image_exists", return_value=availability):
+                    self.assertEqual(updater.update_app(self.app), (None, None))
+                self.assertFalse(self.new.exists())
+
+    def test_refreshes_digest_for_same_version(self):
+        digest = "sha256:" + "c" * 64
+        with patch.object(updater, "get_latest_version", return_value="1.20.4"), \
+             patch.object(updater, "image_exists", return_value=True), \
+             patch.object(updater, "get_image_digest", return_value=digest):
+            self.assertEqual(updater.update_app(self.app), ("qdrant", "1.20.4"))
+        chart = (self.new / "Chart.yaml").read_text()
+        self.assertIn('appVersion: "1.20.4"', chart)
+        self.assertIn("version: 1.0.1", chart)
+        self.assertIn(f'v1.20.4@{digest}', (self.new / "ix_values.yaml").read_text())
+
+    def test_unchanged_digest_is_up_to_date(self):
+        tag = re.search(r'tag: "v1\.20\.4@(sha256:[0-9a-f]+)"',
+                        (self.old / "ix_values.yaml").read_text())[1]
+        with patch.object(updater, "get_latest_version", return_value="1.20.4"), \
+             patch.object(updater, "image_exists", return_value=True), \
+             patch.object(updater, "get_image_digest", return_value=tag):
+            self.assertEqual(updater.update_app(self.app), (None, None))
+        self.assertFalse(self.new.exists())
+
+
 class GitLabUpdateTests(unittest.TestCase):
     def test_dind_update_keeps_gitlab_and_runner_on_the_same_version(self):
         config = next(app for app in updater.APPS if app["name"] == "gitlab")

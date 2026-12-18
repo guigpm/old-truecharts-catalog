@@ -39,6 +39,18 @@ REPO_ROOT = Path(__file__).resolve().parent
 
 APPS = [
     {
+        "name": "qdrant",
+        "path": "stable/qdrant",
+        "image_repo": "docker.io/qdrant/qdrant",
+        "tag_format": "v{version}",
+        "version_source": "github_release",
+        "github_repo": "qdrant/qdrant",
+        # Stay on the 1.x release line for storage compatibility.
+        "version_major": 1,
+        "require_image_confirmation": True,
+        "refresh_digest": True,
+    },
+    {
         "name": "gitlab",
         "path": "stable/gitlab",
         "image_repo": "docker.io/gitlab/gitlab-ce",

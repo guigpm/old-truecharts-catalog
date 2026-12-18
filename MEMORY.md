@@ -2,6 +2,10 @@
 
 ## Resumo atual
 
+- Qdrant 1.20.4 está disponível no chart 1.0.0, com REST/dashboard, gRPC,
+  API keys opcionais e PVCs separados para coleções e snapshots. O atualizador
+  acompanha releases estáveis 1.x e fixa o digest da imagem oficial.
+
 - GitLab CE 19.7.0 no chart 1.0.2, com runners DinD opcionais. O atualizador
   acompanha patches de GitLab e Runner 19.7.x e Docker DinD 29.10.x.
 
@@ -41,6 +45,23 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-18 — Qdrant instalável e rastreado
+
+- Criado `stable/qdrant/1.0.0` para TrueNAS SCALE 24.04 com Qdrant 1.20.4.
+  O formulário configura portas REST/dashboard (6333) e gRPC (6334), API key
+  e chave somente leitura opcionais, telemetria desativada por padrão e PVCs
+  separados para coleções e snapshots. O portal abre `/dashboard`.
+- Incluído em `APPS` de `update_apps.py` acompanhando releases estáveis 1.x do
+  GitHub, com confirmação da imagem `docker.io/qdrant/qdrant`, tag `v{version}`
+  e atualização de digest. Índices, README e mapa atualizados.
+- Validação: 15 testes Python passaram; Helm 3.14.4 aprovou lint e render com
+  padrões, portas e tamanhos personalizados, API keys no Secret e rejeição de
+  chaves iguais ou portas duplicadas. Em Docker isolado, `/livez` e `/readyz`
+  responderam, `/dashboard` retornou 200, a API recusou acesso sem chave e
+  aceitou criação com a chave de escrita, bloqueando escrita com a somente
+  leitura; os dados foram gravados no volume montado. O dry-run real mostrou o
+  chart em dia. Pendente publicar e validar a instalação no NAS.
 
 ### 2026-12-17 — Seletor de pastas do GitLab
 

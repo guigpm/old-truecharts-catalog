@@ -75,3 +75,11 @@ portas configuradas do NAS e encaminha para 80 e 22 no contêiner.
 
 O portal do GitLab lê protocolo, host e porta da URL externa no ConfigMap
 gerado por `templates/portal.yaml`. O formulário declara o botão em `portals`.
+
+O [chart Qdrant](stable/qdrant/1.0.0/app-readme.md) publica REST/dashboard e
+gRPC nas portas configuradas em `questions.yaml`. Os PVCs de coleções e
+snapshots ficam em `templates/storage.yaml`; o portal aponta para `/dashboard`.
+API keys opcionais são criadas em `templates/secret.yaml` e entregues por
+variável ao contêiner. A lista `APPS` do atualizador acompanha releases
+estáveis 1.x do GitHub e a imagem oficial `docker.io/qdrant/qdrant`, com
+confirmação de publicação e atualização de digest.

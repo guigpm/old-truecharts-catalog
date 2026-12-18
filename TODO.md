@@ -8,3 +8,4 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Validar o [Rundeck](stable/rundeck/) no TrueNAS SCALE 24.04. Instalar, fazer login e confirmar que um projeto e seu histórico sobrevivem ao reinício.
 - [ ] Validar o [GitLab e seus runners](stable/gitlab/) no TrueNAS. Instalar com zero réplicas, cadastrar o runner, ativar duas réplicas e rodar pipelines de teste com Docker.
+- [ ] Validar o [Qdrant](stable/qdrant/) no TrueNAS SCALE 24.04. Instalar pelo formulário, abrir o Web Portal em `/dashboard`, criar uma coleção com API key e confirmar que ela sobrevive ao reinício nos PVCs de dados e snapshots.

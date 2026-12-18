@@ -23,6 +23,7 @@ A daily GitHub Actions cron job ([`update_apps.py`](update_apps.py)):
 
 | App | Source |
 |-----|--------|
+| Qdrant (1.x) | docker.io/qdrant/qdrant |
 | GitLab CE (19.7.x) | docker.io/gitlab/gitlab-ce, gitlab-runner and Docker DinD |
 | Rundeck Community (6.x) | docker.io/rundeck/rundeck |
 | Harbor | Official Harbor Helm chart from helm.goharbor.io |
@@ -191,3 +192,20 @@ python3 update_apps.py --dry-run --apps immich-v3
 
 For existing data, plan a separate migration before reusing any v2 storage or
 restoring its database. See the [Immich v3 migration guide](https://immich.app/blog/v3-migration).
+
+### Qdrant vector database
+
+Install `qdrant` from the `stable` train. The REST API and web dashboard use
+port **6333** and gRPC uses port **6334** by default; **Web Portal** opens
+`/dashboard`. Set an optional API key and read-only API key in the form, and
+terminate HTTPS in a reverse proxy before exposing the API keys on untrusted
+networks. Collections and snapshots use separate PVCs, and telemetry is
+disabled by default.
+
+The daily workflow tracks stable 1.x releases and the official
+`docker.io/qdrant/qdrant` image, confirms the image exists, and pins its
+digest. To preview updates:
+
+```bash
+python3 update_apps.py --dry-run --apps qdrant
+```
