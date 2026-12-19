@@ -1,0 +1,15 @@
+{{- $configs := .Values.ixExternalInterfacesConfiguration | default list -}}
+{{- $names := .Values.ixExternalInterfacesConfigurationNames | default list -}}
+{{- if or (ne (len $configs) (len $names)) (ne (len $configs) (len (.Values.scaleExternalInterface | default list))) -}}
+  {{- fail "GitLab external interfaces require matching network configurations from TrueNAS SCALE" -}}
+{{- end -}}
+{{- range $index, $config := $configs }}
+---
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: {{ index $names $index | quote }}
+  namespace: {{ $.Release.Namespace | quote }}
+spec:
+  config: {{ $config | quote }}
+{{- end }}
