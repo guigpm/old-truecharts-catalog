@@ -1,4 +1,164 @@
 {
+    "1.0.4": {
+        "version": "1.0.4",
+        "human_version": "6.4.1_1.0.4",
+        "location": "/home/runner/_work/catalog/catalog/stable/rundeck/1.0.4",
+        "last_update": "2026-12-21 14:26:29",
+        "healthy": true,
+        "supported": true,
+        "healthy_error": null,
+        "required_features": [],
+        "chart_metadata": {
+            "apiVersion": "v2",
+            "name": "rundeck",
+            "description": "Rundeck Community for scheduling and running operational jobs.",
+            "type": "application",
+            "version": "1.0.4",
+            "appVersion": "6.4.1",
+            "kubeVersion": ">=1.24.0-0",
+            "home": "https://www.rundeck.com/open-source",
+            "sources": [
+                "https://github.com/rundeck/rundeck",
+                "https://hub.docker.com/r/rundeck/rundeck"
+            ]
+        },
+        "schema": {
+            "groups": [
+                {
+                    "name": "Rundeck",
+                    "description": "Access and authentication settings."
+                },
+                {
+                    "name": "Storage",
+                    "description": "Persistent storage for the database, projects, and execution logs."
+                }
+            ],
+            "portals": {
+                "open": {
+                    "protocols": [
+                        "$kubernetes-resource_configmap_rundeck-portal_protocol"
+                    ],
+                    "host": [
+                        "$kubernetes-resource_configmap_rundeck-portal_host"
+                    ],
+                    "ports": [
+                        "$kubernetes-resource_configmap_rundeck-portal_port"
+                    ]
+                }
+            },
+            "questions": [
+                {
+                    "variable": "rundeck",
+                    "group": "Rundeck",
+                    "label": "Rundeck settings",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "externalURL",
+                                "label": "External URL",
+                                "description": "Leave blank to use HTTP with the NAS IPv4 address and the configured service port. Enter the public URL if using a proxy.",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "adminPassword",
+                                "label": "Admin password",
+                                "description": "Enter at least 16 characters using A-Z, a-z, 0-9, underscores or hyphens. The login is admin.",
+                                "schema": {
+                                    "type": "string",
+                                    "required": true,
+                                    "private": true,
+                                    "valid_chars": "^[A-Za-z0-9_-]{16,}$"
+                                }
+                            },
+                            {
+                                "variable": "behindProxy",
+                                "label": "Behind a reverse proxy",
+                                "description": "Enable when using a reverse proxy that sends X-Forwarded-Proto.",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": false
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "service",
+                    "group": "Rundeck",
+                    "label": "Network",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "port",
+                                "label": "Service port",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 4440,
+                                    "min": 1,
+                                    "max": 65535
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "storage",
+                    "group": "Storage",
+                    "label": "Persistent volumes",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "storageClass",
+                                "label": "Storage class",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "openebs-zfspv-default",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "dataSize",
+                                "label": "Database volume size",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "10Gi",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "logsSize",
+                                "label": "Execution logs volume size",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "10Gi",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "projectsSize",
+                                "label": "Projects volume size",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "5Gi",
+                                    "required": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "app_metadata": null,
+        "app_readme": "<p>Rundeck Community for TrueNAS SCALE. Leave External URL empty for direct access using the node IPv4 address and service port, or enter the public URL.</p>",
+        "detailed_readme": "<p>Single-instance chart with persistent volumes for the H2 database, projects, and execution logs.</p>",
+        "changelog": "<p>Add the TrueNAS Web Portal button and target the configured Rundeck URL or NAS address and service port.</p>"
+    },
     "1.0.3": {
         "version": "1.0.3",
         "human_version": "6.4.0_1.0.3",
