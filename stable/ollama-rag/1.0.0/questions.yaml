@@ -1,0 +1,105 @@
+groups:
+- name: Application
+  description: Application configuration.
+- name: Networking
+  description: Networking configuration.
+- name: Storage
+  description: Storage configuration.
+- name: Resources
+  description: Resources configuration.
+questions:
+- variable: settings
+  group: Application
+  label: Application
+  schema:
+    type: dict
+    attrs:
+    - variable: profile
+      label: Compute profile
+      schema:
+        type: string
+        default: cpu
+        enum:
+        - value: cpu
+          description: CPU
+        - value: vulkan
+          description: AMD Vulkan
+        - value: rocm
+          description: AMD ROCm (experimental)
+        - value: cuda
+          description: NVIDIA CUDA
+    - variable: contextLength
+      label: Context length
+      schema:
+        type: int
+        default: 8192
+        min: 512
+    - variable: rocmOverride
+      label: ROCm GFX override
+      schema:
+        type: string
+        default: ''
+- variable: service
+  group: Networking
+  label: Networking
+  schema:
+    type: dict
+    attrs:
+    - variable: type
+      label: Service type
+      schema:
+        type: string
+        default: ClusterIP
+        enum:
+        - value: ClusterIP
+          description: Cluster only
+        - value: NodePort
+          description: Publish on the NAS
+    - variable: nodePort
+      label: Published port (NodePort only)
+      schema:
+        type: int
+        default: 31434
+        min: 30000
+        max: 32767
+- variable: storage
+  group: Storage
+  label: Storage
+  schema:
+    type: dict
+    attrs:
+    - variable: storageClass
+      label: PVC storage class
+      schema:
+        type: string
+        default: openebs-zfspv-default
+        required: true
+    - variable: size
+      label: PVC size
+      schema:
+        type: string
+        default: 80Gi
+        required: true
+    - variable: hostPath
+      label: Existing dataset (optional)
+      schema:
+        type: hostpath
+        empty: true
+- variable: limits
+  group: Resources
+  label: Resources
+  schema:
+    type: dict
+    attrs:
+    - variable: cpu
+      label: CPU limit (cores)
+      schema:
+        type: int
+        default: 8
+        min: 1
+    - variable: memoryGi
+      label: Memory limit (GiB)
+      schema:
+        type: int
+        default: 32
+        min: 1

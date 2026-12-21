@@ -1,0 +1,116 @@
+{{- $image := .Values.image }}
+{{- $settings := .Values.settings }}
+{{- $embeddingUrl := default $settings.ollamaUrl $settings.embeddingUrl }}
+{{- range list $settings.ollamaUrl $embeddingUrl }}
+{{- if not (regexMatch "^https?://[^ /]+(/[^ ]*)?$" .) }}
+{{- fail "Ollama URLs must be absolute HTTP or HTTPS URLs" }}
+{{- end }}
+{{- end }}
+{{- if not (has $settings.vectorDb (list "chroma" "qdrant")) }}
+{{- fail "settings.vectorDb must be chroma or qdrant" }}
+{{- end }}
+{{- if and (eq $settings.vectorDb "qdrant") (or (not $settings.qdrantSecret) (not (regexMatch "^https?://[^ /]+(/[^ ]*)?$" $settings.qdrantUrl))) }}
+{{- fail "Qdrant requires a valid HTTP(S) URL and an existing API key Secret" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: open-webui
+          image: {{ printf "%s:%s" $image.repository $image.tag | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: OLLAMA_BASE_URL
+              value: {{ $settings.ollamaUrl | quote }}
+            - name: ENABLE_OPENAI_API
+              value: "false"
+            - name: ENABLE_OLLAMA_API
+              value: "true"
+            - name: WEBUI_AUTH
+              value: "true"
+            - name: ENABLE_SIGNUP
+              value: {{ $settings.enableSignup | quote }}
+            - name: ENABLE_VERSION_UPDATE_CHECK
+              value: "false"
+            - name: VECTOR_DB
+              value: {{ $settings.vectorDb | quote }}
+            - name: EMBEDDING_ENGINE
+              value: ollama
+            - name: EMBEDDING_MODEL
+              value: {{ $settings.embeddingModel | quote }}
+            - name: EMBEDDING_OLLAMA_BASE_URL
+              value: {{ $embeddingUrl | quote }}
+            - name: RETRIEVAL_TOP_K
+              value: "5"
+            - name: WEBUI_SECRET_KEY_FILE
+              value: /app/backend/data/.webui_secret_key
+            {{- with $settings.webuiSecret }}
+            - name: WEBUI_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: WEBUI_SECRET_KEY
+            {{- end }}
+            {{- if eq $settings.vectorDb "qdrant" }}
+            - name: QDRANT_URI
+              value: {{ $settings.qdrantUrl | quote }}
+            - name: QDRANT_PREFER_GRPC
+              value: "false"
+            - name: QDRANT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $settings.qdrantSecret | quote }}
+                  key: QDRANT_API_KEY
+            {{- end }}
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: {{ .Values.limits.cpu | quote }}
+              memory: {{ printf "%dGi" (int .Values.limits.memoryGi) | quote }}
+          {{- range $kind, $threshold := dict "startupProbe" 60 "readinessProbe" 3 "livenessProbe" 6 }}
+          {{ $kind }}:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: {{ $threshold }}
+          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /app/backend/data
+      volumes:
+        - name: data
+          {{- if .Values.storage.hostPath }}
+          hostPath:
+            path: {{ .Values.storage.hostPath | quote }}
+            type: Directory
+          {{- else }}
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-data
+          {{- end }}

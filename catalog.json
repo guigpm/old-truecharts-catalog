@@ -25499,6 +25499,56 @@
                 "AI",
                 "database"
             ]
+        },
+        "ollama-rag": {
+            "name": "ollama-rag",
+            "description": "Ollama inference and embeddings for local RAG.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://github.com/ollama/ollama",
+            "location": "/home/runner/_work/catalog/catalog/stable/ollama-rag",
+            "latest_version": "1.0.0",
+            "latest_app_version": "0.40.25",
+            "latest_human_version": "0.40.25_1.0.0",
+            "last_update": "2026-12-21 20:03:09",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>Ollama inference and embeddings for local RAG.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/ollama-rag\">https://truecharts.org/charts/stable/ollama-rag</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Ollama Rag",
+            "sources": [
+                "https://github.com/ollama/ollama"
+            ],
+            "maintainers": [],
+            "icon_url": "https://ollama.com/public/ollama.png",
+            "categories": [
+                "AI"
+            ]
+        },
+        "open-webui": {
+            "name": "open-webui",
+            "description": "Open WebUI with local Ollama and persistent knowledge bases.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://github.com/open-webui/open-webui",
+            "location": "/home/runner/_work/catalog/catalog/stable/open-webui",
+            "latest_version": "1.0.0",
+            "latest_app_version": "0.14.3",
+            "latest_human_version": "0.14.3_1.0.0",
+            "last_update": "2026-12-21 20:03:09",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>Open WebUI with local Ollama and persistent knowledge bases.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/open-webui\">https://truecharts.org/charts/stable/open-webui</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Open Webui",
+            "sources": [
+                "https://github.com/open-webui/open-webui"
+            ],
+            "maintainers": [],
+            "icon_url": "https://raw.githubusercontent.com/open-webui/open-webui/v0.14.3/static/favicon.png",
+            "categories": [
+                "AI"
+            ]
         }
     },
     "system": {

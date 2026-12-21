@@ -39,6 +39,31 @@ REPO_ROOT = Path(__file__).resolve().parent
 
 APPS = [
     {
+        "name": "ollama-rag",
+        "path": "stable/ollama-rag",
+        "image_repo": "docker.io/ollama/ollama",
+        "tag_format": "{version}",
+        "version_source": "github_release",
+        "github_repo": "ollama/ollama",
+        "version_major": 0,
+        "additional_images": [
+            {"key": "rocmImage", "image_repo": "docker.io/ollama/ollama", "tag_format": "{version}-rocm"},
+        ],
+        "require_image_confirmation": True,
+        "refresh_digest": True,
+    },
+    {
+        "name": "open-webui",
+        "path": "stable/open-webui",
+        "image_repo": "ghcr.io/open-webui/open-webui",
+        "tag_format": "v{version}",
+        "version_source": "github_release",
+        "github_repo": "open-webui/open-webui",
+        "version_major": 0,
+        "require_image_confirmation": True,
+        "refresh_digest": True,
+    },
+    {
         "name": "qdrant",
         "path": "stable/qdrant",
         "image_repo": "docker.io/qdrant/qdrant",

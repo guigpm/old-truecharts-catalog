@@ -83,3 +83,19 @@ API keys opcionais são criadas em `templates/secret.yaml` e entregues por
 variável ao contêiner. A lista `APPS` do atualizador acompanha releases
 estáveis 1.x do GitHub e a imagem oficial `docker.io/qdrant/qdrant`, com
 confirmação de publicação e atualização de digest.
+
+## RAG local
+
+- [Ollama para RAG](stable/ollama-rag/1.0.0/app-readme.md) oferece inferência
+  e embeddings como app independente. `questions.yaml` seleciona CPU, AMD
+  Vulkan, AMD ROCm ou NVIDIA CUDA. `templates/deployment.yaml` faz a seleção
+  de imagem e recurso GPU. `templates/service.yaml` publica apenas no
+  cluster por padrão. Modelos persistem em PVC ou dataset escolhido.
+- [Open WebUI](stable/open-webui/1.0.0/app-readme.md) usa o endereço interno
+  do Ollama e mantém ChromaDB, SQLite e arquivos no mesmo volume. O
+  formulário também aceita Qdrant externo com referência a Secret. O
+  portal usa `templates/portal.yaml` quando há NodePort.
+- O atualizador acompanha as imagens oficiais dos dois apps em `APPS` e
+  confirma as variantes padrão e ROCm juntas antes de atualizar o Ollama.
+  Os testes em [tests/test_rag_charts.py](tests/test_rag_charts.py) usam
+  Helm para conferir renderizações, persistência e os índices.

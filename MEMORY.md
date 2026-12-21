@@ -2,6 +2,10 @@
 
 ## Resumo atual
 
+- O piloto RAG está no train stable com Ollama independente 0.40.25 e
+  Open WebUI 0.14.3, ambos em charts 1.0.0. ChromaDB vem integrado à WebUI;
+  Qdrant continua opcional. A aceitação no NAS segue pendente.
+
 - Qdrant 1.20.4 está disponível no chart 1.0.0, com REST/dashboard, gRPC,
   API keys opcionais e PVCs separados para coleções e snapshots. O atualizador
   acompanha releases estáveis 1.x e fixa o digest da imagem oficial.
@@ -45,6 +49,29 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-21 — Catálogo para RAG local
+
+- Integrados três commits de `origin/main` até `075f067e1` antes do envio.
+  Após o rebase, os 19 testes passaram e o índice continuou em dia.
+
+- Criados `stable/ollama-rag` e `stable/open-webui`, com formulários,
+  serviços, PVC ou dataset e documentação de operação. O chart existente
+  `stable/ollama` combina Ollama e WebUI e continua disponível com seu
+  contrato original. A nova instalação usa volumes próprios.
+- Ollama usa CPU por padrão até confirmar a alocação da GPU no NAS.
+  Open WebUI usa ChromaDB, Ollama para embeddings e pode conectar a um
+  Qdrant já instalado. A chave de sessão da WebUI persiste no volume
+  por meio do entrypoint oficial ou vem de um Secret fornecido.
+- Fixados digests das imagens oficiais e confirmados manifests linux/amd64.
+  Os dois apps entraram em `APPS`, com confirmação conjunta das duas
+  imagens do Ollama e verificação de digest. Atualizados os índices.
+- Helm 3.14 passou lint e render com Kubernetes 1.29. Os 19 testes
+  passaram, incluindo render dos quatro perfis, ChromaDB e Qdrant,
+  nomes e vínculos de PVC em upgrade simulado e schema dos índices. O
+  dry-run com rede confirmou as três imagens e os digests, e o índice
+  geral está em dia. A execução e os testes de GPU, recuperação e upgrade real precisam
+  ser feitos no TrueNAS conforme o TODO.
 
 ### 2026-12-18 — Qdrant instalável e rastreado
 

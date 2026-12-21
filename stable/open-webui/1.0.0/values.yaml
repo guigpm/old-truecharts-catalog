@@ -1,0 +1,19 @@
+settings:
+  ollamaUrl: http://ollama-rag.ix-ollama-rag.svc.cluster.local:11434
+  embeddingUrl: ''
+  embeddingModel: bge-m3
+  enableSignup: false
+  vectorDb: chroma
+  qdrantUrl: ''
+  qdrantSecret: ''
+  webuiSecret: ''
+service:
+  type: NodePort
+  nodePort: 30880
+storage:
+  storageClass: openebs-zfspv-default
+  size: 20Gi
+  hostPath: ''
+limits:
+  cpu: 4
+  memoryGi: 8

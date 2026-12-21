@@ -1,0 +1,207 @@
+{
+    "1.0.0": {
+        "version": "1.0.0",
+        "human_version": "0.40.25_1.0.0",
+        "location": "/home/runner/_work/catalog/catalog/stable/ollama-rag/1.0.0",
+        "last_update": "2026-12-21 00:00:00",
+        "healthy": true,
+        "supported": true,
+        "healthy_error": null,
+        "required_features": [],
+        "chart_metadata": {
+            "apiVersion": "v2",
+            "name": "ollama-rag",
+            "description": "Ollama inference and embeddings for local RAG.",
+            "type": "application",
+            "version": "1.0.0",
+            "appVersion": "0.40.25",
+            "kubeVersion": ">=1.24.0-0",
+            "home": "https://github.com/ollama/ollama",
+            "icon": "https://ollama.com/public/ollama.png",
+            "sources": [
+                "https://github.com/ollama/ollama"
+            ]
+        },
+        "schema": {
+            "groups": [
+                {
+                    "name": "Application",
+                    "description": "Application configuration."
+                },
+                {
+                    "name": "Networking",
+                    "description": "Networking configuration."
+                },
+                {
+                    "name": "Storage",
+                    "description": "Storage configuration."
+                },
+                {
+                    "name": "Resources",
+                    "description": "Resources configuration."
+                }
+            ],
+            "questions": [
+                {
+                    "variable": "settings",
+                    "group": "Application",
+                    "label": "Application",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "profile",
+                                "label": "Compute profile",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "cpu",
+                                    "enum": [
+                                        {
+                                            "value": "cpu",
+                                            "description": "CPU"
+                                        },
+                                        {
+                                            "value": "vulkan",
+                                            "description": "AMD Vulkan"
+                                        },
+                                        {
+                                            "value": "rocm",
+                                            "description": "AMD ROCm (experimental)"
+                                        },
+                                        {
+                                            "value": "cuda",
+                                            "description": "NVIDIA CUDA"
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "variable": "contextLength",
+                                "label": "Context length",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 8192,
+                                    "min": 512
+                                }
+                            },
+                            {
+                                "variable": "rocmOverride",
+                                "label": "ROCm GFX override",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "service",
+                    "group": "Networking",
+                    "label": "Networking",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "type",
+                                "label": "Service type",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "ClusterIP",
+                                    "enum": [
+                                        {
+                                            "value": "ClusterIP",
+                                            "description": "Cluster only"
+                                        },
+                                        {
+                                            "value": "NodePort",
+                                            "description": "Publish on the NAS"
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "variable": "nodePort",
+                                "label": "Published port (NodePort only)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 31434,
+                                    "min": 30000,
+                                    "max": 32767
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "storage",
+                    "group": "Storage",
+                    "label": "Storage",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "storageClass",
+                                "label": "PVC storage class",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "openebs-zfspv-default",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "size",
+                                "label": "PVC size",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "80Gi",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "hostPath",
+                                "label": "Existing dataset (optional)",
+                                "schema": {
+                                    "type": "hostpath",
+                                    "empty": true
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "limits",
+                    "group": "Resources",
+                    "label": "Resources",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "cpu",
+                                "label": "CPU limit (cores)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 8,
+                                    "min": 1
+                                }
+                            },
+                            {
+                                "variable": "memoryGi",
+                                "label": "Memory limit (GiB)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 32,
+                                    "min": 1
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "app_metadata": null,
+        "app_readme": "<p>Qdrant vector database for TrueNAS SCALE with REST and gRPC APIs, persistent collections and snapshots, and an optional web dashboard portal.</p>",
+        "detailed_readme": "<p>Single-instance Qdrant chart with configurable REST and gRPC ports, optional API keys, disabled telemetry, and separate persistent volumes for collections and snapshots.</p>",
+        "changelog": "<p>Initial Qdrant 1.20.4 chart.</p>"
+    }
+}
