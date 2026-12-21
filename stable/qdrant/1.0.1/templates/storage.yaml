@@ -1,0 +1,26 @@
+{{- range $name := list "data" "snapshots" }}
+{{- $claimName := printf "%s-%s" $.Release.Name $name }}
+{{- $type := index $.Values.storage (printf "%sType" $name) }}
+{{- $existing := lookup "v1" "PersistentVolumeClaim" $.Release.Namespace $claimName }}
+{{- if or (eq $type "pvc") $existing }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $claimName }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  {{- if and (eq $type "hostPath") $existing }}
+  accessModes: {{ $existing.spec.accessModes | toJson }}
+  storageClassName: {{ $existing.spec.storageClassName | quote }}
+  resources: {{ $existing.spec.resources | toJson }}
+  {{- else }}
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ default $.Values.storage.storageClass (index $.Values.storage (printf "%sStorageClass" $name)) | quote }}
+  resources:
+    requests:
+      storage: {{ index $.Values.storage (printf "%sSize" $name) | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}

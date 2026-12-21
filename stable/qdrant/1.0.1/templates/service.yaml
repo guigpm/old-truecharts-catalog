@@ -1,0 +1,51 @@
+{{- $service := .Values.service }}
+{{- $legacy := eq (include "qdrant.legacyService" .) "true" }}
+{{- if not (has $service.type (list "auto" "ClusterIP" "NodePort" "LoadBalancer")) }}
+{{- fail "Invalid Qdrant service type" }}
+{{- end }}
+{{- if and (or $legacy (and (eq $service.type "LoadBalancer") $service.publishRest $service.publishGrpc)) (eq (int $service.restPort) (int $service.grpcPort)) }}
+{{- fail "Qdrant REST and gRPC ports must differ" }}
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  type: {{ ternary "LoadBalancer" "ClusterIP" $legacy }}
+  selector: {{- include "qdrant.selector" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ ternary (int $service.restPort) 6333 $legacy }}
+      targetPort: http
+    - name: grpc
+      port: {{ ternary (int $service.grpcPort) 6334 $legacy }}
+      targetPort: grpc
+{{- if and (has $service.type (list "NodePort" "LoadBalancer")) (or $service.publishRest $service.publishGrpc) }}
+{{- if eq $service.type "NodePort" }}
+  {{- if and $service.publishRest $service.publishGrpc (eq (int $service.restNodePort) (int $service.grpcNodePort)) }}
+  {{- fail "Qdrant REST and gRPC NodePorts must differ" }}
+  {{- end }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-external
+spec:
+  type: {{ $service.type }}
+  selector: {{- include "qdrant.selector" . | nindent 4 }}
+  ports:
+  {{- range $port := list (dict "name" "http" "enabled" $service.publishRest "port" $service.restPort "node" $service.restNodePort "internal" 6333) (dict "name" "grpc" "enabled" $service.publishGrpc "port" $service.grpcPort "node" $service.grpcNodePort "internal" 6334) }}
+    {{- if $port.enabled }}
+    - name: {{ $port.name }}
+      port: {{ ternary (int $port.port) $port.internal (eq $service.type "LoadBalancer") }}
+      targetPort: {{ $port.name }}
+      {{- if eq $service.type "NodePort" }}
+      {{- if or (lt (int $port.node) 30000) (gt (int $port.node) 32767) }}
+      {{- fail "Qdrant NodePorts must be between 30000 and 32767" }}
+      {{- end }}
+      nodePort: {{ int $port.node }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}

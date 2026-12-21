@@ -76,13 +76,15 @@ portas configuradas do NAS e encaminha para 80 e 22 no contêiner.
 O portal do GitLab lê protocolo, host e porta da URL externa no ConfigMap
 gerado por `templates/portal.yaml`. O formulário declara o botão em `portals`.
 
-O [chart Qdrant](stable/qdrant/1.0.0/app-readme.md) publica REST/dashboard e
-gRPC nas portas configuradas em `questions.yaml`. Os PVCs de coleções e
-snapshots ficam em `templates/storage.yaml`; o portal aponta para `/dashboard`.
-API keys opcionais são criadas em `templates/secret.yaml` e entregues por
-variável ao contêiner. A lista `APPS` do atualizador acompanha releases
-estáveis 1.x do GitHub e a imagem oficial `docker.io/qdrant/qdrant`, com
-confirmação de publicação e atualização de digest.
+O [chart Qdrant](stable/qdrant/1.0.1/app-readme.md) define PVC ou Host Path
+independentemente para coleções e snapshots. `templates/storage.yaml` mantém
+PVCs existentes ao trocar para dataset. `templates/service.yaml` usa ClusterIP
+em instalações novas e preserva o LoadBalancer legado no modo Automatic.
+A publicação opcional usa um Service separado. O portal segue a publicação
+REST e o protocolo TLS. Segredos, referências de ambiente e probes ficam
+em `templates/deployment.yaml`. A política opcional está em
+`templates/network-policy.yaml`. A lista `APPS` acompanha as releases
+estáveis 1.x e confirma o digest da imagem oficial.
 
 ## RAG local
 
@@ -103,3 +105,6 @@ confirmação de publicação e atualização de digest.
   confirma as variantes padrão e ROCm juntas antes de atualizar o Ollama.
   Os testes em [tests/test_rag_charts.py](tests/test_rag_charts.py) usam
   Helm para conferir renderizações, persistência e os índices.
+- A [especificação do RAG Gateway](docs/RAG_GATEWAY.md) define a API,
+  autorização, recuperação automática e contratos com o indexador.
+  A implementação e as imagens versionadas precedem a criação dos charts.

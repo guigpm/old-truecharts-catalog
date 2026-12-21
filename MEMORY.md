@@ -7,8 +7,8 @@
   WebUI em 1.0.0. ChromaDB vem integrado à WebUI.
   Qdrant continua opcional. A aceitação no NAS segue pendente.
 
-- Qdrant 1.20.4 está disponível no chart 1.0.0, com REST/dashboard, gRPC,
-  API keys opcionais e PVCs separados para coleções e snapshots. O atualizador
+- Qdrant 1.20.4 tem chart 1.0.1 com PVC ou Host Path por volume, ClusterIP
+  para novas instalações, publicação opcional, TLS e Secrets existentes. O atualizador
   acompanha releases estáveis 1.x e fixa o digest da imagem oficial.
 
 - GitLab CE 19.7.0 no chart 1.0.2, com runners DinD opcionais. O atualizador
@@ -50,6 +50,24 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-21 — Qdrant para RAG centralizado
+
+- O usuário relatou os três apps instalados, RX 6700 XT com Vulkan a 100%
+  no Qwen3 8B, 58,15 tokens/s e embeddings BGE-M3 de 1024 dimensões.
+- Chart `stable/qdrant/1.0.1` usa a mesma imagem 1.20.4 e mantém o Service
+  legado no upgrade automático. Volumes de coleções e snapshots são
+  independentes. O chart oferece TLS nativo, Secrets, NetworkPolicy,
+  recursos e variáveis extras. O guia cobre backup e restauração.
+- Helm 3.14 e 32 testes passaram. Os renders incluem PVC/Host Path mistos,
+  upgrade, NodePort, LoadBalancer, TLS e referências a Secrets. Em Docker
+  isolado, verificados TLS, probes sem chave, dashboard, escrita com chave
+  administrativa, recusa de escrita com chave de leitura, snapshot e
+  recuperação da coleção após reinício. A imagem usa UID/GID 0 e exigiu
+  permissão de escrita no bind mount. Upgrade real e NetworkPolicy no
+  NAS seguem no TODO.
+- Definido o contrato de Gateway e indexador em `docs/RAG_GATEWAY.md`.
+  Os pilotos requerem repositório próprio e imagem OCI antes dos charts.
 
 ### 2026-12-21 — Download e limpeza da lista de modelos
 

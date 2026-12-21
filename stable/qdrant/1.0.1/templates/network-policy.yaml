@@ -1,0 +1,23 @@
+{{- with .Values.networkPolicy }}
+{{- if .enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $.Release.Name }}
+spec:
+  podSelector:
+    matchLabels: {{- include "qdrant.selector" $ | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ required "An allowed namespace is required" .namespace | quote }}
+          podSelector:
+            matchLabels:
+              {{ required "An allowed pod label key is required" .labelKey | quote }}: {{ required "An allowed pod label value is required" .labelValue | quote }}
+      ports:
+        - {protocol: TCP, port: 6333}
+        - {protocol: TCP, port: 6334}
+{{- end }}
+{{- end }}
