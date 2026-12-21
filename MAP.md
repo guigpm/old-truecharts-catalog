@@ -86,11 +86,15 @@ confirmação de publicação e atualização de digest.
 
 ## RAG local
 
-- [Ollama para RAG](stable/ollama-rag/1.0.0/app-readme.md) oferece inferência
+- [Ollama para RAG](stable/ollama-rag/1.0.1/app-readme.md) oferece inferência
   e embeddings como app independente. `questions.yaml` seleciona CPU, AMD
   Vulkan, AMD ROCm ou NVIDIA CUDA. `templates/deployment.yaml` faz a seleção
   de imagem e recurso GPU. `templates/service.yaml` publica apenas no
-  cluster por padrão. Modelos persistem em PVC ou dataset escolhido.
+  cluster por padrão. Modelos persistem em PVC ou dataset escolhido. O grupo
+  Advanced no formulário define parâmetros de execução e aceita variáveis
+  adicionais em `extraEnv`, validadas no template do Deployment. O grupo
+  Application oferece a lista de modelos e a limpeza opcional.
+  `templates/model-pull.yaml` renderiza o Job que usa a API do Service.
 - [Open WebUI](stable/open-webui/1.0.0/app-readme.md) usa o endereço interno
   do Ollama e mantém ChromaDB, SQLite e arquivos no mesmo volume. O
   formulário também aceita Qdrant externo com referência a Secret. O

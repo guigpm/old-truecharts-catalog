@@ -1,0 +1,234 @@
+groups:
+- name: Application
+  description: Application configuration.
+- name: Networking
+  description: Networking configuration.
+- name: Storage
+  description: Storage configuration.
+- name: Resources
+  description: Resources configuration.
+- name: Advanced
+  description: Ollama runtime tuning and custom environment variables.
+questions:
+- variable: settings
+  group: Application
+  label: Application
+  schema:
+    type: dict
+    attrs:
+    - variable: profile
+      label: Compute profile
+      schema:
+        type: string
+        default: cpu
+        enum:
+        - value: cpu
+          description: CPU
+        - value: vulkan
+          description: AMD Vulkan
+        - value: rocm
+          description: AMD ROCm (experimental)
+        - value: cuda
+          description: NVIDIA CUDA
+    - variable: contextLength
+      label: Context length
+      schema:
+        type: int
+        default: 8192
+        min: 512
+    - variable: rocmOverride
+      label: ROCm GFX override
+      schema:
+        type: string
+        default: ''
+- variable: service
+  group: Networking
+  label: Networking
+  schema:
+    type: dict
+    attrs:
+    - variable: type
+      label: Service type
+      schema:
+        type: string
+        default: ClusterIP
+        enum:
+        - value: ClusterIP
+          description: Cluster only
+        - value: NodePort
+          description: Publish on the NAS
+    - variable: nodePort
+      label: Published port (NodePort only)
+      schema:
+        type: int
+        default: 31434
+        min: 30000
+        max: 32767
+- variable: storage
+  group: Storage
+  label: Storage
+  schema:
+    type: dict
+    attrs:
+    - variable: storageClass
+      label: PVC storage class
+      schema:
+        type: string
+        default: openebs-zfspv-default
+        required: true
+    - variable: size
+      label: PVC size
+      schema:
+        type: string
+        default: 80Gi
+        required: true
+    - variable: hostPath
+      label: Existing dataset (optional)
+      schema:
+        type: hostpath
+        empty: true
+- variable: limits
+  group: Resources
+  label: Resources
+  schema:
+    type: dict
+    attrs:
+    - variable: cpu
+      label: CPU limit (cores)
+      schema:
+        type: int
+        default: 8
+        min: 1
+    - variable: memoryGi
+      label: Memory limit (GiB)
+      schema:
+        type: int
+        default: 32
+        min: 1
+- variable: advanced
+  group: Advanced
+  label: Ollama runtime
+  schema:
+    type: dict
+    attrs:
+    - variable: flashAttention
+      label: Flash Attention
+      description: Enable Flash Attention when supported by the backend.
+      schema:
+        type: boolean
+        default: false
+    - variable: kvCacheType
+      label: KV cache type
+      description: Use the Ollama default or choose a cache quantization. Quantized cache requires Flash Attention.
+      schema:
+        type: string
+        default: ''
+        enum:
+        - value: ''
+          description: Ollama default
+        - value: f16
+          description: F16
+        - value: q8_0
+          description: Q8_0
+        - value: q4_0
+          description: Q4_0
+    - variable: numParallel
+      label: Parallel requests per model
+      description: Use 0 for the Ollama backend default.
+      schema:
+        type: int
+        default: 1
+        min: 0
+    - variable: maxLoadedModels
+      label: Maximum loaded models
+      description: Use 0 for automatic selection.
+      schema:
+        type: int
+        default: 0
+        min: 0
+    - variable: keepAlive
+      label: Model keep-alive
+      description: Use a duration such as 5m, or seconds. Use 0 to unload immediately and -1 to keep loaded.
+      schema:
+        type: string
+        default: 5m
+        required: true
+    - variable: vulkan
+      label: Vulkan backend
+      description: Automatic enables Vulkan only for AMD Vulkan. This setting does not change GPU allocation.
+      schema:
+        type: string
+        default: auto
+        enum:
+        - value: auto
+          description: Automatic by compute profile
+        - value: enabled
+          description: Enabled
+        - value: disabled
+          description: Disabled
+    - variable: vulkanVisibleDevices
+      label: Visible Vulkan devices
+      description: Optional comma-separated indices, for example 0,1. Applies when Vulkan is enabled.
+      schema:
+        type: string
+        default: ''
+    - variable: debug
+      label: Debug logging
+      description: Enable additional Ollama diagnostics.
+      schema:
+        type: boolean
+        default: false
+- variable: extraEnv
+  group: Advanced
+  label: Custom environment variables
+  description: Additional name/value pairs. Use the dedicated fields for variables managed by this chart.
+  schema:
+    type: list
+    default: []
+    items:
+    - variable: entry
+      label: Environment variable
+      schema:
+        type: dict
+        attrs:
+        - variable: name
+          label: Name
+          description: Environment variable name, for example OLLAMA_MAX_QUEUE.
+          schema:
+            type: string
+            default: ''
+            required: true
+            valid_chars: ^[A-Za-z_][A-Za-z0-9_]*$
+        - variable: value
+          label: Value
+          description: Plain text value passed to the Ollama container.
+          schema:
+            type: string
+            default: ''
+- variable: models
+  group: Application
+  label: Models to download
+  description: Optional list downloaded by a background job after the Ollama API comes up.
+  schema:
+    type: list
+    default: []
+    items:
+    - variable: model
+      label: Model
+      schema:
+        type: dict
+        attrs:
+        - variable: name
+          label: Model name or tag
+          description: An Ollama model name, such as bge-m3 or qwen3:8b.
+          schema:
+            type: string
+            required: true
+            default: ''
+- variable: pruneModels
+  group: Application
+  label: Remove models outside the list
+  description: After the downloads succeed, delete every installed model absent from the list. Enabling this with an empty list removes all models.
+  schema:
+    type: boolean
+    default: false

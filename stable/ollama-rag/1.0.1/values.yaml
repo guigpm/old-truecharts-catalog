@@ -1,0 +1,26 @@
+settings:
+  profile: cpu
+  contextLength: 8192
+  rocmOverride: ''
+service:
+  type: ClusterIP
+  nodePort: 31434
+storage:
+  storageClass: openebs-zfspv-default
+  size: 80Gi
+  hostPath: ''
+limits:
+  cpu: 8
+  memoryGi: 32
+advanced:
+  flashAttention: false
+  kvCacheType: ''
+  numParallel: 1
+  maxLoadedModels: 0
+  keepAlive: 5m
+  vulkan: auto
+  vulkanVisibleDevices: ''
+  debug: false
+extraEnv: []
+models: []
+pruneModels: false

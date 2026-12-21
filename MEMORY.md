@@ -3,7 +3,8 @@
 ## Resumo atual
 
 - O piloto RAG está no train stable com Ollama independente 0.40.25 e
-  Open WebUI 0.14.3, ambos em charts 1.0.0. ChromaDB vem integrado à WebUI;
+  Open WebUI 0.14.3. O chart do Ollama está em 1.0.1 e o da
+  WebUI em 1.0.0. ChromaDB vem integrado à WebUI.
   Qdrant continua opcional. A aceitação no NAS segue pendente.
 
 - Qdrant 1.20.4 está disponível no chart 1.0.0, com REST/dashboard, gRPC,
@@ -49,6 +50,33 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-21 — Download e limpeza da lista de modelos
+
+- O chart `stable/ollama-rag/1.0.1` aceita `models` e `pruneModels`.
+  O Job aguarda a API, pula modelos instalados, baixa os restantes e só
+  remove itens fora da lista após verificar que os solicitados existem.
+  A limpeza vem desligada. Com limpeza ligada e lista vazia, o Job
+  remove todos os modelos. A configuração é aplicada em instalação ou
+  alteração relevante, sem depender de reinícios do servidor.
+- Helm lint passou com a lista vazia e com limpeza habilitada. Os 26
+  testes verificaram também a execução do script com um CLI simulado,
+  inclusive a ausência de remoções após falha de download ou quando um
+  modelo solicitado não aparece no inventário. Da estação, o usuário confirmou
+  que o endpoint `/v1/models` do NAS responde com `bge-m3:latest`,
+  `qwen2.5-coder:7b` e `qwen3:8b`. Falta validar o Job no NAS.
+
+### 2026-12-21 — Opções avançadas do Ollama para RAG
+
+- Criado `stable/ollama-rag/1.0.1` com oito opções de execução e lista
+  `extraEnv`. Vulkan em modo automático acompanha o perfil. As variáveis
+  opcionais ficam ausentes enquanto estiverem no modo padrão/automático.
+  Valores extras são convertidos em texto. Nomes inválidos, duplicados
+  e gerenciados pelo chart geram erro de renderização.
+- Mantida a versão upstream 0.40.25. Atualizados o schema nos índices, o
+  mapa e a documentação. Helm lint e 24 testes passaram, incluindo o
+  render de upgrade de 1.0.0 e a comparação de Service e PVC.
+- Pendente verificar o formulário e o upgrade para 1.0.1 no NAS.
 
 ### 2026-12-21 — Catálogo para RAG local
 

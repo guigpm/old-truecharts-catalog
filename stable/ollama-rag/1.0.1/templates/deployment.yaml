@@ -1,0 +1,111 @@
+{{- $profile := .Values.settings.profile }}
+{{- if not (has $profile (list "cpu" "vulkan" "rocm" "cuda")) }}
+{{- fail "settings.profile must be cpu, vulkan, rocm or cuda" }}
+{{- end }}
+{{- $image := ternary .Values.rocmImage .Values.image (eq $profile "rocm") }}
+{{- $advanced := .Values.advanced }}
+{{- if not (has $advanced.vulkan (list "auto" "enabled" "disabled")) }}
+{{- fail "advanced.vulkan must be auto, enabled or disabled" }}
+{{- end }}
+{{- $vulkan := or (eq $advanced.vulkan "enabled") (and (eq $advanced.vulkan "auto") (eq $profile "vulkan")) }}
+{{- $managedEnv := dict
+  "OLLAMA_HOST" "0.0.0.0:11434"
+  "OLLAMA_NO_CLOUD" "1"
+  "OLLAMA_VULKAN" (ternary "1" "0" $vulkan)
+  "OLLAMA_CONTEXT_LENGTH" (toString .Values.settings.contextLength)
+  "OLLAMA_FLASH_ATTENTION" (toString $advanced.flashAttention)
+  "OLLAMA_KV_CACHE_TYPE" (toString $advanced.kvCacheType)
+  "OLLAMA_NUM_PARALLEL" (toString $advanced.numParallel)
+  "OLLAMA_MAX_LOADED_MODELS" (ternary (toString $advanced.maxLoadedModels) "" (gt (int $advanced.maxLoadedModels) 0))
+  "OLLAMA_KEEP_ALIVE" (toString $advanced.keepAlive)
+  "GGML_VK_VISIBLE_DEVICES" (ternary (toString $advanced.vulkanVisibleDevices) "" $vulkan)
+  "OLLAMA_DEBUG" (toString $advanced.debug)
+  "HSA_OVERRIDE_GFX_VERSION" (ternary (toString .Values.settings.rocmOverride) "" (eq $profile "rocm"))
+}}
+{{- $customNames := dict }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: ollama-rag
+          image: {{ printf "%s:%s" $image.repository $image.tag | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 11434
+          env:
+            {{- range $name, $value := $managedEnv }}
+            {{- if ne $value "" }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+            {{- range .Values.extraEnv }}
+            {{- $name := default "" .name }}
+            {{- if not (regexMatch "^[A-Za-z_][A-Za-z0-9_]*$" $name) }}
+            {{- fail (printf "Invalid custom environment variable name %q" $name) }}
+            {{- end }}
+            {{- if hasKey $managedEnv $name }}
+            {{- fail (printf "Environment variable %s is managed by the chart" $name) }}
+            {{- end }}
+            {{- if hasKey $customNames $name }}
+            {{- fail (printf "Duplicate custom environment variable %s" $name) }}
+            {{- end }}
+            {{- $_ := set $customNames $name true }}
+            - name: {{ $name }}
+              value: {{ if hasKey . "value" }}{{ .value | toString | quote }}{{ else }}""{{ end }}
+            {{- end }}
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: {{ .Values.limits.cpu | quote }}
+              memory: {{ printf "%dGi" (int .Values.limits.memoryGi) | quote }}
+              {{- if has $profile (list "vulkan" "rocm") }}
+              amd.com/gpu: "1"
+              {{- else if eq $profile "cuda" }}
+              nvidia.com/gpu: "1"
+              {{- end }}
+          {{- range $kind, $threshold := dict "startupProbe" 60 "readinessProbe" 3 "livenessProbe" 6 }}
+          {{ $kind }}:
+            httpGet:
+              path: /api/version
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: {{ $threshold }}
+          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /root/.ollama
+      volumes:
+        - name: data
+          {{- if .Values.storage.hostPath }}
+          hostPath:
+            path: {{ .Values.storage.hostPath | quote }}
+            type: Directory
+          {{- else }}
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-data
+          {{- end }}
