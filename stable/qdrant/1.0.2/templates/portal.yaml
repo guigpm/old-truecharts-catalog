@@ -1,0 +1,11 @@
+{{- $service := .Values.service }}
+{{- if or (eq (include "qdrant.legacyService" .) "true") (and $service.publishRest (has $service.type (list "NodePort" "LoadBalancer"))) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qdrant-portal
+data:
+  protocol: {{ ternary "https" "http" .Values.tls.enabled | quote }}
+  host: {{ default "$node_ip" $service.portalHost | quote }}
+  port: {{ ternary $service.restNodePort $service.restPort (eq $service.type "NodePort") | quote }}
+{{- end }}

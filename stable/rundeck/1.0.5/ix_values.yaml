@@ -1,0 +1,3 @@
+image:
+  repository: "docker.io/rundeck/rundeck"
+  tag: "6.4.1@sha256:4702e2409e8b3d9d9251453ac4fa35e5859e9227ca8c62f7835a8331477584a2"

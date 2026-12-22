@@ -1,0 +1,12 @@
+apiVersion: v2
+name: qdrant
+description: Qdrant vector database with persistent storage for collections and snapshots.
+type: application
+version: 1.0.2
+appVersion: "1.21.0"
+kubeVersion: ">=1.24.0-0"
+home: https://qdrant.tech/
+icon: https://qdrant.tech/favicon/apple-touch-icon.png
+sources:
+  - https://github.com/qdrant/qdrant
+  - https://hub.docker.com/r/qdrant/qdrant

@@ -1,0 +1,21 @@
+{{- $protocol := "http" -}}
+{{- $host := "$node_ip" -}}
+{{- $port := toString .Values.service.port -}}
+{{- with (.Values.rundeck.externalURL | trim) -}}
+  {{- $url := urlParse . -}}
+  {{- $protocol = $url.scheme -}}
+  {{- $host = $url.hostname -}}
+  {{- if contains ":" $host -}}
+    {{- $host = printf "[%s]" $host -}}
+  {{- end -}}
+  {{- $explicitPort := regexFind ":[0-9]+$" $url.host | trimPrefix ":" -}}
+  {{- $port = $explicitPort | default (ternary "443" "80" (eq $protocol "https")) -}}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rundeck-portal
+data:
+  protocol: {{ $protocol | quote }}
+  host: {{ $host | quote }}
+  port: {{ $port | quote }}
