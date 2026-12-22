@@ -19,3 +19,4 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Estender o Job de diagnóstico ao Gateway instalado. Exercitar aliases, referências, SSE e ferramentas e verificar conectividade a partir dos namespaces do Gateway e do Indexer.
 - [ ] Homologar os Secrets gerenciados dos charts RAG 0.1.1 na UI do TrueNAS. Instalar em namespace novo, testar upgrade com campos vazios e rotação explícita, e verificar uma instalação 0.1.0 com Secret externo personalizado.
 - [ ] Homologar a [revisão integrada RAG](docs/RAG_REVISAO.md) no NAS. Testar os novos formulários e a comunicação por DNS, provar persistência de volumes e Secrets após restart e upgrade, confirmar as regras no CNI e exercitar JSON/SSE e ferramentas no cliente real sem anexar uma base.
+- [ ] Repetir a instalação do Indexer 0.1.3 no TrueNAS com Repositories source em Disabled ou Host Path completo. Verificar o mount somente leitura quando a fonte estiver ativa.

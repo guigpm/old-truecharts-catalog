@@ -1,0 +1,146 @@
+{{- $knowledgePath := include "rag.selectedPath" .Values.storage.knowledgeHostPath }}
+{{- if eq (empty $knowledgePath) (empty .Values.storage.knowledgeClaim) }}
+{{- fail "Choose exactly one knowledge dataset or existing PVC" }}
+{{- end }}
+{{- $repositoryMode := .Values.storage.repositoriesMode }}
+{{- if not (has $repositoryMode (list "auto" "disabled" "hostPath" "pvc")) }}
+{{- fail "Invalid repositories source. Choose Automatic, Disabled, Host Path dataset or Existing PVC." }}
+{{- end }}
+{{- $repositoryPath := include "rag.selectedPath" .Values.storage.repositoriesHostPath }}
+{{- $repositoryClaim := .Values.storage.repositoriesClaim | default "" | trim }}
+{{- if eq $repositoryMode "disabled" }}
+  {{- $repositoryPath = "" }}
+  {{- $repositoryClaim = "" }}
+{{- else if eq $repositoryMode "hostPath" }}
+  {{- $repositoryPath = required "Select a Host Path dataset for repositories, or set Repositories source to Disabled." $repositoryPath }}
+  {{- $repositoryClaim = "" }}
+{{- else if eq $repositoryMode "pvc" }}
+  {{- $repositoryClaim = required "Enter an existing PVC name for repositories, or set Repositories source to Disabled." $repositoryClaim }}
+  {{- $repositoryPath = "" }}
+{{- else if and $repositoryPath $repositoryClaim }}
+  {{- fail "Repositories has both a Host Path and a PVC. Select the intended source or set Repositories source to Disabled." }}
+{{- end }}
+{{- if or (ge (int .Values.settings.chunkOverlap) (int .Values.settings.chunkSize))
+  (le (int .Values.settings.readinessMaxAge) (int .Values.settings.scanInterval)) }}
+{{- fail "Chunk overlap must be smaller than chunk size and readiness age must exceed the scan interval" }}
+{{- end }}
+{{- $repositories := or $repositoryPath $repositoryClaim }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  annotations:
+    rag.catalog/credential-mode: {{ include "rag.auth.mode" . | quote }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      {{- if eq (include "rag.auth.mode" .) "managed" }}
+      annotations:
+        checksum/auth: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+      {{- end }}
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/name: rag-indexer
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.image.pullSecret }}
+      imagePullSecrets:
+        - name: {{ . | quote }}
+      {{- end }}
+      containers:
+        - name: rag-indexer
+          image: {{ required "Provide a verified image reference" .Values.image.ref | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits:
+              cpu: {{ .Values.resources.cpu | quote }}
+              memory: {{ printf "%dGi" (int .Values.resources.memory) | quote }}
+          env:
+            - name: OLLAMA_BASE_URL
+              value: {{ .Values.endpoints.ollama | quote }}
+            - name: QDRANT_URL
+              value: {{ .Values.endpoints.qdrant | quote }}
+            - name: COLLECTION
+              value: {{ .Values.settings.collection | quote }}
+            - name: EMBEDDING_MODEL
+              value: {{ .Values.settings.embedding | quote }}
+            - name: EMBEDDING_DIMENSIONS
+              value: {{ .Values.settings.dimensions | quote }}
+            - name: CHUNK_SIZE
+              value: {{ .Values.settings.chunkSize | quote }}
+            - name: CHUNK_OVERLAP
+              value: {{ .Values.settings.chunkOverlap | quote }}
+            - name: SCAN_INTERVAL
+              value: {{ .Values.settings.scanInterval | quote }}
+            - name: EMBEDDING_BATCH_SIZE
+              value: {{ .Values.settings.batch | quote }}
+            - name: READINESS_MAX_AGE
+              value: {{ .Values.settings.readinessMaxAge | quote }}
+            - name: MAX_FILE_BYTES
+              value: {{ .Values.settings.maxFileBytes | quote }}
+            - name: EXCLUDE_GLOBS
+              value: {{ .Values.settings.exclusions | quote }}
+            - name: QDRANT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "rag.auth.name" . | quote }}
+                  key: QDRANT_API_KEY
+            {{- if .Values.endpoints.caSecret }}
+            - name: SSL_CERT_FILE
+              value: /certs/ca.crt
+            {{- end }}
+            - name: SOURCES_JSON
+              value: {{ if $repositories }}'[{"id":"knowledge","scope":"knowledge","path":"/knowledge"},{"id":"repositories","scope":"repositories","path":"/repositories"}]'{{ else }}'[{"id":"knowledge","scope":"knowledge","path":"/knowledge"}]'{{ end }}
+          readinessProbe:
+            exec:
+              command: ["python", "-m", "rag_services.indexer", "--ready"]
+            periodSeconds: 15
+          volumeMounts:
+            {{- if .Values.endpoints.caSecret }}
+            - name: ca
+              mountPath: /certs
+              readOnly: true
+            {{- end }}
+            - name: knowledge
+              mountPath: /knowledge
+              readOnly: true
+            {{- if $repositories }}
+            - name: repositories
+              mountPath: /repositories
+              readOnly: true
+            {{- end }}
+            - name: state
+              mountPath: /data
+      volumes:
+        {{- if .Values.endpoints.caSecret }}
+        - name: ca
+          secret:
+            secretName: {{ .Values.endpoints.caSecret | quote }}
+        {{- end }}
+        - name: knowledge
+          {{- include "rag.volume" (dict "field" "Knowledge Host Path" "path" $knowledgePath "claim" .Values.storage.knowledgeClaim) | nindent 10 }}
+        {{- if $repositories }}
+        - name: repositories
+          {{- include "rag.volume" (dict "field" "Repositories Host Path" "path" $repositoryPath "claim" $repositoryClaim) | nindent 10 }}
+        {{- end }}
+        - name: state
+          {{- include "rag.volume" (dict "field" "Indexer state Host Path" "path" (include "rag.selectedPath" .Values.storage.stateHostPath) "claim" (printf "%s-state" .Release.Name)) | nindent 10 }}

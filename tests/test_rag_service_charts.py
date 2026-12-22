@@ -72,7 +72,7 @@ def kube_lookup(secret, deployment):
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / "0.1.2"
+        chart = ROOT / "stable" / name / ("0.1.3" if name == "rag-indexer" else "0.1.2")
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -224,6 +224,27 @@ class RagServiceChartsTest(unittest.TestCase):
                                 "credentials.qdrantKey=reader,credentials.gatewayKey=primary,"
                                 "credentials.scopes=knowledge,credentials.aliases=mattioli-infra",
                                 "--set-json", f"credentials.additional=[{grant}]")
+
+    def test_repository_mode_can_ignore_stale_invalid_host_path(self):
+        base = ("--set", "storage.knowledgeClaim=docs,storage.knowledgeHostPath=/mnt,storage.stateHostPath=/mnt,credentials.qdrantKey=fictitious")
+        for placeholder in ("/mnt", "/mnt/"):
+            docs = self.render("rag-indexer", *base, "--set", f"storage.repositoriesHostPath={placeholder}")
+            self.assertEqual(docs["PersistentVolumeClaim"]["metadata"]["name"], "rag-indexer-state")
+            self.assertNotIn("repositories", [
+                volume["name"] for volume in docs["Deployment"]["spec"]["template"]["spec"]["volumes"]
+            ])
+        root = ("--set", "storage.repositoriesHostPath=/mnt/SSD")
+        with self.assertRaises(subprocess.CalledProcessError) as failure:
+            self.render("rag-indexer", *base, *root)
+        self.assertIn("Repositories Host Path", failure.exception.stderr)
+        docs = self.render("rag-indexer", *base, *root, "--set", "storage.repositoriesMode=disabled")
+        pod = docs["Deployment"]["spec"]["template"]["spec"]
+        self.assertNotIn("repositories", [volume["name"] for volume in pod["volumes"]])
+        docs = self.render("rag-indexer", *base, *root, "--set",
+                           "storage.repositoriesMode=pvc,storage.repositoriesClaim=repo-docs")
+        pod = docs["Deployment"]["spec"]["template"]["spec"]
+        volumes = {volume["name"]: volume for volume in pod["volumes"]}
+        self.assertEqual(volumes["repositories"]["persistentVolumeClaim"]["claimName"], "repo-docs")
 
     def test_indexer_diagnostics_is_opt_in_and_has_no_source_mounts(self):
         options = ("--set", "storage.knowledgeClaim=docs,credentials.qdrantKey=writer")

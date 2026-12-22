@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.2 no
+- O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.3 e 0.1.2 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -54,6 +54,18 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-22 — Host Path opcional do Indexer
+
+- O erro recebido em `deployment.yaml:127` veio da montagem opcional de
+  repositórios no chart 0.1.2. O valor exato enviado pelo formulário não
+  foi registrado. Um caminho de raiz de pool reproduz a falha.
+- Chart 0.1.3 adiciona seleção explícita de fonte para repositórios.
+  Disabled ignora os campos opcionais e Automatic preserva configurações
+  válidas e trata a raiz do seletor /mnt como vazia no campo opcional.
+  A mensagem aponta o campo inválido. Mantido o digest OCI.
+- Testada a falha com `/mnt/SSD`, a instalação com Disabled e a seleção
+  de PVC. Pendente repetir a instalação no NAS.
 
 ### 2026-12-22 — Revisão dos cinco apps RAG
 

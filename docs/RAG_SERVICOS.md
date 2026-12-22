@@ -67,7 +67,10 @@ depuração que mostrem o manifesto secreto.
 1. Atualize o train **stable** e instale `rag-indexer`. Selecione o dataset
    `/mnt/SSD/NAS-AI/knowledge` e, se autorizado, o de repositórios
    `/mnt/SSD/NAS-AI/repositories`. Ambos são montados como somente
-   leitura. Use `/mnt/SSD/NAS-AI/indexer` para o estado ou um PVC.
+   leitura. Se não for indexar repositórios, selecione **Repositories
+   source → Disabled**. Para Host Path, selecione um diretório abaixo da
+   raiz do pool, como `/mnt/SSD/NAS-AI/repositories`. Use
+   `/mnt/SSD/NAS-AI/indexer` para o estado ou um PVC.
    Valide leitura nas fontes e escrita no estado para o UID/GID 10001.
 2. Confira o log do Indexer. Ele varre a cada 60 segundos, usa chunks de
    1024 caracteres com sobreposição de 150 e gera vetores BGE-M3

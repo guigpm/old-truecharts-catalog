@@ -111,7 +111,7 @@ Inventário dos `questions.yaml` das cinco versões revisadas. As condições de
 
 [Schema do formulário](../stable/open-webui/1.0.1/questions.yaml)
 
-## rag-indexer 0.1.2
+## rag-indexer 0.1.3
 
 | Campo Helm | Campo no formulário | Padrão | Opções e observações |
 | --- | --- | --- | --- |
@@ -137,6 +137,7 @@ Inventário dos `questions.yaml` das cinco versões revisadas. As condições de
 | `policy.enabled` | Enable ingress NetworkPolicy | Não |  |
 | `storage.knowledgeClaim` | Existing knowledge PVC (if no Host Path) | Vazio |  |
 | `storage.knowledgeHostPath` | Existing knowledge dataset (read-only) | Vazio |  |
+| `storage.repositoriesMode` | Repositories source | `auto` | Automatic, Disabled, Host Path dataset ou Existing PVC. |
 | `storage.repositoriesClaim` | Optional existing repositories PVC | Vazio |  |
 | `storage.repositoriesHostPath` | Optional repositories dataset (read-only) | Vazio |  |
 | `storage.stateHostPath` | Existing indexer dataset (optional, writable) | Vazio |  |
@@ -149,7 +150,7 @@ Inventário dos `questions.yaml` das cinco versões revisadas. As condições de
 | `diagnostics.readerKey` | Diagnostic read-only key | Vazio | Mascarado |
 | `diagnostics.readerSecret` | Diagnostic read-only Secret name | Vazio | For existing mode. The Secret must contain QDRANT_READ_ONLY_API_KEY. |
 
-[Schema do formulário](../stable/rag-indexer/0.1.2/questions.yaml)
+[Schema do formulário](../stable/rag-indexer/0.1.3/questions.yaml)
 
 ## rag-gateway 0.1.2
 
