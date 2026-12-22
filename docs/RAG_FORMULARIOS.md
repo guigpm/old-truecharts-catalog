@@ -111,7 +111,7 @@ Inventário dos `questions.yaml` das cinco versões revisadas. As condições de
 
 [Schema do formulário](../stable/open-webui/1.0.1/questions.yaml)
 
-## rag-indexer 0.1.4
+## rag-indexer 0.1.5
 
 | Campo Helm | Campo no formulário | Padrão | Opções e observações |
 | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Inventário dos `questions.yaml` das cinco versões revisadas. As condições de
 | `identity.uid` | Run as user (UID) | `10001` | UID sem root. Use 568 para a ACL TrueNAS apps. |
 | `identity.gid` | Run as group (GID) | `10001` | GID sem root. Use 568 para a ACL TrueNAS apps. |
 
-[Schema do formulário](../stable/rag-indexer/0.1.4/questions.yaml)
+[Schema do formulário](../stable/rag-indexer/0.1.5/questions.yaml)
 
 ## rag-gateway 0.1.2
 

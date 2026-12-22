@@ -12,7 +12,7 @@ alteração de dataset foi aplicada no NAS.
 | Ollama | `ollama-rag 1.0.1` | 0.40.25 | `docker.io/ollama/ollama:0.40.25` ou `:0.40.25-rocm` conforme perfil |
 | Qdrant | `qdrant 1.0.4` | 1.21.0 | `docker.io/qdrant/qdrant:v1.21.0` |
 | Open WebUI | `open-webui 1.0.1` | 0.14.3 | `ghcr.io/open-webui/open-webui:v0.14.3` |
-| Indexer | `rag-indexer 0.1.4` | 0.1.3 | `ghcr.io/guigpm/charts-extras/rag-indexer:v0.1.3` |
+| Indexer | `rag-indexer 0.1.5` | 0.1.3 | `ghcr.io/guigpm/charts-extras/rag-indexer:v0.1.3` |
 | Gateway | `rag-gateway 0.1.2` | 0.1.3 | `ghcr.io/guigpm/charts-extras/rag-gateway:v0.1.3` |
 
 Todos os charts usam digest fixado na referência. As variantes Ollama

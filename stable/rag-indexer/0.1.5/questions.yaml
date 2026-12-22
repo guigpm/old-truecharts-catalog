@@ -1,0 +1,329 @@
+groups:
+- name: Image
+  description: Image configuration.
+- name: Endpoints
+  description: Endpoints configuration.
+- name: Settings
+  description: Settings configuration.
+- name: Resources
+  description: Resources configuration.
+- name: Policy
+  description: Policy configuration.
+- name: Storage
+  description: Storage configuration.
+- name: Credentials
+  description: Manage application credentials or reference an existing Kubernetes Secret.
+- name: Diagnostics
+  description: Run a one-off check with synthetic data in a temporary collection.
+- name: Permissions
+  description: Run the Indexer as a non-root user and group that can access the selected datasets.
+questions:
+- variable: image
+  label: Image
+  group: Image
+  schema:
+    type: dict
+    attrs:
+    - variable: ref
+      label: Verified image reference
+      schema:
+        type: string
+        default: ghcr.io/guigpm/charts-extras/rag-indexer:v0.1.3@sha256:dfb999750f12f24033d55cee75f3ef2b6f35d6fe6e24f5bf6b31a87a18edcb51
+        required: true
+    - variable: pullPolicy
+      label: Image pull policy
+      schema:
+        type: string
+        default: IfNotPresent
+        enum:
+        - value: Never
+          description: Never
+        - value: IfNotPresent
+          description: IfNotPresent
+        - value: Always
+          description: Always
+    - variable: pullSecret
+      label: Registry pull Secret (optional)
+      schema:
+        type: string
+        default: ''
+- variable: endpoints
+  label: Endpoints
+  group: Endpoints
+  schema:
+    type: dict
+    attrs:
+    - variable: ollama
+      label: Internal Ollama URL
+      schema:
+        type: string
+        default: http://ollama-rag.ix-ollama-rag.svc.cluster.local:11434
+        required: true
+    - variable: qdrant
+      label: Internal Qdrant URL
+      schema:
+        type: string
+        default: http://qdrant.ix-qdrant.svc.cluster.local:6333
+        required: true
+    - variable: caSecret
+      label: Optional trusted CA Secret (ca.crt)
+      schema:
+        type: string
+        default: ''
+    - variable: authSecret
+      label: Existing application Secret
+      schema:
+        type: string
+        default: rag-indexer-auth
+        required: true
+        hidden: true
+- variable: settings
+  label: Settings
+  group: Settings
+  schema:
+    type: dict
+    attrs:
+    - variable: collection
+      label: Versioned Qdrant collection
+      schema:
+        type: string
+        default: mattioli_knowledge_v1
+        required: true
+    - variable: embedding
+      label: Ollama embedding model
+      schema:
+        type: string
+        default: bge-m3
+        required: true
+    - variable: dimensions
+      label: Embedding dimensions
+      schema:
+        type: int
+        default: 1024
+        min: 1
+    - variable: chunkSize
+      label: Chunk size (characters)
+      schema:
+        type: int
+        default: 1024
+        min: 1
+    - variable: chunkOverlap
+      label: Chunk overlap (characters)
+      schema:
+        type: int
+        default: 150
+        min: 0
+    - variable: scanInterval
+      label: Rescan interval (seconds)
+      schema:
+        type: int
+        default: 60
+        min: 1
+    - variable: batch
+      label: Embedding batch size
+      schema:
+        type: int
+        default: 16
+        min: 1
+    - variable: exclusions
+      label: Additional exclusions (JSON list of globs)
+      schema:
+        type: string
+        default: '[]'
+    - variable: readinessMaxAge
+      label: Maximum age of successful scan (seconds)
+      schema:
+        type: int
+        default: 600
+        min: 1
+    - variable: maxFileBytes
+      label: Maximum file size (bytes)
+      schema:
+        type: int
+        default: 1048576
+        min: 1
+- variable: resources
+  label: Resources
+  group: Resources
+  schema:
+    type: dict
+    attrs:
+    - variable: cpu
+      label: CPU limit (cores)
+      schema:
+        type: int
+        default: 4
+        min: 1
+    - variable: memory
+      label: Memory limit (GiB)
+      schema:
+        type: int
+        default: 4
+        min: 1
+- variable: policy
+  label: Policy
+  group: Policy
+  schema:
+    type: dict
+    attrs:
+    - variable: enabled
+      label: Enable ingress NetworkPolicy
+      schema:
+        type: boolean
+        default: false
+- variable: storage
+  label: Storage
+  group: Storage
+  schema:
+    type: dict
+    attrs:
+    - variable: knowledgeClaim
+      label: Existing knowledge PVC (if no Host Path)
+      schema:
+        type: string
+        default: ''
+    - variable: knowledgeHostPath
+      label: Existing knowledge dataset (read-only)
+      schema:
+        type: hostpath
+        empty: true
+    - variable: repositoriesMode
+      label: Repositories source
+      description: Select Disabled to omit repositories. Automatic preserves earlier Host Path or PVC settings.
+      schema:
+        type: string
+        default: auto
+        enum:
+        - value: auto
+          description: Automatic (preserve settings)
+        - value: disabled
+          description: Disabled
+        - value: hostPath
+          description: Host Path dataset
+        - value: pvc
+          description: Existing PVC
+    - variable: repositoriesClaim
+      label: Optional existing repositories PVC
+      schema:
+        type: string
+        default: ''
+        show_if:
+        - - repositoriesMode
+          - '!='
+          - disabled
+        - - repositoriesMode
+          - '!='
+          - hostPath
+    - variable: repositoriesHostPath
+      label: Optional repositories dataset (read-only)
+      schema:
+        type: hostpath
+        empty: true
+        show_if:
+        - - repositoriesMode
+          - '!='
+          - disabled
+        - - repositoriesMode
+          - '!='
+          - pvc
+      description: Select the repositories directory below /mnt/<pool>/ (for example /mnt/SSD/NAS-AI/repositories).
+    - variable: stateHostPath
+      label: Existing indexer dataset (optional, writable)
+      schema:
+        type: hostpath
+        empty: true
+    - variable: storageClass
+      label: Indexer state PVC class
+      schema:
+        type: string
+        default: openebs-zfspv-default
+    - variable: size
+      label: Indexer state PVC size
+      schema:
+        type: string
+        default: 2Gi
+- variable: credentials
+  group: Credentials
+  label: Credentials
+  schema:
+    type: dict
+    attrs:
+    - variable: mode
+      label: Credential management
+      schema:
+        type: string
+        default: managed
+        enum:
+        - value: managed
+          description: Create and manage Secret
+        - value: existing
+          description: Use existing Secret
+    - variable: existingSecret
+      label: Existing Secret name
+      description: Leave blank to retain the name configured in a previous chart version.
+      schema:
+        type: string
+        default: ''
+        show_if:
+        - - mode
+          - '='
+          - existing
+    - variable: qdrantKey
+      label: Qdrant API key
+      schema:
+        type: string
+        default: ''
+        show_if:
+        - - mode
+          - '='
+          - managed
+        private: true
+      description: Required on first managed install. Leave blank on upgrade to keep the saved value.
+- variable: diagnostics
+  group: Diagnostics
+  label: One-off diagnostics
+  schema:
+    type: dict
+    attrs:
+    - variable: runID
+      label: Diagnostic run ID
+      description: Leave blank to disable. Set a new short ID to run the Job once. Clear it before changing images
+        or Job settings.
+      schema:
+        type: string
+        default: ''
+    - variable: readerKey
+      label: Diagnostic read-only key
+      description: For managed mode. Protect this value as a password.
+      schema:
+        type: string
+        default: ''
+        private: true
+    - variable: readerSecret
+      label: Diagnostic read-only Secret name
+      description: For existing mode. The Secret must contain QDRANT_READ_ONLY_API_KEY.
+      schema:
+        type: string
+        default: ''
+- variable: identity
+  group: Permissions
+  label: Indexer identity
+  schema:
+    type: dict
+    attrs:
+    - variable: uid
+      label: Run as user (UID)
+      description: Use 568 if the datasets grant access to the TrueNAS apps user.
+      schema:
+        type: int
+        default: 10001
+        min: 1
+        max: 2147483647
+    - variable: gid
+      label: Run as group (GID)
+      description: Use 568 if the datasets grant access to the TrueNAS apps group.
+      schema:
+        type: int
+        default: 10001
+        min: 1
+        max: 2147483647

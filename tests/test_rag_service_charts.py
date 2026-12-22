@@ -72,7 +72,7 @@ def kube_lookup(secret, deployment):
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / ("0.1.4" if name == "rag-indexer" else "0.1.2")
+        chart = ROOT / "stable" / name / ("0.1.5" if name == "rag-indexer" else "0.1.2")
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -224,6 +224,22 @@ class RagServiceChartsTest(unittest.TestCase):
                                 "credentials.qdrantKey=reader,credentials.gatewayKey=primary,"
                                 "credentials.scopes=knowledge,credentials.aliases=mattioli-infra",
                                 "--set-json", f"credentials.additional=[{grant}]")
+
+    def test_indexer_renders_json_integer_values_in_decimal_notation(self):
+        expected = {
+            "EMBEDDING_DIMENSIONS": "1024", "CHUNK_SIZE": "1024", "CHUNK_OVERLAP": "150",
+            "SCAN_INTERVAL": "60", "EMBEDDING_BATCH_SIZE": "16", "READINESS_MAX_AGE": "600",
+            "MAX_FILE_BYTES": "1048576",
+        }
+        resources = self.render(
+            "rag-indexer", "--set", "storage.knowledgeClaim=docs,credentials.qdrantKey=fictitious",
+            "--set-json", 'settings={"dimensions":1024,"chunkSize":1024,"chunkOverlap":150,'
+            '"scanInterval":60,"batch":16,"readinessMaxAge":600,"maxFileBytes":1048576}',
+        )
+        container = resources["Deployment"]["spec"]["template"]["spec"]["containers"][0]
+        rendered = {item["name"]: item["value"] for item in container["env"] if item["name"] in expected}
+        self.assertEqual(rendered, expected)
+        self.assertEqual(int(rendered["MAX_FILE_BYTES"]), 1048576)
 
     def test_indexer_can_use_truenas_apps_identity_without_changing_default(self):
         base = "storage.knowledgeClaim=docs,credentials.qdrantKey=writer"

@@ -109,7 +109,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   autorização, recuperação automática e contratos com o indexador.
   Os serviços são mantidos no [Charts-Extras](.extras/README.md). O catálogo
   fixa as imagens publicadas e os commits de release nos charts
-  [rag-indexer](stable/rag-indexer/0.1.4/app-readme.md) e
+  [rag-indexer](stable/rag-indexer/0.1.5/app-readme.md) e
   [rag-gateway](stable/rag-gateway/0.1.2/app-readme.md). O
   [guia de instalação](docs/RAG_SERVICOS.md) descreve os formulários,
   Secrets, datasets e os testes no TrueNAS. `templates/secret.yaml` cria
@@ -123,5 +123,5 @@ estáveis 1.x e confirma o digest da imagem oficial.
   rollback e evidências. O [inventário de campos](docs/RAG_FORMULARIOS.md)
   acompanha os cinco schemas. A prontidão do Indexer consulta a idade
   do estado e o Job de diagnóstico controlado fica em
-  `stable/rag-indexer/0.1.4/templates/diagnostics.yaml`. A WebUI permite
+  `stable/rag-indexer/0.1.5/templates/diagnostics.yaml`. A WebUI permite
   bootstrap opcional de conexão ao Gateway com Secret próprio.

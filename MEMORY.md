@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.4 e 0.1.2 no
+- O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.5 e 0.1.2 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -54,6 +54,16 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-22 — Inteiros do formulário no Indexer
+
+- O log do NAS mostrou `MAX_FILE_BYTES=1.048576e+06` após a abertura do
+  SQLite. Reproduzido no Helm passando 1048576 como número JSON.
+- Chart 0.1.5 serializa as sete configurações inteiras do Indexer em
+  decimal antes de passá-las ao Python. Configurações, imagem e o
+  commit do submódulo permanecem os mesmos. Mantido o UID/GID configurável.
+- Testada a regressão com JSON numérico. Falta confirmar no TrueNAS
+  que o pod avança para o preflight e indexa a origem.
 
 ### 2026-12-22 — UID e GID configuráveis no Indexer
 
