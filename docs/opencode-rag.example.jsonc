@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Merge only provider.rag-nas into the existing configuration.
+  "provider": {
+    "rag-nas": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "RAG Mattioli NAS",
+      "options": {
+        "baseURL": "{env:RAG_GATEWAY_URL}",
+        "apiKey": "{env:RAG_GATEWAY_API_KEY}"
+      },
+      "models": {
+        "mattioli-infra": {
+          "name": "Mattioli Infra",
+          "tool_call": true,
+          "limit": {"context": 8192, "output": 2048}
+        },
+        "mattioli-dev": {
+          "name": "Mattioli Dev",
+          "tool_call": true,
+          "limit": {"context": 8192, "output": 2048}
+        }
+        // Add mattioli-reasoning only after the secondary Ollama is homologated.
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+apiVersion: v2
+name: rag-gateway
+version: 0.1.2
+appVersion: 0.1.3
+kubeVersion: '>=1.24.0-0'
+type: application
+description: Local RAG gateway for Ollama and Qdrant.
+home: https://github.com/guigpm/Charts-Extras/tree/main/rag-services
+sources:
+- https://github.com/guigpm/Charts-Extras
+annotations:
+  catalog.extras/commit: a282da6e81f370fe43ccabd13c11fdb332884855
+  catalog.extras/tag: rag-services-v0.1.3

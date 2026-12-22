@@ -76,7 +76,7 @@ portas configuradas do NAS e encaminha para 80 e 22 no contêiner.
 O portal do GitLab lê protocolo, host e porta da URL externa no ConfigMap
 gerado por `templates/portal.yaml`. O formulário declara o botão em `portals`.
 
-O [chart Qdrant](stable/qdrant/1.0.3/app-readme.md) define PVC ou Host Path
+O [chart Qdrant](stable/qdrant/1.0.4/app-readme.md) define PVC ou Host Path
 independentemente para coleções e snapshots. `templates/storage.yaml` mantém
 PVCs existentes ao trocar para dataset. `templates/service.yaml` usa ClusterIP
 em instalações novas e preserva o LoadBalancer legado no modo Automatic.
@@ -97,7 +97,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   adicionais em `extraEnv`, validadas no template do Deployment. O grupo
   Application oferece a lista de modelos e a limpeza opcional.
   `templates/model-pull.yaml` renderiza o Job que usa a API do Service.
-- [Open WebUI](stable/open-webui/1.0.0/app-readme.md) usa o endereço interno
+- [Open WebUI](stable/open-webui/1.0.1/app-readme.md) usa o endereço interno
   do Ollama e mantém ChromaDB, SQLite e arquivos no mesmo volume. O
   formulário também aceita Qdrant externo com referência a Secret. O
   portal usa `templates/portal.yaml` quando há NodePort.
@@ -109,8 +109,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   autorização, recuperação automática e contratos com o indexador.
   Os serviços são mantidos no [Charts-Extras](.extras/README.md). O catálogo
   fixa as imagens publicadas e os commits de release nos charts
-  [rag-indexer](stable/rag-indexer/0.1.1/app-readme.md) e
-  [rag-gateway](stable/rag-gateway/0.1.1/app-readme.md). O
+  [rag-indexer](stable/rag-indexer/0.1.2/app-readme.md) e
+  [rag-gateway](stable/rag-gateway/0.1.2/app-readme.md). O
   [guia de instalação](docs/RAG_SERVICOS.md) descreve os formulários,
   Secrets, datasets e os testes no TrueNAS. `templates/secret.yaml` cria
   credenciais gerenciadas. `templates/_auth.tpl` seleciona modo e nome e
@@ -119,3 +119,9 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - [Operação do RAG](docs/RAG_OPERACAO.md) descreve DNS, Secrets, modelos
   e execução do [Job de diagnóstico](diagnostics/rag-job.yaml).
   [rag_check.py](diagnostics/rag_check.py) testa Ollama e uma coleção isolada.
+- A [revisão integrada](docs/RAG_REVISAO.md) consolida ordem de instalação,
+  rollback e evidências. O [inventário de campos](docs/RAG_FORMULARIOS.md)
+  acompanha os cinco schemas. A prontidão do Indexer consulta a idade
+  do estado e o Job de diagnóstico controlado fica em
+  `stable/rag-indexer/0.1.2/templates/diagnostics.yaml`. A WebUI permite
+  bootstrap opcional de conexão ao Gateway com Secret próprio.

@@ -15,7 +15,7 @@ HELM = shutil.which("helm")
 
 @unittest.skipUnless(HELM, "Helm is required to render the RAG charts")
 class RagChartsTest(unittest.TestCase):
-    versions = {"ollama-rag": "1.0.1", "open-webui": "1.0.0"}
+    versions = {"ollama-rag": "1.0.1", "open-webui": "1.0.1"}
 
     def render(self, app, *options, version=None):
         chart = ROOT / "stable" / app / (version or self.versions[app])

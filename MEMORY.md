@@ -2,16 +2,16 @@
 
 ## Resumo atual
 
-- O Indexer e o Gateway usam a aplicação 0.1.2 com charts 0.1.1 no
+- O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.2 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
 - O piloto RAG está no train stable com Ollama independente 0.40.25 e
   Open WebUI 0.14.3. O chart do Ollama está em 1.0.1 e o da
-  WebUI em 1.0.0. ChromaDB vem integrado à WebUI.
+  WebUI em 1.0.1. ChromaDB vem integrado à WebUI.
   Qdrant continua opcional. A aceitação no NAS segue pendente.
 
-- Qdrant 1.21.0 tem chart 1.0.3 com PVC ou Host Path por volume, ClusterIP
+- Qdrant 1.21.0 tem chart 1.0.4 com PVC ou Host Path por volume, ClusterIP
   para novas instalações, publicação opcional, TLS e Secrets existentes. O atualizador
   acompanha releases estáveis 1.x e fixa o digest da imagem oficial.
 
@@ -54,6 +54,27 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-22 — Revisão dos cinco apps RAG
+
+- Revisados Ollama 1.0.1, Qdrant 1.0.4, Open WebUI 1.0.1 e charts
+  Indexer/Gateway 0.1.2. O Ollama continua na versão publicada. Qdrant
+  e WebUI mantêm os digests anteriores. Indexer e Gateway usam
+  aplicação 0.1.3 publicada primeiro no Charts-Extras e verificada
+  para amd64 pela CI.
+- Indexer valida fontes e embeddings antes de indexar, usa backoff e
+  prontidão com idade máxima. Job de diagnóstico foi integrado como
+  opção manual. Gateway aceita vários grants, rotas por alias e
+  configuração secundária. Qdrant expõe modo de Secret por chave e
+  WebUI tem bootstrap opcional da conexão compatível com OpenAI.
+- Passaram 49 testes do catálogo e 8 na CI dos serviços, com Qdrant
+  descartável e Ollama simulado. Consultas no NAS confirmaram Ollama
+  0.40.25, BGE-M3 com 1024 dimensões na GPU, health de WebUI e
+  prontidão do Qdrant, que recusou leitura sem credencial.
+- `docs/RAG_REVISAO.md` reúne instalação, evidências e rollback.
+  Formulários em `docs/RAG_FORMULARIOS.md` e exemplo do OpenCode
+  em `docs/opencode-rag.example.jsonc`. Upgrade, ACLs, comunicação
+  interna, clientes e testes com RTX 4090 seguem pendentes no NAS.
 
 ### 2026-12-22 — Secrets gerenciados nos charts RAG
 

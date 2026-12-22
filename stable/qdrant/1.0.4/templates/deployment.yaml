@@ -1,0 +1,133 @@
+{{- $auth := include "qdrant.auth" . | fromJson }}
+{{- $tls := .Values.tls }}
+{{- $probeScheme := ternary "HTTPS" "HTTP" $tls.enabled }}
+{{- $managed := list "QDRANT__SERVICE__API_KEY" "QDRANT__SERVICE__READ_ONLY_API_KEY" "QDRANT__TELEMETRY_DISABLED" "QDRANT__SERVICE__ENABLE_TLS" "QDRANT__TLS__CERT" "QDRANT__TLS__KEY" "QDRANT__LOG_LEVEL" "QDRANT__SERVICE__HOST" "QDRANT__SERVICE__HTTP_PORT" "QDRANT__SERVICE__GRPC_PORT" "QDRANT__STORAGE__STORAGE_PATH" "QDRANT__STORAGE__SNAPSHOTS_PATH" }}
+{{- $extraNames := dict }}
+{{- if and (eq .Values.storage.dataType "hostPath") (eq .Values.storage.snapshotsType "hostPath") (eq (clean .Values.storage.dataHostPath) (clean .Values.storage.snapshotsHostPath)) }}
+{{- fail "Qdrant collections and snapshots must use different datasets" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/name: qdrant
+  template:
+    metadata:
+      annotations:
+        checksum/auth: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/name: qdrant
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: qdrant
+          image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            {{- range $field, $env := dict "apiKey" "QDRANT__SERVICE__API_KEY" "readOnlyApiKey" "QDRANT__SERVICE__READ_ONLY_API_KEY" }}
+            {{- with index $auth $field }}
+            - name: {{ $env }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .name | quote }}
+                  key: {{ .key | quote }}
+            {{- end }}
+            {{- end }}
+            - name: QDRANT__TELEMETRY_DISABLED
+              value: {{ .Values.qdrant.telemetryDisabled | quote }}
+            {{- if $tls.enabled }}
+            - name: QDRANT__SERVICE__ENABLE_TLS
+              value: "true"
+            - name: QDRANT__TLS__CERT
+              value: /qdrant/tls/tls.crt
+            - name: QDRANT__TLS__KEY
+              value: /qdrant/tls/tls.key
+            {{- end }}
+            {{- with .Values.advanced.logLevel }}
+            - name: QDRANT__LOG_LEVEL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- range .Values.advanced.extraEnv }}
+            {{- $name := default "" .name }}
+            {{- if or (not (regexMatch "^[A-Za-z_][A-Za-z0-9_]*$" $name)) (has $name $managed) (hasKey $extraNames $name) }}
+            {{- fail (printf "Invalid, managed or duplicate environment variable %q" $name) }}
+            {{- end }}
+            {{- $_ := set $extraNames $name true }}
+            {{- $source := default "literal" .source }}
+            - name: {{ $name }}
+              {{- if eq $source "literal" }}
+              value: {{ if hasKey . "value" }}{{ .value | toString | quote }}{{ else }}""{{ end }}
+              {{- else if has $source (list "secret" "configMap") }}
+              valueFrom:
+                {{ ternary "secretKeyRef" "configMapKeyRef" (eq $source "secret") }}:
+                  name: {{ required (printf "A reference is required for %s" $name) .reference | quote }}
+                  key: {{ required (printf "A reference key is required for %s" $name) .key | quote }}
+              {{- else }}
+              {{- fail (printf "Invalid environment value source %q" $source) }}
+              {{- end }}
+            {{- end }}
+          resources:
+            requests:
+              memory: {{ .Values.resources.memoryRequest | quote }}
+              cpu: {{ .Values.resources.cpuRequest | quote }}
+            limits:
+              memory: {{ .Values.resources.memoryLimit | quote }}
+              cpu: {{ .Values.resources.cpuLimit | quote }}
+          ports:
+            - name: http
+              containerPort: 6333
+            - name: grpc
+              containerPort: 6334
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: http
+              scheme: {{ $probeScheme }}
+            failureThreshold: 60
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+              scheme: {{ $probeScheme }}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+              scheme: {{ $probeScheme }}
+            periodSeconds: 20
+          volumeMounts:
+            - name: data
+              mountPath: /qdrant/storage
+            - name: snapshots
+              mountPath: /qdrant/snapshots
+            {{- if $tls.enabled }}
+            - name: tls
+              mountPath: /qdrant/tls
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: data
+          {{- include "qdrant.volume" (dict "root" . "name" "data") | nindent 10 }}
+        - name: snapshots
+          {{- include "qdrant.volume" (dict "root" . "name" "snapshots") | nindent 10 }}
+        {{- if $tls.enabled }}
+        - name: tls
+          secret:
+            secretName: {{ required "tls.secret is required when native TLS is enabled" $tls.secret | quote }}
+        {{- end }}

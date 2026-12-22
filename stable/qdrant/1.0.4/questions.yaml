@@ -1,0 +1,386 @@
+groups:
+- name: Qdrant
+  description: API access and telemetry settings.
+- name: Networking
+  description: Published REST, dashboard, and gRPC ports.
+- name: Storage
+  description: Persistent storage for collections and snapshots.
+- name: TLS
+  description: Native REST and gRPC TLS.
+- name: Resources
+  description: CPU and memory of the Qdrant container.
+- name: Network policy
+  description: Allow ingress only from selected pods in one namespace when enabled.
+- name: Advanced
+  description: Optional log level and additional environment variables.
+portals:
+  open:
+    protocols:
+    - $kubernetes-resource_configmap_qdrant-portal_protocol
+    host:
+    - $kubernetes-resource_configmap_qdrant-portal_host
+    ports:
+    - $kubernetes-resource_configmap_qdrant-portal_port
+    path: /dashboard
+questions:
+- variable: qdrant
+  group: Qdrant
+  label: Qdrant settings
+  schema:
+    type: dict
+    attrs:
+    - variable: apiKey
+      label: API key
+      description: Optional. When set, clients must send it in the api-key header for read and write access. Leave
+        blank only on trusted networks.
+      schema:
+        type: string
+        default: ''
+        private: true
+        show_if:
+        - - apiKeyMode
+          - '='
+          - managed
+    - variable: readOnlyApiKey
+      label: Read-only API key
+      description: Optional. Allows read-only requests without granting write access. Must differ from the API key.
+      schema:
+        type: string
+        default: ''
+        private: true
+        show_if:
+        - - readOnlyApiKeyMode
+          - '='
+          - managed
+    - variable: telemetryDisabled
+      label: Disable telemetry
+      description: Prevent Qdrant from sending usage statistics to its developers.
+      schema:
+        type: boolean
+        default: true
+    - variable: apiKeySecret
+      label: Existing Secret for the admin API key
+      schema:
+        type: string
+        default: ''
+        show_if:
+        - - apiKeyMode
+          - '='
+          - existing
+    - variable: readOnlyApiKeySecret
+      label: Existing Secret for the read-only API key
+      schema:
+        type: string
+        default: ''
+        show_if:
+        - - readOnlyApiKeyMode
+          - '='
+          - existing
+    - variable: apiKeyMode
+      label: Admin API key management
+      schema:
+        type: string
+        default: managed
+        enum:
+        - value: managed
+          description: Create and manage Secret
+        - value: existing
+          description: Use existing Secret
+    - variable: readOnlyApiKeyMode
+      label: Read-only API key management
+      schema:
+        type: string
+        default: managed
+        enum:
+        - value: managed
+          description: Create and manage Secret
+        - value: existing
+          description: Use existing Secret
+- variable: service
+  group: Networking
+  label: Port forwarding
+  schema:
+    type: dict
+    attrs:
+    - variable: restPort
+      label: REST and dashboard port on the NAS
+      description: Port for the legacy or explicit LoadBalancer service. Internal ports are 6333 and 6334 in explicit
+        modes.
+      schema:
+        type: int
+        min: 1
+        max: 65535
+        default: 6333
+    - variable: grpcPort
+      label: gRPC port on the NAS
+      description: Port for the legacy or explicit LoadBalancer service. Internal ports are 6333 and 6334 in explicit
+        modes.
+      schema:
+        type: int
+        min: 1
+        max: 65535
+        default: 6334
+    - variable: type
+      label: Service type
+      schema:
+        type: string
+        default: auto
+        enum:
+        - value: auto
+          description: Automatic (ClusterIP for new installs, preserve legacy service)
+        - value: ClusterIP
+          description: ClusterIP
+        - value: NodePort
+          description: NodePort
+        - value: LoadBalancer
+          description: LoadBalancer
+    - variable: publishRest
+      label: Publish REST on an external service
+      schema:
+        type: boolean
+        default: true
+    - variable: publishGrpc
+      label: Publish gRPC on an external service
+      schema:
+        type: boolean
+        default: false
+    - variable: restNodePort
+      label: REST NodePort
+      schema:
+        type: int
+        default: 31633
+        min: 30000
+        max: 32767
+    - variable: grpcNodePort
+      label: gRPC NodePort
+      schema:
+        type: int
+        default: 31634
+        min: 30000
+        max: 32767
+    - variable: portalHost
+      label: Dashboard host override (optional)
+      schema:
+        type: string
+        default: ''
+- variable: storage
+  group: Storage
+  label: Persistent volumes
+  schema:
+    type: dict
+    attrs:
+    - variable: storageClass
+      label: Storage class
+      schema:
+        type: string
+        default: openebs-zfspv-default
+        required: true
+    - variable: dataSize
+      label: Collections volume size
+      schema:
+        type: string
+        default: 20Gi
+        required: true
+    - variable: snapshotsSize
+      label: Snapshots volume size
+      schema:
+        type: string
+        default: 10Gi
+        required: true
+    - variable: dataType
+      label: Collections storage type
+      schema:
+        type: string
+        default: pvc
+        enum:
+        - value: pvc
+          description: PVC
+        - value: hostPath
+          description: Existing dataset
+    - variable: dataHostPath
+      label: Collections existing dataset
+      schema:
+        type: hostpath
+        empty: true
+    - variable: dataStorageClass
+      label: Collections PVC class override
+      schema:
+        type: string
+        default: ''
+    - variable: snapshotsType
+      label: Snapshots storage type
+      schema:
+        type: string
+        default: pvc
+        enum:
+        - value: pvc
+          description: PVC
+        - value: hostPath
+          description: Existing dataset
+    - variable: snapshotsHostPath
+      label: Snapshots existing dataset
+      schema:
+        type: hostpath
+        empty: true
+    - variable: snapshotsStorageClass
+      label: Snapshots PVC class override
+      schema:
+        type: string
+        default: ''
+- variable: tls
+  group: TLS
+  label: TLS
+  schema:
+    type: dict
+    attrs:
+    - variable: enabled
+      label: Enable native TLS
+      schema:
+        type: boolean
+        default: false
+    - variable: secret
+      label: Existing TLS Secret (tls.crt and tls.key)
+      schema:
+        type: string
+        default: ''
+- variable: resources
+  group: Resources
+  label: Resources
+  schema:
+    type: dict
+    attrs:
+    - variable: cpuRequest
+      label: CPU request
+      schema:
+        type: string
+        default: 500m
+        required: true
+    - variable: cpuLimit
+      label: CPU limit
+      schema:
+        type: string
+        default: '4'
+        required: true
+    - variable: memoryRequest
+      label: Memory request
+      schema:
+        type: string
+        default: 512Mi
+        required: true
+    - variable: memoryLimit
+      label: Memory limit
+      schema:
+        type: string
+        default: 8Gi
+        required: true
+- variable: networkPolicy
+  group: Network policy
+  label: Network policy
+  schema:
+    type: dict
+    attrs:
+    - variable: enabled
+      label: Enable ingress policy
+      schema:
+        type: boolean
+        default: false
+    - variable: namespace
+      label: Allowed namespace
+      schema:
+        type: string
+        default: ''
+    - variable: labelKey
+      label: Allowed pod label key
+      schema:
+        type: string
+        default: ''
+    - variable: labelValue
+      label: Allowed pod label value
+      schema:
+        type: string
+        default: ''
+    - variable: rules
+      label: Additional allowed workloads
+      schema:
+        type: list
+        default: []
+        items:
+        - variable: peer
+          label: Allowed workload
+          schema:
+            type: dict
+            attrs:
+            - variable: namespace
+              label: Namespace
+              schema:
+                type: string
+                default: ''
+                required: true
+            - variable: labelKey
+              label: Pod label key
+              schema:
+                type: string
+                default: ''
+                required: true
+            - variable: labelValue
+              label: Pod label value
+              schema:
+                type: string
+                default: ''
+                required: true
+- variable: advanced
+  group: Advanced
+  label: Advanced
+  schema:
+    type: dict
+    attrs:
+    - variable: logLevel
+      label: Log level (blank uses upstream default)
+      schema:
+        type: string
+        default: ''
+    - variable: extraEnv
+      label: Extra environment variables
+      schema:
+        type: list
+        default: []
+        items:
+        - variable: entry
+          label: Environment variable
+          schema:
+            type: dict
+            attrs:
+            - variable: name
+              label: Variable name
+              schema:
+                type: string
+                default: ''
+                required: true
+                valid_chars: ^[A-Za-z_][A-Za-z0-9_]*$
+            - variable: source
+              label: Value source
+              schema:
+                type: string
+                default: literal
+                enum:
+                - value: literal
+                  description: Text
+                - value: secret
+                  description: Secret
+                - value: configMap
+                  description: ConfigMap
+            - variable: value
+              label: Text value
+              schema:
+                type: string
+                default: ''
+            - variable: reference
+              label: Secret or ConfigMap name
+              schema:
+                type: string
+                default: ''
+            - variable: key
+              label: Key in the referenced resource
+              schema:
+                type: string
+                default: ''

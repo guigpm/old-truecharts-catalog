@@ -1,5 +1,8 @@
 # Instalação do RAG Indexer e Gateway
 
+Consulte também a [revisão integrada](RAG_REVISAO.md), com a ordem de
+instalação, os cinco apps e o procedimento de rollback.
+
 O Indexer e o Gateway operam em paralelo aos apps existentes. O Indexer
 monta as fontes autorizadas e grava na coleção versionada
 `mattioli_knowledge_v1`. O Gateway recupera contexto antes da geração,

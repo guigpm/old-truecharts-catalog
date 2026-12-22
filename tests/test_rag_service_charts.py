@@ -72,7 +72,7 @@ def kube_lookup(secret, deployment):
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / "0.1.1"
+        chart = ROOT / "stable" / name / "0.1.2"
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -202,6 +202,38 @@ class RagServiceChartsTest(unittest.TestCase):
             self.assertIn("managed Secret name is already in use", failure.exception.stderr)
             existing = self.render("rag-gateway", *options, "--set", "credentials.mode=existing")
             self.assertNotIn("Secret", existing)
+
+    def test_multiple_grants_and_optional_secondary_key(self):
+        docs = self.render(
+            "rag-gateway", "--set",
+            "settings.secondary=http://desktop:11434,credentials.qdrantKey=reader,"
+            "credentials.gatewayKey=primary,credentials.scopes=knowledge,credentials.aliases=mattioli-infra,"
+            "credentials.secondaryKey=secondary-only",
+            "--set-json",
+            'credentials.additional=[{"gatewayKey":"dev","scopes":"repositories","aliases":"mattioli-reasoning"}]',
+        )
+        data = docs["Secret"]["stringData"]
+        self.assertEqual(json.loads(data["GATEWAY_KEYS_JSON"])["dev"],
+                         {"scopes": ["repositories"], "models": ["mattioli-reasoning"]})
+        self.assertEqual(data["SECONDARY_OLLAMA_API_KEY"], "secondary-only")
+        for grant in ('{"gatewayKey":"primary","scopes":"knowledge","aliases":"mattioli-infra"}',
+                      '{"gatewayKey":"test","scopes":"unknown","aliases":"mattioli-infra"}'):
+            with self.subTest(grant=grant):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    self.render("rag-gateway", "--set",
+                                "credentials.qdrantKey=reader,credentials.gatewayKey=primary,"
+                                "credentials.scopes=knowledge,credentials.aliases=mattioli-infra",
+                                "--set-json", f"credentials.additional=[{grant}]")
+
+    def test_indexer_diagnostics_is_opt_in_and_has_no_source_mounts(self):
+        options = ("--set", "storage.knowledgeClaim=docs,credentials.qdrantKey=writer")
+        self.assertNotIn("Job", self.render("rag-indexer", *options))
+        docs = self.render("rag-indexer", *options, "--set", "diagnostics.runID=demo,diagnostics.readerKey=reader")
+        pod = docs["Job"]["spec"]["template"]["spec"]
+        self.assertFalse(pod["automountServiceAccountToken"])
+        self.assertEqual([volume["name"] for volume in pod["volumes"]], ["source"])
+        self.assertEqual(docs["Secret"]["stringData"]["QDRANT_READ_ONLY_API_KEY"], "reader")
+        self.assertIn("finally:", docs["ConfigMap"]["data"]["rag_check.py"])
 
     def test_catalog_links_a_verified_image_and_matches_questions(self):
         catalog = json.loads((ROOT / "catalog.json").read_text())["stable"]

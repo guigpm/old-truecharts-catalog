@@ -1,0 +1,19 @@
+{{- if .Values.storage.hostPath }}
+{{- if or (not (regexMatch "^/mnt/[^/]+/[^/]+" .Values.storage.hostPath)) (regexMatch "(^|/)[.][.]?(/|$)" .Values.storage.hostPath) }}
+{{- fail "storage.hostPath must refer to an existing dataset below /mnt/<pool>/" }}
+{{- end }}
+{{- end }}
+{{- if not .Values.storage.hostPath }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-data
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.storage.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.storage.size | quote }}
+{{- end }}
