@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: rag-diagnostics-
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rag-diagnostics
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: check
+          image: docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+          command: ["python", "/diagnostics/rag_check.py"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: QDRANT_API_KEY
+              valueFrom:
+                secretKeyRef: {name: rag-diagnostics-auth, key: QDRANT_API_KEY}
+            - name: QDRANT_READ_ONLY_API_KEY
+              valueFrom:
+                secretKeyRef: {name: rag-diagnostics-auth, key: QDRANT_READ_ONLY_API_KEY}
+          envFrom:
+            - configMapRef:
+                name: rag-diagnostics-endpoints
+                optional: true
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          volumeMounts:
+            - name: source
+              mountPath: /diagnostics
+              readOnly: true
+      volumes:
+        - name: source
+          configMap:
+            name: rag-diagnostics-code

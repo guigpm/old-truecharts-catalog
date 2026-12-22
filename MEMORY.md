@@ -7,7 +7,7 @@
   WebUI em 1.0.0. ChromaDB vem integrado à WebUI.
   Qdrant continua opcional. A aceitação no NAS segue pendente.
 
-- Qdrant 1.20.4 tem chart 1.0.1 com PVC ou Host Path por volume, ClusterIP
+- Qdrant 1.21.0 tem chart 1.0.3 com PVC ou Host Path por volume, ClusterIP
   para novas instalações, publicação opcional, TLS e Secrets existentes. O atualizador
   acompanha releases estáveis 1.x e fixa o digest da imagem oficial.
 
@@ -50,6 +50,21 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-22 — Automação do RAG
+
+- Integrado `439de744d` de origin/main. O chart remoto 1.0.2 atualizou
+  a imagem para Qdrant 1.21.0, mantida no novo chart 1.0.3.
+- Qdrant 1.0.3 amplia NetworkPolicy para múltiplos workloads e mantém
+  os campos legados. Índices, formulário e guia atualizados.
+- Job sob demanda em `diagnostics/rag-job.yaml` com imagem Python
+  oficial fixada por digest. Verifica DNS, modelos, dimensões BGE-M3,
+  autenticação, permissões e busca em coleção descartável.
+- Guia `docs/RAG_OPERACAO.md` documenta provisionamento sem remoção,
+  digest dos modelos, Secrets por namespace e execução do diagnóstico.
+  Gateways e indexadores com OCI verificada seguem pendentes.
+- Helm lint e 35 testes passaram. Diagnóstico testado com serviços
+  simulados. Falta validar o Job e as regras no TrueNAS.
 
 ### 2026-12-21 — Qdrant para RAG centralizado
 

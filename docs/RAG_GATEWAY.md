@@ -82,3 +82,22 @@ e upgrade. Preserve a conexão direta existente do OpenCode e adicione
 
 A busca inicial é vetorial densa. Busca lexical ou esparsa, reranking,
 GitLab, integração MCP e roteamento automático ficam para fases posteriores.
+
+## Aliases e operação
+
+Os aliases iniciais são `mattioli-infra` para `qwen3:8b`,
+`mattioli-dev` para `qwen2.5-coder:7b` e `mattioli-reasoning` para
+`gpt-oss:20b` na RTX 4090. Cada alias precisa permitir configuração de
+modelo, servidor e contexto. Ao anunciar ou selecionar um destino,
+valide disponibilidade e capacidades. O modelo de embeddings permanece
+no Ollama do NAS. Na WebUI, adicione o Gateway como conexão OpenAI
+sem trocar o ChromaDB. No OpenCode, acrescente `rag-nas` e mantenha
+`ollama-nas`. Homologue JSON, SSE, fontes e chamadas de ferramentas.
+
+O Indexer montará apenas os datasets escolhidos em `/knowledge`,
+`/repositories` (opcional) e `/data`. Os dois primeiros são somente
+leitura. Seu formulário deve expor endpoints e Secret, modelo e métrica,
+montagens, intervalo de 300 s, lote 16, concorrência 2, chunks de 1024
+caracteres com sobreposição 150, filtros, indexação automática e recursos.
+Use coleções versionadas por escopo e preserve os caminhos atuais dos
+datasets do NAS. Veja o [procedimento operacional](RAG_OPERACAO.md).

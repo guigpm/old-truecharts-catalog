@@ -13,7 +13,7 @@ HELM = shutil.which("helm")
 
 @unittest.skipUnless(HELM, "Helm is required to render the Qdrant chart")
 class QdrantChartTest(unittest.TestCase):
-    def render(self, *options, version="1.0.1"):
+    def render(self, *options, version="1.0.3"):
         chart = ROOT / "stable/qdrant" / version
         result = subprocess.run(
             [HELM, "template", "qdrant", str(chart), "-n", "ix-qdrant",
@@ -84,6 +84,18 @@ class QdrantChartTest(unittest.TestCase):
         ingress = docs["NetworkPolicy", "qdrant"]["spec"]["ingress"][0]
         self.assertEqual(ingress["from"][0]["podSelector"]["matchLabels"], {"app": "gateway"})
 
+    def test_network_policy_accepts_independent_workloads(self):
+        docs = self.render(
+            "--set", "networkPolicy.enabled=true",
+            "--set-json", 'networkPolicy.rules=[{"namespace":"ix-rag-gateway","labelKey":"app","labelValue":"gateway"},{"namespace":"ix-rag-indexer","labelKey":"app","labelValue":"indexer"}]',
+        )
+        sources = docs["NetworkPolicy", "qdrant"]["spec"]["ingress"][0]["from"]
+        self.assertEqual(
+            [(peer["namespaceSelector"]["matchLabels"]["kubernetes.io/metadata.name"],
+              peer["podSelector"]["matchLabels"]["app"]) for peer in sources],
+            [("ix-rag-gateway", "gateway"), ("ix-rag-indexer", "indexer")],
+        )
+
     def test_invalid_combinations(self):
         for settings, message in [
             ("qdrant.apiKey=example,qdrant.apiKeySecret=admin", "Choose a direct value"),
@@ -104,5 +116,5 @@ class QdrantChartTest(unittest.TestCase):
         catalog = json.loads((ROOT / "catalog.json").read_text())
         published = catalog["stable"]["qdrant"]["latest_version"]
         self.assertIn(published, versions)
-        self.assertGreaterEqual(tuple(map(int, published.split("."))), (1, 0, 1))
-        self.assertEqual(versions["1.0.1"]["schema"], yaml.safe_load((app / "1.0.1/questions.yaml").read_text()))
+        self.assertGreaterEqual(tuple(map(int, published.split("."))), (1, 0, 3))
+        self.assertEqual(versions["1.0.3"]["schema"], yaml.safe_load((app / "1.0.3/questions.yaml").read_text()))

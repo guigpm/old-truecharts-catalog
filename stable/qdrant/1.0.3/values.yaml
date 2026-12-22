@@ -1,0 +1,42 @@
+qdrant:
+  apiKey: ''
+  readOnlyApiKey: ''
+  telemetryDisabled: true
+  apiKeySecret: ''
+  readOnlyApiKeySecret: ''
+service:
+  restPort: 6333
+  grpcPort: 6334
+  type: auto
+  publishRest: true
+  publishGrpc: false
+  restNodePort: 31633
+  grpcNodePort: 31634
+  portalHost: ''
+storage:
+  storageClass: openebs-zfspv-default
+  dataSize: 20Gi
+  snapshotsSize: 10Gi
+  dataType: pvc
+  dataStorageClass: ''
+  dataHostPath: ''
+  snapshotsType: pvc
+  snapshotsStorageClass: ''
+  snapshotsHostPath: ''
+tls:
+  enabled: false
+  secret: ''
+resources:
+  cpuRequest: 500m
+  cpuLimit: '4'
+  memoryRequest: 512Mi
+  memoryLimit: 8Gi
+networkPolicy:
+  enabled: false
+  namespace: ''
+  labelKey: ''
+  labelValue: ''
+  rules: []
+advanced:
+  logLevel: ''
+  extraEnv: []
