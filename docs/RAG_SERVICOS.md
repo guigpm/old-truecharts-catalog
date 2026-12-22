@@ -14,12 +14,42 @@ também descreve a alternativa de instalação isolada com Helm.
 
 ## Preparar o TrueNAS
 
-- Crie as credenciais nos namespaces de cada app e informe o nome do
-  Secret no formulário. `rag-indexer-auth` deve conter
-  `QDRANT_API_KEY` com escrita. `rag-gateway-auth` deve conter
-  `QDRANT_READ_ONLY_API_KEY` e `GATEWAY_KEYS_JSON`. O valor deste
-  último mapeia chaves Bearer para escopos e modelos. Consulte o exemplo
-  no README do serviço.
+Em **Credentials**, mantenha **Create and manage Secret** para uma
+instalação nova. O TrueNAS cria o namespace do aplicativo, e o chart
+cria o Secret nesse namespace com as credenciais informadas.
+
+| App | Campos no modo gerenciado | Secret criado |
+| --- | --- | --- |
+| Indexer | Qdrant API key, com escrita na coleção | `rag-indexer-auth` com `QDRANT_API_KEY` |
+| Gateway | Qdrant read-only API key, Gateway API key, Authorized scopes e Authorized model aliases | `rag-gateway-auth` com `QDRANT_READ_ONLY_API_KEY` e `GATEWAY_KEYS_JSON` |
+
+No Gateway, use listas separadas por vírgula. Por exemplo, escopo
+`knowledge` e aliases `mattioli-infra,mattioli-dev`. Acrescente
+`repositories` apenas para clientes autorizados a consultar essas
+fontes. Configure `mattioli-reasoning` antes de autorizá-lo. O chart
+monta um grant da chave Bearer informada para os escopos e aliases
+selecionados.
+
+Para uma instalação existente na versão 0.1.0, mantenha **Use existing
+Secret** e o nome já utilizado. O upgrade sem novos valores preserva a
+referência anterior. Esse modo aceita um Secret preexistente no mesmo
+namespace, com as mesmas chaves da tabela, inclusive JSON administrado
+fora do chart. O chart recusa adotar um Secret externo que já use o
+nome gerenciado. Para trocar de gerenciado para externo, escolha outro
+nome para o Secret existente.
+
+Em upgrades do modo gerenciado, campos vazios reutilizam os valores
+armazenados. Para rotação, informe apenas a chave ou lista que quer
+alterar. A alteração reinicia o pod para recarregar as variáveis.
+Para rotação de um Secret externo, faça rollout do Deployment após
+editar a credencial.
+
+**Campos password mascaram a exibição. O histórico do Helm e os
+Secrets do Kubernetes podem armazenar esses valores sem criptografia
+em repouso**, dependendo da configuração do cluster. Restrinja acesso
+aos backups e aos Secrets, e evite expor saídas de renderização e
+depuração que mostrem o manifesto secreto.
+
 - Se as imagens GHCR estiverem privadas, provisione um Secret de pull
   nos dois namespaces e informe-o em **Registry pull Secret**.
 - Em caso de TLS do Qdrant com CA privada, monte um Secret com

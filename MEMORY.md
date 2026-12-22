@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Indexer e o Gateway usam a aplicação 0.1.2 com charts 0.1.0 no
+- O Indexer e o Gateway usam a aplicação 0.1.2 com charts 0.1.1 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -54,6 +54,20 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-22 — Secrets gerenciados nos charts RAG
+
+- Os charts `rag-indexer` e `rag-gateway` 0.1.1 mantêm os digests
+  publicados da aplicação 0.1.2. O TrueNAS cria os namespaces; o
+  chart cria o Secret no modo padrão gerenciado. O Gateway serializa
+  um grant com os escopos e aliases do formulário.
+- O modo externo reutiliza o nome legado, com verificação de
+  propriedade antes de criar um Secret gerenciado. A mudança de
+  credenciais gerenciadas aciona rollout. Campos vazios reutilizam
+  valores armazenados durante upgrades.
+- Testes incluem renderização nos dois modos, upgrade legado, rotação
+  seletiva e colisão com Secret externo, com API Kubernetes simulada
+  em loopback. Falta homologar os formulários e a rotação no TrueNAS.
 
 ### 2026-12-22 — Publicação do Indexer e do Gateway
 

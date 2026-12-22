@@ -1,7 +1,12 @@
+import base64
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
+from threading import Thread
 import unittest
 
 import yaml
@@ -11,10 +16,63 @@ ROOT = Path(__file__).resolve().parents[1]
 HELM = shutil.which("helm")
 
 
+@contextmanager
+def kube_lookup(secret, deployment):
+    group = {"groupVersion": "apps/v1", "version": "v1"}
+    resources = {
+        "/api": {"kind": "APIVersions", "versions": ["v1"]},
+        "/apis": {"kind": "APIGroupList", "groups": [{
+            "name": "apps", "versions": [group], "preferredVersion": group
+        }]},
+        "/api/v1": {"kind": "APIResourceList", "groupVersion": "v1", "resources": [
+            {"name": "secrets", "namespaced": True, "kind": "Secret", "verbs": ["get"]},
+        ]},
+        "/apis/apps/v1": {"kind": "APIResourceList", "groupVersion": "apps/v1", "resources": [
+            {"name": "deployments", "namespaced": True, "kind": "Deployment", "verbs": ["get"]},
+        ]},
+        "/api/v1/namespaces/ix-rag-gateway/secrets/rag-gateway-auth": secret,
+        "/apis/apps/v1/namespaces/ix-rag-gateway/deployments/rag-gateway": deployment,
+        "/version": {"major": "1", "minor": "29", "gitVersion": "v1.29.0"},
+    }
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            value = resources.get(self.path.split("?")[0])
+            self.send_response(200 if value else 404)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(value or {
+                "apiVersion": "v1", "kind": "Status", "reason": "NotFound", "code": 404
+            }).encode())
+
+        def log_message(self, *args):
+            pass
+
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    except PermissionError as error:
+        raise unittest.SkipTest("Loopback sockets are unavailable") from error
+    with server, TemporaryDirectory() as temporary:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            config = Path(temporary) / "kubeconfig"
+            config.write_text(yaml.safe_dump({
+                "apiVersion": "v1", "kind": "Config", "current-context": "fixture",
+                "contexts": [{"name": "fixture", "context": {"cluster": "fixture", "user": "fixture"}}],
+                "clusters": [{"name": "fixture", "cluster": {"server": f"http://127.0.0.1:{server.server_port}"}}],
+                "users": [{"name": "fixture", "user": {}}],
+            }))
+            yield ("--dry-run=server", "--kubeconfig", str(config))
+        finally:
+            server.shutdown()
+            thread.join()
+
+
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / "0.1.0"
+        chart = ROOT / "stable" / name / "0.1.1"
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -24,7 +82,7 @@ class RagServiceChartsTest(unittest.TestCase):
     def test_indexer_uses_read_only_sources_and_writable_state(self):
         app = self.render(
             "rag-indexer", "--set",
-            "storage.knowledgeHostPath=/mnt/SSD/NAS-AI/knowledge,"
+            "credentials.mode=existing,storage.knowledgeHostPath=/mnt/SSD/NAS-AI/knowledge,"
             "storage.repositoriesHostPath=/mnt/SSD/NAS-AI/repositories,"
             "storage.stateHostPath=/mnt/SSD/NAS-AI/indexer,policy.enabled=true",
         )
@@ -39,7 +97,7 @@ class RagServiceChartsTest(unittest.TestCase):
         self.assertEqual(app["NetworkPolicy"]["spec"]["ingress"], [])
 
     def test_gateway_defaults_to_clusterip_and_can_publish_nodeport(self):
-        app = self.render("rag-gateway")
+        app = self.render("rag-gateway", "--set", "credentials.mode=existing")
         self.assertEqual(app["Service"]["spec"]["type"], "ClusterIP")
         container = app["Deployment"]["spec"]["template"]["spec"]["containers"][0]
         refs = {env["name"]: env["valueFrom"]["secretKeyRef"]["key"]
@@ -47,8 +105,103 @@ class RagServiceChartsTest(unittest.TestCase):
         self.assertEqual(refs, {"QDRANT_READ_ONLY_API_KEY": "QDRANT_READ_ONLY_API_KEY",
                                 "GATEWAY_KEYS_JSON": "GATEWAY_KEYS_JSON"})
         self.assertEqual(container["readinessProbe"]["httpGet"]["path"], "/ready")
-        published = self.render("rag-gateway", "--set", "service.type=NodePort")
+        published = self.render("rag-gateway", "--set", "credentials.mode=existing,service.type=NodePort")
         self.assertEqual(published["Service"]["spec"]["ports"][0]["nodePort"], 31800)
+
+    def test_managed_indexer_creates_namespaced_secret(self):
+        docs = self.render(
+            "rag-indexer", "--set",
+            "storage.knowledgeClaim=docs,credentials.qdrantKey=fictitious-indexer-key",
+        )
+        secret = docs["Secret"]
+        self.assertEqual(secret["metadata"]["namespace"], "ix-rag-indexer")
+        self.assertEqual(secret["metadata"]["name"], "rag-indexer-auth")
+        self.assertEqual(secret["stringData"], {"QDRANT_API_KEY": "fictitious-indexer-key"})
+        pod = docs["Deployment"]["spec"]["template"]
+        self.assertIn("checksum/auth", pod["metadata"]["annotations"])
+        self.assertNotIn("fictitious-indexer-key", json.dumps(pod))
+        container = pod["spec"]["containers"][0]
+        ref = next(item for item in container["env"] if item["name"] == "QDRANT_API_KEY")
+        self.assertEqual(ref["valueFrom"]["secretKeyRef"]["name"], "rag-indexer-auth")
+
+    def test_managed_gateway_creates_grant_and_rotates_checksum(self):
+        options = ("--set-json", 'credentials={"qdrantKey":"reader","gatewayKey":"client",'
+                   '"scopes":"knowledge, repositories","aliases":"mattioli-infra,mattioli-dev"}')
+        docs = self.render("rag-gateway", *options)
+        data = docs["Secret"]["stringData"]
+        self.assertEqual(data["QDRANT_READ_ONLY_API_KEY"], "reader")
+        self.assertEqual(json.loads(data["GATEWAY_KEYS_JSON"]), {
+            "client": {"scopes": ["knowledge", "repositories"], "models": ["mattioli-infra", "mattioli-dev"]}
+        })
+        updated = self.render("rag-gateway", *options, "--set", "credentials.gatewayKey=rotated")
+        self.assertEqual(set(json.loads(updated["Secret"]["stringData"]["GATEWAY_KEYS_JSON"])), {"rotated"})
+        def checksum(resources):
+            return resources["Deployment"]["spec"]["template"]["metadata"]["annotations"]["checksum/auth"]
+        self.assertNotEqual(checksum(docs), checksum(updated))
+
+    def test_existing_and_legacy_modes_emit_no_secret(self):
+        for app in ("rag-indexer", "rag-gateway"):
+            extra = ("--set", "storage.knowledgeClaim=docs") if app == "rag-indexer" else ()
+            for options in (("--set", "credentials.mode=existing,credentials.existingSecret=external"),
+                            ("--is-upgrade", "--set", "endpoints.authSecret=external")):
+                with self.subTest(app=app, options=options):
+                    docs = self.render(app, *extra, *options)
+                    self.assertNotIn("Secret", docs)
+                    deployment = docs["Deployment"]
+                    self.assertEqual(deployment["metadata"]["annotations"]["rag.catalog/credential-mode"], "existing")
+                    env = deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+                    refs = [item["valueFrom"]["secretKeyRef"]["name"] for item in env if "valueFrom" in item]
+                    self.assertEqual(set(refs), {"external"})
+
+    def test_managed_validation_rejects_missing_credentials_or_unknown_alias(self):
+        for app, options, message in (
+            ("rag-indexer", "storage.knowledgeClaim=docs", "Qdrant API key is required"),
+            ("rag-gateway", "credentials.qdrantKey=reader", "Gateway API key is required"),
+            ("rag-gateway", "credentials.qdrantKey=reader,credentials.gatewayKey=client", "Authorized scopes"),
+            ("rag-gateway", "credentials.qdrantKey=reader,credentials.gatewayKey=client,credentials.scopes=knowledge,"
+             "credentials.aliases=missing", "must match configured Gateway aliases"),
+            ("rag-indexer", "credentials.mode=existing,storage.knowledgeClaim=docs,endpoints.authSecret=",
+             "existing application Secret name is required"),
+        ):
+            with self.subTest(app=app, message=message):
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    self.render(app, "--set", options)
+                self.assertIn(message, failure.exception.stderr)
+
+    def test_upgrade_reuses_lookup_data_and_rotates_only_changed_fields(self):
+        grant = {"initial-client": {"scopes": ["knowledge"], "models": ["mattioli-infra"]}}
+        data = {"QDRANT_READ_ONLY_API_KEY": "saved-reader", "GATEWAY_KEYS_JSON": json.dumps(grant)}
+        secret = {
+            "apiVersion": "v1", "kind": "Secret",
+            "metadata": {"name": "rag-gateway-auth", "namespace": "ix-rag-gateway", "annotations": {
+                "meta.helm.sh/release-name": "rag-gateway",
+                "meta.helm.sh/release-namespace": "ix-rag-gateway",
+                "rag.catalog/managed-credentials": "true",
+            }},
+            "data": {key: base64.b64encode(value.encode()).decode() for key, value in data.items()},
+        }
+        deployment = {
+            "apiVersion": "apps/v1", "kind": "Deployment",
+            "metadata": {"name": "rag-gateway", "annotations": {"rag.catalog/credential-mode": "managed"}},
+        }
+        with kube_lookup(secret, deployment) as options:
+            unchanged = self.render("rag-gateway", "--is-upgrade", *options)
+            rotated = self.render("rag-gateway", "--is-upgrade", *options, "--set", "credentials.gatewayKey=new-client")
+        self.assertEqual(unchanged["Secret"]["stringData"]["QDRANT_READ_ONLY_API_KEY"], "saved-reader")
+        self.assertEqual(json.loads(unchanged["Secret"]["stringData"]["GATEWAY_KEYS_JSON"]), grant)
+        self.assertEqual(json.loads(rotated["Secret"]["stringData"]["GATEWAY_KEYS_JSON"]),
+                         {"new-client": grant["initial-client"]})
+
+    def test_managed_mode_refuses_external_secret_collision(self):
+        secret = {"apiVersion": "v1", "kind": "Secret", "metadata": {"name": "rag-gateway-auth"}}
+        settings = ("credentials.qdrantKey=reader,credentials.gatewayKey=client,"
+                    "credentials.scopes=knowledge,credentials.aliases=mattioli-infra")
+        with kube_lookup(secret, None) as options:
+            with self.assertRaises(subprocess.CalledProcessError) as failure:
+                self.render("rag-gateway", *options, "--set", settings)
+            self.assertIn("managed Secret name is already in use", failure.exception.stderr)
+            existing = self.render("rag-gateway", *options, "--set", "credentials.mode=existing")
+            self.assertNotIn("Secret", existing)
 
     def test_catalog_links_a_verified_image_and_matches_questions(self):
         catalog = json.loads((ROOT / "catalog.json").read_text())["stable"]

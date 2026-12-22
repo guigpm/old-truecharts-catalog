@@ -109,10 +109,13 @@ estáveis 1.x e confirma o digest da imagem oficial.
   autorização, recuperação automática e contratos com o indexador.
   Os serviços são mantidos no [Charts-Extras](.extras/README.md). O catálogo
   fixa as imagens publicadas e os commits de release nos charts
-  [rag-indexer](stable/rag-indexer/0.1.0/app-readme.md) e
-  [rag-gateway](stable/rag-gateway/0.1.0/app-readme.md). O
+  [rag-indexer](stable/rag-indexer/0.1.1/app-readme.md) e
+  [rag-gateway](stable/rag-gateway/0.1.1/app-readme.md). O
   [guia de instalação](docs/RAG_SERVICOS.md) descreve os formulários,
-  Secrets, datasets e os testes no TrueNAS.
+  Secrets, datasets e os testes no TrueNAS. `templates/secret.yaml` cria
+  credenciais gerenciadas. `templates/_auth.tpl` seleciona modo e nome e
+  preserva referências legadas. Os Deployments usam `secretKeyRef` e
+  fazem rollout quando o Secret gerenciado muda.
 - [Operação do RAG](docs/RAG_OPERACAO.md) descreve DNS, Secrets, modelos
   e execução do [Job de diagnóstico](diagnostics/rag-job.yaml).
   [rag_check.py](diagnostics/rag_check.py) testa Ollama e uma coleção isolada.

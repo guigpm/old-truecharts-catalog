@@ -1,0 +1,13 @@
+apiVersion: v2
+name: rag-indexer
+version: 0.1.1
+appVersion: 0.1.2
+kubeVersion: '>=1.24.0-0'
+type: application
+description: Local RAG indexer for Ollama and Qdrant.
+home: https://github.com/guigpm/Charts-Extras/tree/main/rag-services
+sources:
+- https://github.com/guigpm/Charts-Extras
+annotations:
+  catalog.extras/commit: dd94aa666e719ce059b3ee2fe956162a8919eb34
+  catalog.extras/tag: rag-services-v0.1.2
