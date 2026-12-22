@@ -25549,6 +25549,56 @@
             "categories": [
                 "AI"
             ]
+        },
+        "rag-gateway": {
+            "name": "rag-gateway",
+            "description": "Local RAG gateway for Ollama and Qdrant.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://github.com/guigpm/Charts-Extras/tree/main/rag-services",
+            "location": "/home/runner/_work/catalog/catalog/stable/rag-gateway",
+            "latest_version": "0.1.0",
+            "latest_app_version": "0.1.2",
+            "latest_human_version": "0.1.2_0.1.0",
+            "last_update": "2026-12-22 18:05:20",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>Local RAG gateway for Ollama and Qdrant.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/rag-gateway\">https://truecharts.org/charts/stable/rag-gateway</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Rag Gateway",
+            "sources": [
+                "https://github.com/guigpm/Charts-Extras"
+            ],
+            "maintainers": [],
+            "icon_url": "",
+            "categories": [
+                "AI"
+            ]
+        },
+        "rag-indexer": {
+            "name": "rag-indexer",
+            "description": "Local RAG indexer for Ollama and Qdrant.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://github.com/guigpm/Charts-Extras/tree/main/rag-services",
+            "location": "/home/runner/_work/catalog/catalog/stable/rag-indexer",
+            "latest_version": "0.1.0",
+            "latest_app_version": "0.1.2",
+            "latest_human_version": "0.1.2_0.1.0",
+            "last_update": "2026-12-22 18:05:20",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>Local RAG indexer for Ollama and Qdrant.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/rag-indexer\">https://truecharts.org/charts/stable/rag-indexer</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Rag Indexer",
+            "sources": [
+                "https://github.com/guigpm/Charts-Extras"
+            ],
+            "maintainers": [],
+            "icon_url": "",
+            "categories": [
+                "AI"
+            ]
         }
     },
     "system": {

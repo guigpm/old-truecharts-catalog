@@ -15,3 +15,14 @@
 - Atualize o `MAP.md` mais próximo do código quando mudar um fluxo, contrato, dependência ou ponto de entrada. Descreva como a operação funciona e onde o código ou a configuração a implementa. Se um módulo precisar de um mapa próprio, crie-o no diretório correspondente e adicione um link no mapa mais abrangente.
 - Se a mudança afetar o estado do trabalho e o funcionamento do catálogo, atualize os dois arquivos. Por exemplo, registre a validação de um novo workflow na memória e documente seu ponto de entrada e suas saídas no mapa.
 - Registre no [TODO.md](TODO.md) o trabalho adiado e as mudanças maiores que ficaram fora da tarefa. Crie o arquivo quando houver pendências a registrar. Indique o que falta, os arquivos ou fluxos envolvidos e como validar. Atualize a lista conforme o trabalho avançar e marque um item como concluído após validar a mudança.
+
+## Dependências próprias e publicação
+
+- Mantenha código, testes, Dockerfiles e pipelines das dependências próprias no
+  submódulo [Charts-Extras](.extras/README.md), com uma pasta por projeto.
+- Quando um chart precisar de nova versão de uma dependência própria,
+  implemente e publique primeiro no `.extras`. Use uma tag de controle
+  anotada `<projeto>-vX.Y.Z` e acompanhe o workflow até concluir.
+- Verifique o digest OCI e a arquitetura publicados. Depois, vincule ao
+  catálogo o commit do submódulo e o digest na nova versão do chart.
+  Atualize o formulário, os índices e os testes aplicáveis.

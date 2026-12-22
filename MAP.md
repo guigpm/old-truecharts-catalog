@@ -107,7 +107,12 @@ estáveis 1.x e confirma o digest da imagem oficial.
   Helm para conferir renderizações, persistência e os índices.
 - A [especificação do RAG Gateway](docs/RAG_GATEWAY.md) define a API,
   autorização, recuperação automática e contratos com o indexador.
-  A implementação e as imagens versionadas precedem a criação dos charts.
+  Os serviços são mantidos no [Charts-Extras](.extras/README.md). O catálogo
+  fixa as imagens publicadas e os commits de release nos charts
+  [rag-indexer](stable/rag-indexer/0.1.0/app-readme.md) e
+  [rag-gateway](stable/rag-gateway/0.1.0/app-readme.md). O
+  [guia de instalação](docs/RAG_SERVICOS.md) descreve os formulários,
+  Secrets, datasets e os testes no TrueNAS.
 - [Operação do RAG](docs/RAG_OPERACAO.md) descreve DNS, Secrets, modelos
   e execução do [Job de diagnóstico](diagnostics/rag-job.yaml).
   [rag_check.py](diagnostics/rag_check.py) testa Ollama e uma coleção isolada.

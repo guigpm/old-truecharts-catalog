@@ -2,6 +2,10 @@
 
 ## Resumo atual
 
+- O Indexer e o Gateway usam a aplicação 0.1.2 com charts 0.1.0 no
+  train stable. Código e publicação ficam no submódulo `.extras`.
+  Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
+
 - O piloto RAG está no train stable com Ollama independente 0.40.25 e
   Open WebUI 0.14.3. O chart do Ollama está em 1.0.1 e o da
   WebUI em 1.0.0. ChromaDB vem integrado à WebUI.
@@ -50,6 +54,24 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-22 — Publicação do Indexer e do Gateway
+
+- Código, Dockerfiles, testes e workflow publicados no Charts-Extras.
+  A tag anotada `rag-services-v0.1.2` aponta para `dd94aa6`. O workflow
+  confirmou o pull `linux/amd64` e publicou os digests. A consulta
+  anônima ao GHCR também confirmou os dois digests.
+- Registrado `.extras` como submódulo do catálogo. A regra é publicar
+  primeiro em Extras, validar a imagem e só então vincular o digest e
+  o commit no chart. As tags anotadas seguem `<projeto>-vX.Y.Z`.
+- O teste de integração usou Qdrant 1.21.0 descartável e Ollama simulado.
+  Confirmou indexação, edição, remoção e filtro de escopos. Outros
+  testes exercitaram credenciais, falha de dependência, referências e
+  preservação de tools com JSON/SSE. Helm lint e 38 testes do catálogo
+  passaram. O piloto mantém ChromaDB e os consumidores atuais.
+- O guia `docs/RAG_SERVICOS.md` cobre instalação, volumes e Secrets.
+  A instalação e os testes com embeddings, clientes e GPU reais
+  continuam pendentes no NAS.
 
 ### 2026-12-22 — Automação do RAG
 
