@@ -72,7 +72,7 @@ def kube_lookup(secret, deployment):
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / ("0.1.3" if name == "rag-indexer" else "0.1.2")
+        chart = ROOT / "stable" / name / ("0.1.4" if name == "rag-indexer" else "0.1.2")
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -224,6 +224,18 @@ class RagServiceChartsTest(unittest.TestCase):
                                 "credentials.qdrantKey=reader,credentials.gatewayKey=primary,"
                                 "credentials.scopes=knowledge,credentials.aliases=mattioli-infra",
                                 "--set-json", f"credentials.additional=[{grant}]")
+
+    def test_indexer_can_use_truenas_apps_identity_without_changing_default(self):
+        base = "storage.knowledgeClaim=docs,credentials.qdrantKey=writer"
+        for identity, expected in (("", 10001), (",identity.uid=568,identity.gid=568", 568)):
+            docs = self.render("rag-indexer", "--set", base + identity)
+            security = docs["Deployment"]["spec"]["template"]["spec"]["securityContext"]
+            for field in ("runAsUser", "runAsGroup", "fsGroup"):
+                self.assertEqual(security[field], expected)
+            self.assertTrue(security["runAsNonRoot"])
+        with self.assertRaises(subprocess.CalledProcessError) as failure:
+            self.render("rag-indexer", "--set", base + ",identity.uid=0")
+        self.assertIn("must be non-root", failure.exception.stderr)
 
     def test_repository_mode_can_ignore_stale_invalid_host_path(self):
         base = ("--set", "storage.knowledgeClaim=docs,storage.knowledgeHostPath=/mnt,storage.stateHostPath=/mnt,credentials.qdrantKey=fictitious")

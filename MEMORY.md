@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.3 e 0.1.2 no
+- O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.4 e 0.1.2 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -54,6 +54,17 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-22 — UID e GID configuráveis no Indexer
+
+- No NAS, o Indexer chegou ao início da aplicação e falhou ao abrir
+  o estado em /data. A identidade padrão 10001:10001 pode diferir
+  da entrada Apps 568 na ACL do dataset.
+- Chart 0.1.4 expõe UID/GID, usa GID em fsGroup e mantém o padrão
+  existente. A imagem 0.1.3 continua fixada, e a mensagem de erro da
+  aplicação ainda cita o UID padrão. O chart não modifica ACLs.
+- Validado render com 568, padrão 10001 e rejeição do UID root.
+  Pendente validar acesso aos três datasets e abertura do SQLite no NAS.
 
 ### 2026-12-22 — Host Path opcional do Indexer
 

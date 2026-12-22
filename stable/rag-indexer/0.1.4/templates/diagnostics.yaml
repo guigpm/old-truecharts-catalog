@@ -1,0 +1,90 @@
+{{- with .Values.diagnostics.runID }}
+{{- if not (regexMatch "^[A-Za-z0-9_-]{1,32}$" .) }}
+{{- fail "Diagnostic run ID must contain up to 32 letters, digits, underscores or hyphens" }}
+{{- end }}
+{{- $name := printf "%s-check-%s" ($.Release.Name | trunc 40 | trimSuffix "-") (list . $.Chart.Version $.Values.image.ref $.Values.endpoints $.Values.diagnostics.readerSecret $.Values.identity | toJson | sha256sum | trunc 12) }}
+{{- $reader := required "A diagnostic read-only Secret name is required in existing mode"
+  (ternary (include "rag.auth.name" $) $.Values.diagnostics.readerSecret (eq (include "rag.auth.mode" $) "managed")) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+data:
+  rag_check.py: |
+{{ $.Files.Get "files/rag_check.py" | indent 4 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}
+spec:
+  activeDeadlineSeconds: 600
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rag-indexer
+        rag.catalog/role: diagnostic
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- with $.Values.image.pullSecret }}
+      imagePullSecrets:
+        - name: {{ . | quote }}
+      {{- end }}
+      containers:
+        - name: diagnostic
+          image: {{ $.Values.image.ref | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: ["python", "/diagnostics/rag_check.py"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: {{ include "rag.identity" $.Values.identity.uid }}
+            runAsGroup: {{ include "rag.identity" $.Values.identity.gid }}
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          env:
+            - name: OLLAMA_URL
+              value: {{ $.Values.endpoints.ollama | quote }}
+            - name: QDRANT_URL
+              value: {{ $.Values.endpoints.qdrant | quote }}
+            - name: QDRANT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "rag.auth.name" $ | quote }}
+                  key: QDRANT_API_KEY
+            - name: QDRANT_READ_ONLY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $reader | quote }}
+                  key: QDRANT_READ_ONLY_API_KEY
+            {{- if $.Values.endpoints.caSecret }}
+            - name: SSL_CERT_FILE
+              value: /certs/ca.crt
+            {{- end }}
+          volumeMounts:
+            - name: source
+              mountPath: /diagnostics
+              readOnly: true
+            {{- if $.Values.endpoints.caSecret }}
+            - name: ca
+              mountPath: /certs
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: source
+          configMap:
+            name: {{ $name }}
+        {{- if $.Values.endpoints.caSecret }}
+        - name: ca
+          secret:
+            secretName: {{ $.Values.endpoints.caSecret | quote }}
+        {{- end }}
+{{- end }}

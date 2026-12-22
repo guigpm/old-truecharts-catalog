@@ -111,7 +111,7 @@ Inventário dos `questions.yaml` das cinco versões revisadas. As condições de
 
 [Schema do formulário](../stable/open-webui/1.0.1/questions.yaml)
 
-## rag-indexer 0.1.3
+## rag-indexer 0.1.4
 
 | Campo Helm | Campo no formulário | Padrão | Opções e observações |
 | --- | --- | --- | --- |
@@ -149,8 +149,10 @@ Inventário dos `questions.yaml` das cinco versões revisadas. As condições de
 | `diagnostics.runID` | Diagnostic run ID | Vazio | Leave blank to disable. Set a new short ID to run the Job once. Clear it before changing images or Job settings. |
 | `diagnostics.readerKey` | Diagnostic read-only key | Vazio | Mascarado |
 | `diagnostics.readerSecret` | Diagnostic read-only Secret name | Vazio | For existing mode. The Secret must contain QDRANT_READ_ONLY_API_KEY. |
+| `identity.uid` | Run as user (UID) | `10001` | UID sem root. Use 568 para a ACL TrueNAS apps. |
+| `identity.gid` | Run as group (GID) | `10001` | GID sem root. Use 568 para a ACL TrueNAS apps. |
 
-[Schema do formulário](../stable/rag-indexer/0.1.3/questions.yaml)
+[Schema do formulário](../stable/rag-indexer/0.1.4/questions.yaml)
 
 ## rag-gateway 0.1.2
 

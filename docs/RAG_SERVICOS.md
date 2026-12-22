@@ -71,7 +71,13 @@ depuração que mostrem o manifesto secreto.
    source → Disabled**. Para Host Path, selecione um diretório abaixo da
    raiz do pool, como `/mnt/SSD/NAS-AI/repositories`. Use
    `/mnt/SSD/NAS-AI/indexer` para o estado ou um PVC.
-   Valide leitura nas fontes e escrita no estado para o UID/GID 10001.
+   Valide leitura e travessia nas fontes e escrita no estado para o
+   UID/GID configurado em **Permissions**. O padrão é `10001:10001`.
+   Se a ACL já concede acesso a TrueNAS apps, configure UID e GID
+   `568`. Se houver arquivos SQLite, WAL ou lock anteriores, confira
+   se a identidade escolhida pode abri-los para escrita. A mensagem
+   de erro da aplicação 0.1.3 cita o UID padrão, mesmo quando o chart
+   configura outro ID.
 2. Confira o log do Indexer. Ele varre a cada 60 segundos, usa chunks de
    1024 caracteres com sobreposição de 150 e gera vetores BGE-M3
    de 1024 dimensões. O escopo das fontes de documentos é `knowledge`.
