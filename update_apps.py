@@ -39,6 +39,30 @@ REPO_ROOT = Path(__file__).resolve().parent
 
 APPS = [
     {
+        "name": "anythingllm",
+        "path": "stable/anythingllm",
+        "image_repo": "docker.io/mintplexlabs/anythingllm",
+        "tag_format": "{version}",
+        "version_source": "github_release",
+        "github_repo": "Mintplex-Labs/anything-llm",
+        "version_major": 1,
+        "version_minor": 21,
+        "require_image_confirmation": True,
+        "refresh_digest": True,
+    },
+    {
+        "name": "ragflow",
+        "path": "stable/ragflow",
+        "image_repo": "docker.io/infiniflow/ragflow",
+        "tag_format": "v{version}",
+        "version_source": "github_release",
+        "github_repo": "infiniflow/ragflow",
+        "version_major": 1,
+        "version_minor": 1,
+        "require_image_confirmation": True,
+        "refresh_digest": True,
+    },
+    {
         "name": "ollama-rag",
         "path": "stable/ollama-rag",
         "image_repo": "docker.io/ollama/ollama",
@@ -390,9 +414,10 @@ def github_api(url):
         return None
 
 
-def get_latest_github_release(repo, major=None):
+def get_latest_github_release(repo, major=None, minor=None):
     """Get latest release version from GitHub (strips 'v' prefix)."""
     if major is not None:
+        series = rf"{major}\.\d+" if minor is None else rf"{major}\.{minor}"
         versions = []
         for page in range(1, 11):
             releases = github_api(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}")
@@ -402,7 +427,7 @@ def get_latest_github_release(repo, major=None):
                 if release.get("draft") or release.get("prerelease"):
                     continue
                 version = release.get("tag_name", "").removeprefix("v")
-                if re.fullmatch(rf"{major}\.\d+\.\d+", version):
+                if re.fullmatch(rf"{series}\.\d+", version):
                     versions.append(version)
             if len(releases) < 100:
                 return max(versions, key=lambda v: tuple(map(int, v.split(".")))) if versions else None
@@ -493,7 +518,10 @@ def get_latest_version(app_config):
     source = app_config.get("version_source", "github_release")
 
     if source == "github_release":
-        return get_latest_github_release(app_config["github_repo"], app_config.get("version_major"))
+        repo, major = app_config["github_repo"], app_config.get("version_major")
+        if "version_minor" in app_config:
+            return get_latest_github_release(repo, major, app_config["version_minor"])
+        return get_latest_github_release(repo, major)
     elif source == "github_tags":
         prefix = app_config.get("github_tag_prefix", "")
         return get_latest_github_tag(app_config["github_repo"], prefix)
@@ -873,14 +901,18 @@ def main():
     parser.add_argument("--apps", nargs="*", help="Specific app names to check (default: all)")
     args = parser.parse_args()
 
+    from update_rag_extras import APPS as OWNED_RAG_APPS, update_owned_rag
+
     apps_to_check = APPS
+    check_owned_rag = not args.apps or any(name in OWNED_RAG_APPS for name in args.apps)
     if args.apps:
         apps_to_check = [a for a in APPS if a["name"] in args.apps]
-        if not apps_to_check:
-            log(f"No matching apps found. Available: {', '.join(a['name'] for a in APPS)}", "ERROR")
+        if not apps_to_check and not check_owned_rag:
+            available = [a["name"] for a in APPS] + list(OWNED_RAG_APPS)
+            log(f"No matching apps found. Available: {', '.join(available)}", "ERROR")
             sys.exit(1)
 
-    log(f"Checking {len(apps_to_check)} app(s) for updates...")
+    log(f"Checking {len(apps_to_check) + (len(OWNED_RAG_APPS) if check_owned_rag else 0)} app(s) for updates...")
     updated = []
     updated_paths = []
 
@@ -892,6 +924,14 @@ def main():
                 updated_paths.append(app["path"])
         except Exception as e:
             log(f"{app['name']}: unexpected error - {e}", "ERROR")
+
+    if check_owned_rag:
+        try:
+            for name, version in update_owned_rag(REPO_ROOT, args.dry_run, github_api, get_image_digest):
+                updated.append((name, version))
+                updated_paths.append(f"stable/{name}")
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            log(f"Charts-Extras: {error}", "WARN")
 
     # Run build_app_versions.py and build_catalog.py for updated apps
     if updated_paths and not args.dry_run:

@@ -125,3 +125,17 @@ estáveis 1.x e confirma o digest da imagem oficial.
   do estado e o Job de diagnóstico controlado fica em
   `stable/rag-indexer/0.1.5/templates/diagnostics.yaml`. A WebUI permite
   bootstrap opcional de conexão ao Gateway com Secret próprio.
+
+## Alternativas RAG
+
+- [AnythingLLM](stable/anythingllm/1.0.0/app-readme.md) usa o DNS do Ollama
+  e guarda SQLite, configuração e LanceDB no mesmo volume. O formulário
+  também aceita uma instância dedicada de Qdrant. `templates/deployment.yaml`
+  prepara e monta a configuração persistente.
+- [RAGFlow](stable/ragflow/1.0.0/app-readme.md) usa Infinity, MySQL, Silo,
+  Kvrocks e NATS próprios. `templates/backend.yaml` cria Services internos e
+  armazenamento separado. `templates/config.yaml` ajusta o perfil Infinity
+  e o JetStream. O Secret gerenciado fornece as credenciais da pilha.
+- [update_apps.py](update_apps.py) acompanha patches estáveis dos dois apps.
+  [update_rag_extras.py](update_rag_extras.py) valida o release, os digests e
+  o commit anotado antes de promover Indexer, Gateway e o gitlink juntos.

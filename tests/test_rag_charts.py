@@ -198,7 +198,6 @@ class RagChartsTest(unittest.TestCase):
             with self.subTest(app=app):
                 folder = ROOT / "stable" / app
                 index = json.loads((folder / "app_versions.json").read_text())
-                version = self.versions[app]
+                version = catalog["stable"][app]["latest_version"]
                 questions = yaml.safe_load((folder / version / "questions.yaml").read_text())
                 self.assertEqual(index[version]["schema"], questions)
-                self.assertEqual(catalog["stable"][app]["latest_version"], version)

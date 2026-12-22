@@ -157,3 +157,14 @@ To update an app: copy the latest version folder, bump the chart version and app
 | `build_app_versions.py` | Adds new version entries to app_versions.json for version dirs on disk |
 | `cleanup_versions.py` | Prunes old versions (keeps N latest) and updates app_versions.json |
 | `.github/workflows/build-catalog.yaml` | Runs build_app_versions.py on push; commits and pushes JSON updates |
+
+
+## Verified first-party release bundles
+
+Apps whose image references include a verified release bundle must update
+the source commit, the image digests, the chart defaults and the indexed
+form together. The daily updater can promote a published patch release
+after verifying the annotated release tag and every referenced registry
+digest. Keep the source submodule initialized at the current gitlink.
+Changes spanning multiple apps should be prepared before mutating the
+gitlink. Check a dry run before applying locally.

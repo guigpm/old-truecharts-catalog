@@ -1,0 +1,15 @@
+{{- $claim := printf "%s-storage" .Release.Name }}
+{{- if or (not (include "anythingllm.path" .Values.storage.hostPath)) (lookup "v1" "PersistentVolumeClaim" .Release.Namespace $claim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $claim }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.storage.class | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.storage.size | quote }}
+{{- end }}

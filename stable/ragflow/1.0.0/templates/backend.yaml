@@ -1,0 +1,128 @@
+{{- $components := list
+  (dict "name" "mysql" "port" 3306 "mount" "/var/lib/mysql" "memory" "3Gi")
+  (dict "name" "infinity" "port" 23817 "mount" "/var/infinity" "memory" "12Gi")
+  (dict "name" "minio" "port" 9000 "mount" "/data" "memory" "2Gi")
+  (dict "name" "kvrocks" "port" 6379 "mount" "/var/lib/kvrocks" "memory" "2Gi")
+  (dict "name" "nats" "port" 4222 "mount" "/data" "memory" "1Gi")
+}}
+{{- $datasets := dict }}
+{{- range $component := $components }}
+{{- $name := printf "%s-%s" $.Release.Name .name }}
+{{- $path := include "ragflow.path" (index $.Values.storage (printf "%sPath" .name)) }}
+{{- if $path }}
+  {{- if hasKey $datasets $path }}
+    {{- fail "Each RAGFlow dependency needs its own dataset" }}
+  {{- end }}
+  {{- $_ := set $datasets $path true }}
+{{- end }}
+{{- $image := index $.Values (printf "%sImage" .name) }}
+{{- if or (not $path) (lookup "v1" "PersistentVolumeClaim" $.Release.Namespace $name) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ $.Values.storage.class | quote }}
+  resources:
+    requests:
+      storage: {{ index $.Values.storage (printf "%sSize" .name) | quote }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/component: {{ .name }}
+  ports:
+    - {name: main, port: {{ .port }}, targetPort: main}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/component: {{ .name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ $.Release.Name }}
+        app.kubernetes.io/component: {{ .name }}
+        ragflow.catalog/dependency: "true"
+    spec:
+      automountServiceAccountToken: false
+      {{- if eq .name "kvrocks" }}
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+      {{- end }}
+      containers:
+        - name: {{ .name }}
+          image: {{ printf "%s:%s" $image.repository $image.tag | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile: {type: RuntimeDefault}
+          ports:
+            - {name: main, containerPort: {{ .port }}}
+          readinessProbe:
+            tcpSocket: {port: main}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits:
+              memory: {{ .memory | quote }}
+          {{- if eq .name "mysql" }}
+          args: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--default-authentication-plugin=mysql_native_password"]
+          env:
+            - {name: MYSQL_DATABASE, value: rag_flow}
+            - {name: MYSQL_USER, value: ragflow}
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $.Release.Name }}-auth, key: MYSQL_PASSWORD}
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $.Release.Name }}-auth, key: MYSQL_ROOT_PASSWORD}
+          {{- else if eq .name "minio" }}
+          args: ["server", "/data"]
+          env:
+            - {name: MINIO_ROOT_USER, value: ragflow}
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $.Release.Name }}-auth, key: MINIO_PASSWORD}
+          {{- else if eq .name "infinity" }}
+          args: ["-f", "/config/infinity_conf.toml"]
+          {{- else if eq .name "kvrocks" }}
+          command: ["/bin/sh", "/config/kvrocks-entrypoint.sh"]
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $.Release.Name }}-auth, key: REDIS_PASSWORD}
+          {{- else if eq .name "nats" }}
+          args: ["-c", "/config/nats.conf"]
+          {{- end }}
+          volumeMounts:
+            - {name: data, mountPath: {{ .mount }}}
+            {{- if has .name (list "infinity" "kvrocks" "nats") }}
+            - {name: config, mountPath: /config, readOnly: true}
+            {{- end }}
+      volumes:
+        - name: data
+          {{- include "ragflow.volume" (dict "path" $path "claim" $name) | nindent 10 }}
+        {{- if has .name (list "infinity" "kvrocks" "nats") }}
+        - name: config
+          configMap: {name: {{ $.Release.Name }}-config}
+        {{- end }}
+{{- end }}

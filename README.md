@@ -15,7 +15,7 @@ TrueCharts was a community-maintained catalog of Helm charts for TrueNAS SCALE's
 A daily GitHub Actions cron job ([`update_apps.py`](update_apps.py)):
 
 1. Checks upstream GitHub releases / container registries for new versions
-2. Creates new chart version folders with updated `Chart.yaml` and `ix_values.yaml` (digest-pinned images)
+2. Creates new chart versions with digest-pinned images. For Indexer and Gateway, verifies the paired OCI release and promotes its Charts-Extras gitlink together with both charts.
 3. Rebuilds `app_versions.json` (per-app version index) and `catalog.json` (master TrueNAS catalog index)
 4. Commits and pushes — your TrueNAS picks up the changes on catalog refresh
 
@@ -24,6 +24,11 @@ A daily GitHub Actions cron job ([`update_apps.py`](update_apps.py)):
 | App | Source |
 |-----|--------|
 | Qdrant (1.x) | docker.io/qdrant/qdrant |
+| Ollama for RAG (0.x) | docker.io/ollama/ollama, standard and ROCm |
+| Open WebUI (0.x) | ghcr.io/open-webui/open-webui |
+| RAG Indexer and Gateway | Verified paired [Charts-Extras releases](https://github.com/guigpm/Charts-Extras/releases) |
+| AnythingLLM (1.21.x) | docker.io/mintplexlabs/anythingllm |
+| RAGFlow (1.1.x) | docker.io/infiniflow/ragflow, with pinned Infinity stack |
 | GitLab CE (19.7.x) | docker.io/gitlab/gitlab-ce, gitlab-runner and Docker DinD |
 | Rundeck Community (6.x) | docker.io/rundeck/rundeck |
 | Harbor | Official Harbor Helm chart from helm.goharbor.io |
@@ -195,12 +200,12 @@ restoring its database. See the [Immich v3 migration guide](https://immich.app/b
 
 ### Qdrant vector database
 
-Install `qdrant` from the `stable` train. The REST API and web dashboard use
-port **6333** and gRPC uses port **6334** by default; **Web Portal** opens
-`/dashboard`. Set an optional API key and read-only API key in the form, and
-terminate HTTPS in a reverse proxy before exposing the API keys on untrusted
-networks. Collections and snapshots use separate PVCs, and telemetry is
-disabled by default.
+Install `qdrant` from the `stable` train. The internal REST and gRPC
+ports are **6333** and **6334**. New installs default to ClusterIP in
+Automatic mode. Configure external REST separately to enable the
+`/dashboard` portal. Collections and snapshots can each use a PVC or
+Host Path. The form supports per-key managed credentials, existing
+Secrets, TLS and optional NetworkPolicy.
 
 The daily workflow tracks stable 1.x releases and the official
 `docker.io/qdrant/qdrant` image, confirms the image exists, and pins its
@@ -208,4 +213,27 @@ digest. To preview updates:
 
 ```bash
 python3 update_apps.py --dry-run --apps qdrant
+```
+
+
+### Independent RAG pilots
+
+Install either pilot from `stable` with its own storage. Both forms suggest
+Ollama's internal DNS, `qwen3:8b` and BGE-M3. Existing RAG applications
+can continue operating while you compare the pilots.
+
+| App | Default LAN port | Isolated data |
+| --- | --- | --- |
+| [AnythingLLM](stable/anythingllm/1.0.0/app-readme.md) | 30901 | SQLite and LanceDB on its own volume. Choose a separate Qdrant instance if testing external vectors. |
+| [RAGFlow](stable/ragflow/1.0.0/app-readme.md) | 30902 | Independent Infinity, MySQL, Silo, Kvrocks and NATS volumes. |
+
+The daily workflow tracks stable patches in the initial 1.21.x and 1.1.x
+lines. RAGFlow dependency versions are fixed to its tested deployment
+profile. Review backend changes before upgrading the minor line.
+Indexer and Gateway updates select the newest verified release on the
+installed minor line and advance both charts and the `.extras` gitlink
+together. See [the RAG installation guide](docs/RAG_SERVICOS.md).
+
+```sh
+python3 update_apps.py --dry-run --apps anythingllm ragflow ollama-rag open-webui qdrant rag-indexer rag-gateway
 ```

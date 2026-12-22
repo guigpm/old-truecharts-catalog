@@ -1,0 +1,185 @@
+groups:
+- name: Model
+  description: Model configuration.
+- name: Service
+  description: Service configuration.
+- name: Storage
+  description: Storage configuration.
+- name: Resources
+  description: Resources configuration.
+- name: Application
+  description: Application configuration.
+portals:
+  open:
+    protocols:
+    - $kubernetes-resource_configmap_ragflow-portal_protocol
+    host:
+    - $kubernetes-resource_configmap_ragflow-portal_host
+    ports:
+    - $kubernetes-resource_configmap_ragflow-portal_port
+    path: /
+questions:
+- variable: model
+  group: Model
+  label: Model
+  schema:
+    type: dict
+    attrs:
+    - variable: ollamaUrl
+      label: Ollama URL
+      schema:
+        type: string
+        default: http://ollama-rag.ix-ollama-rag.svc.cluster.local:11434
+        required: true
+    - variable: chat
+      label: Chat model
+      schema:
+        type: string
+        default: qwen3:8b
+        required: true
+    - variable: embedding
+      label: Embedding model
+      schema:
+        type: string
+        default: bge-m3
+        required: true
+- variable: service
+  group: Service
+  label: Service
+  schema:
+    type: dict
+    attrs:
+    - variable: type
+      label: Service type
+      schema:
+        type: string
+        default: NodePort
+        enum:
+        - value: ClusterIP
+          description: ClusterIP
+        - value: NodePort
+          description: NodePort
+    - variable: nodePort
+      label: Web NodePort
+      schema:
+        type: int
+        default: 30902
+        min: 30000
+        max: 32767
+- variable: storage
+  group: Storage
+  label: Storage
+  schema:
+    type: dict
+    attrs:
+    - variable: class
+      label: PVC storage class
+      schema:
+        type: string
+        default: openebs-zfspv-default
+        required: true
+    - variable: mysqlSize
+      label: MySQL PVC size
+      schema:
+        type: string
+        default: 10Gi
+    - variable: mysqlPath
+      label: MySQL existing dataset
+      schema:
+        type: hostpath
+        empty: true
+    - variable: infinitySize
+      label: Infinity PVC size
+      schema:
+        type: string
+        default: 20Gi
+    - variable: infinityPath
+      label: Infinity existing dataset
+      schema:
+        type: hostpath
+        empty: true
+    - variable: minioSize
+      label: Object storage PVC size
+      schema:
+        type: string
+        default: 20Gi
+    - variable: minioPath
+      label: Object storage existing dataset
+      schema:
+        type: hostpath
+        empty: true
+    - variable: kvrocksSize
+      label: Kvrocks PVC size
+      schema:
+        type: string
+        default: 5Gi
+    - variable: kvrocksPath
+      label: Kvrocks existing dataset
+      schema:
+        type: hostpath
+        empty: true
+    - variable: natsSize
+      label: NATS PVC size
+      schema:
+        type: string
+        default: 16Gi
+    - variable: natsPath
+      label: NATS existing dataset
+      schema:
+        type: hostpath
+        empty: true
+    - variable: natsBudgetGi
+      label: NATS JetStream storage budget (GiB)
+      description: Keep this budget below available space on the NATS volume.
+      schema:
+        type: int
+        default: 12
+        min: 8
+- variable: resources
+  group: Resources
+  label: Resources
+  schema:
+    type: dict
+    attrs:
+    - variable: cpu
+      label: Application CPU limit
+      schema:
+        type: int
+        default: 4
+        min: 1
+    - variable: memoryGi
+      label: Application memory limit (GiB)
+      schema:
+        type: int
+        default: 8
+        min: 1
+- variable: application
+  group: Application
+  label: Application
+  schema:
+    type: dict
+    attrs:
+    - variable: adminPassword
+      label: Initial admin password (letters and digits, 12+ characters)
+      schema:
+        type: string
+        default: ''
+        private: true
+        required: true
+    - variable: registration
+      label: Allow Web self-registration
+      schema:
+        type: boolean
+        default: true
+    - variable: limitInternal
+      label: Isolate dependency pods with NetworkPolicy
+      schema:
+        type: boolean
+        default: true
+    - variable: workers
+      label: Ingestion workers
+      schema:
+        type: int
+        default: 1
+        min: 1
+        max: 16

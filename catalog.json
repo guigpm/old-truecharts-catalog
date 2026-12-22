@@ -25599,6 +25599,56 @@
             "categories": [
                 "AI"
             ]
+        },
+        "anythingllm": {
+            "name": "anythingllm",
+            "description": "AnythingLLM with local Ollama and persistent workspaces.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://github.com/Mintplex-Labs/anything-llm",
+            "location": "/home/runner/_work/catalog/catalog/stable/anythingllm",
+            "latest_version": "1.0.0",
+            "latest_app_version": "1.21.0",
+            "latest_human_version": "1.21.0_1.0.0",
+            "last_update": "2026-12-22 19:37:32",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>AnythingLLM with local Ollama and persistent workspaces.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/anythingllm\">https://truecharts.org/charts/stable/anythingllm</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Anythingllm",
+            "sources": [
+                "https://github.com/Mintplex-Labs/anything-llm"
+            ],
+            "maintainers": [],
+            "icon_url": "",
+            "categories": [
+                "AI"
+            ]
+        },
+        "ragflow": {
+            "name": "ragflow",
+            "description": "RAGFlow with isolated Infinity, MySQL, Silo, Kvrocks and NATS.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://github.com/infiniflow/ragflow",
+            "location": "/home/runner/_work/catalog/catalog/stable/ragflow",
+            "latest_version": "1.0.0",
+            "latest_app_version": "1.1.0",
+            "latest_human_version": "1.1.0_1.0.0",
+            "last_update": "2026-12-22 19:37:32",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>RAGFlow with isolated Infinity, MySQL, Silo, Kvrocks and NATS.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/ragflow\">https://truecharts.org/charts/stable/ragflow</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Ragflow",
+            "sources": [
+                "https://github.com/infiniflow/ragflow"
+            ],
+            "maintainers": [],
+            "icon_url": "",
+            "categories": [
+                "AI"
+            ]
         }
     },
     "system": {

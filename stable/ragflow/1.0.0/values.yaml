@@ -1,0 +1,28 @@
+model:
+  ollamaUrl: http://ollama-rag.ix-ollama-rag.svc.cluster.local:11434
+  chat: qwen3:8b
+  embedding: bge-m3
+service:
+  type: NodePort
+  nodePort: 30902
+storage:
+  class: openebs-zfspv-default
+  mysqlSize: 10Gi
+  mysqlPath: ''
+  infinitySize: 20Gi
+  infinityPath: ''
+  minioSize: 20Gi
+  minioPath: ''
+  kvrocksSize: 5Gi
+  kvrocksPath: ''
+  natsSize: 16Gi
+  natsPath: ''
+  natsBudgetGi: 12
+resources:
+  cpu: 4
+  memoryGi: 8
+application:
+  adminPassword: ''
+  registration: true
+  limitInternal: true
+  workers: 1

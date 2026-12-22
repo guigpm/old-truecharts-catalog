@@ -22,3 +22,6 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Repetir a instalação do Indexer 0.1.3 no TrueNAS com Repositories source em Disabled ou Host Path completo. Verificar o mount somente leitura quando a fonte estiver ativa.
 - [ ] Validar o Indexer 0.1.4 com UID/GID 568 se autorizado pelas ACLs do Mattioli-NAS. Confirmar leitura das fontes, escrita em /data e acesso ao SQLite existente.
 - [ ] Confirmar no Indexer 0.1.5 que o valor padrão de MAX_FILE_BYTES chega como decimal e que o preflight avança para a indexação no NAS.
+
+- [ ] Homologar [AnythingLLM](stable/anythingllm/1.0.0/app-readme.md) e [RAGFlow](stable/ragflow/1.0.0/app-readme.md) separadamente no TrueNAS. Usar volumes e documentos de teste, validar a interface, ingestão, citações, alteração e exclusão de origem, reinício e integração OpenCode com SSE e ferramentas.
+- [ ] Rever dependências do RAGFlow ao avançar de 1.1.x. Comparar o Compose oficial, testar upgrades de MySQL, Infinity, Silo, Kvrocks e NATS com cópias dos volumes e verificar migrações e ingestão.

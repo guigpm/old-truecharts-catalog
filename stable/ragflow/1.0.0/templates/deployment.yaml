@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: web
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: wait-dependencies
+          image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              for target in {{ .Release.Name }}-mysql:3306 {{ .Release.Name }}-infinity:23817 {{ .Release.Name }}-minio:9000 {{ .Release.Name }}-kvrocks:6379 {{ .Release.Name }}-nats:4222; do
+                for attempt in $(seq 1 60); do
+                  if timeout 3 bash -c ': >/dev/tcp/"$1"/"$2"' _ "${target%:*}" "${target##*:}" 2>/dev/null; then break; fi
+                  if [[ "$attempt" == 60 ]]; then echo "Dependency unavailable: $target" >&2; exit 1; fi
+                  sleep 3
+                done
+              done
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: ragflow
+          image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
+          command: ["/bin/bash", "/ragflow/entrypoint.sh"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile: {type: RuntimeDefault}
+          ports:
+            - {containerPort: 80, name: http}
+            - {containerPort: 9380, name: api}
+          env:
+            - {name: DOC_ENGINE, value: infinity}
+            - {name: DB_TYPE, value: mysql}
+            - {name: DEVICE, value: cpu}
+            - {name: STORAGE_IMPL, value: MINIO}
+            - {name: REGISTER_ENABLED, value: {{ ternary "1" "0" .Values.application.registration | quote }}}
+            - {name: ENABLE_REGISTER, value: {{ ternary "1" "0" .Values.application.registration | quote }}}
+            {{- range list "ADMIN_DEFAULT_PASSWORD" "MYSQL_PASSWORD" "MINIO_PASSWORD" "REDIS_PASSWORD" }}
+            - name: {{ . }}
+              valueFrom:
+                secretKeyRef: {name: {{ $.Release.Name }}-auth, key: {{ . }}}
+            {{- end }}
+          startupProbe:
+            httpGet: {path: /api/v1/system/healthz, port: api}
+            failureThreshold: 90
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: {path: /api/v1/system/healthz, port: api}
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits:
+              cpu: {{ .Values.resources.cpu | quote }}
+              memory: {{ printf "%dGi" (int .Values.resources.memoryGi) | quote }}
+          volumeMounts:
+            - {name: config, mountPath: /ragflow/conf/service_conf.yaml.template, subPath: service_conf.yaml.template, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: {{ .Release.Name }}-config}

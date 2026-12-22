@@ -1,0 +1,10 @@
+apiVersion: v2
+name: anythingllm
+description: AnythingLLM with local Ollama and persistent workspaces.
+type: application
+version: 1.0.0
+appVersion: 1.21.0
+kubeVersion: '>=1.24.0-0'
+home: https://github.com/Mintplex-Labs/anything-llm
+sources:
+- https://github.com/Mintplex-Labs/anything-llm

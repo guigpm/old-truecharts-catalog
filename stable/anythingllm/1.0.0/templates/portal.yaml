@@ -1,0 +1,10 @@
+{{- if eq .Values.service.type "NodePort" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: anythingllm-portal
+data:
+  protocol: http
+  host: "$node_ip"
+  port: {{ .Values.service.nodePort | int | quote }}
+{{- end }}

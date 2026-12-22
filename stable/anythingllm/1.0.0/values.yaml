@@ -1,0 +1,24 @@
+model:
+  ollamaUrl: http://ollama-rag.ix-ollama-rag.svc.cluster.local:11434
+  chat: qwen3:8b
+  embedding: bge-m3
+  context: 8192
+service:
+  type: NodePort
+  nodePort: 30901
+storage:
+  class: openebs-zfspv-default
+  size: 20Gi
+  hostPath: ''
+resources:
+  cpu: 4
+  memoryGi: 8
+application:
+  vectorDb: lancedb
+  qdrantUrl: ''
+  qdrantKey: ''
+  qdrantSecret: ''
+  caSecret: ''
+identity:
+  uid: 1000
+  gid: 1000

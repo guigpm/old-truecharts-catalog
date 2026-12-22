@@ -1,0 +1,83 @@
+{{- range list .Values.model.ollamaUrl .Values.model.chat .Values.model.embedding }}
+{{- if or (empty .) (contains "\n" .) (contains "\r" .) }}
+{{- fail "Ollama URL and model names must be nonempty single-line values" }}
+{{- end }}
+{{- end }}
+{{- if not (regexMatch "^https?://[^/@;[:space:]]+/?$" .Values.model.ollamaUrl) }}
+{{- fail "Provide the Ollama server URL without an API path or credentials" }}
+{{- end }}
+{{- if lt (int .Values.storage.natsBudgetGi) 8 }}
+{{- fail "JetStream storage budget must be at least 8 GiB for RAGFlow streams" }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  nats.conf: |
+    port: 4222
+    jetstream {
+      store_dir: "/data/jetstream"
+      max_file_store: {{ mul .Values.storage.natsBudgetGi 1073741824 }}
+      max_memory_store: 268435456
+    }
+  infinity_conf.toml: |
+{{ .Files.Get "files/infinity_conf.toml" | indent 4 }}
+  kvrocks-entrypoint.sh: |
+{{ .Files.Get "files/kvrocks-entrypoint.sh" | indent 4 }}
+  service_conf.yaml.template: |
+    general:
+      heartbeat_interval: 3s
+    api:
+      host: 0.0.0.0
+      http_port: 9380
+    admin:
+      host: 127.0.0.1
+      http_port: 9381
+    mysql:
+      name: rag_flow
+      user: ragflow
+      password: '${MYSQL_PASSWORD}'
+      host: '{{ .Release.Name }}-mysql'
+      port: 3306
+      max_allowed_packet: 1073741824
+    minio:
+      user: ragflow
+      password: '${MINIO_PASSWORD}'
+      host: '{{ .Release.Name }}-minio:9000'
+    infinity:
+      uri: '{{ .Release.Name }}-infinity:23817'
+      postgres_port: 5432
+      db_name: default_db
+    kvrocks:
+      db: 1
+      password: '${REDIS_PASSWORD}'
+      host: '{{ .Release.Name }}-kvrocks:6379'
+    nats:
+      host: {{ .Release.Name }}-nats
+      port: 4222
+    ingestor:
+      host: 0.0.0.0
+      port: 9383
+      mq_type: nats
+      concurrent_workers: {{ int .Values.application.workers }}
+      page_concurrency: 2
+    file_syncer:
+      host: 127.0.0.1
+      port: 9384
+      max_concurrent_syncs: 5
+    user_default_llm:
+      factory: Ollama
+      api_key: ollama
+      base_url: {{ .Values.model.ollamaUrl | quote }}
+      default_models:
+        chat_model:
+          name: {{ .Values.model.chat | quote }}
+          factory: Ollama
+          api_key: ollama
+          base_url: {{ .Values.model.ollamaUrl | quote }}
+        embedding_model:
+          name: {{ .Values.model.embedding | quote }}
+          factory: Ollama
+          api_key: ollama
+          base_url: {{ .Values.model.ollamaUrl | quote }}

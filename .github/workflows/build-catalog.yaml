@@ -28,6 +28,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install catalog builder dependencies
+        run: python3 -m pip install pyyaml
+
       - name: Run build_app_versions.py
         run: python3 build_app_versions.py
         working-directory: ${{ github.workspace }}

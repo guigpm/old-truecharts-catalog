@@ -1,0 +1,3 @@
+image:
+  repository: "docker.io/mintplexlabs/anythingllm"
+  tag: "1.21.0@sha256:7e2815041a52827b60144367091d8d1277548e8ecfb5accd88b1b81f70f26f86"

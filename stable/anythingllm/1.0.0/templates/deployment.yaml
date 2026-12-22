@@ -1,0 +1,110 @@
+{{- $config := .Values.application }}
+{{- if not (has $config.vectorDb (list "lancedb" "qdrant")) }}
+{{- fail "Choose LanceDB or Qdrant" }}
+{{- end }}
+{{- $qdrant := eq $config.vectorDb "qdrant" }}
+{{- if and $qdrant (not (regexMatch "^https?://[^/@[:space:]]+/?$" $config.qdrantUrl)) }}
+{{- fail "Qdrant requires the URL of a dedicated test instance" }}
+{{- end }}
+{{- if or (lt (int .Values.identity.uid) 1) (lt (int .Values.identity.gid) 1) }}
+{{- fail "AnythingLLM requires a non-root UID and GID" }}
+{{- end }}
+{{- $image := printf "%s:%s" .Values.image.repository .Values.image.tag }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: web
+      annotations:
+        checksum/auth: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: {{ int .Values.identity.uid }}
+        runAsGroup: {{ int .Values.identity.gid }}
+        fsGroup: {{ int .Values.identity.gid }}
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        - name: prepare-config
+          image: {{ $image | quote }}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              umask 077
+              test -e /data/.env || : > /data/.env
+              test -f /data/.env && test -w /data/.env
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: storage, mountPath: /data}
+      containers:
+        - name: anythingllm
+          image: {{ $image | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          ports:
+            - {name: http, containerPort: 3001}
+          env:
+            - {name: SERVER_PORT, value: "3001"}
+            - {name: HOME, value: /tmp}
+            - {name: STORAGE_DIR, value: /app/server/storage}
+            - {name: LLM_PROVIDER, value: ollama}
+            - {name: OLLAMA_BASE_PATH, value: {{ .Values.model.ollamaUrl | quote }}}
+            - {name: OLLAMA_MODEL_PREF, value: {{ .Values.model.chat | quote }}}
+            - {name: OLLAMA_MODEL_TOKEN_LIMIT, value: {{ .Values.model.context | int64 | quote }}}
+            - {name: EMBEDDING_ENGINE, value: ollama}
+            - {name: EMBEDDING_BASE_PATH, value: {{ .Values.model.ollamaUrl | quote }}}
+            - {name: EMBEDDING_MODEL_PREF, value: {{ .Values.model.embedding | quote }}}
+            - {name: VECTOR_DB, value: {{ $config.vectorDb | quote }}}
+            {{- if $qdrant }}
+            - {name: QDRANT_ENDPOINT, value: {{ $config.qdrantUrl | quote }}}
+            {{- if or $config.qdrantKey $config.qdrantSecret }}
+            - name: QDRANT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ default (printf "%s-qdrant" .Release.Name) $config.qdrantSecret | quote }}
+                  key: QDRANT_API_KEY
+            {{- end }}
+            {{- end }}
+            {{- if $config.caSecret }}
+            - {name: NODE_EXTRA_CA_CERTS, value: /certs/ca.crt}
+            {{- end }}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits:
+              cpu: {{ .Values.resources.cpu | quote }}
+              memory: {{ printf "%dGi" (int .Values.resources.memoryGi) | quote }}
+          startupProbe:
+            httpGet: {path: /api/ping, port: http}
+            failureThreshold: 90
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: {path: /api/ping, port: http}
+          volumeMounts:
+            - {name: storage, mountPath: /app/server/storage}
+            - {name: storage, mountPath: /app/server/.env, subPath: .env}
+            {{- if $config.caSecret }}
+            - {name: ca, mountPath: /certs, readOnly: true}
+            {{- end }}
+      volumes:
+        - name: storage
+          {{- include "anythingllm.volume" (dict "path" .Values.storage.hostPath "claim" (printf "%s-storage" .Release.Name)) | nindent 10 }}
+        {{- if $config.caSecret }}
+        - name: ca
+          secret:
+            secretName: {{ $config.caSecret | quote }}
+        {{- end }}

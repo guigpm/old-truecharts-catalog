@@ -198,6 +198,11 @@ def process_app(
         if "dependencies" in chart_data and "chart_metadata" in entry:
             entry["chart_metadata"]["dependencies"] = chart_data["dependencies"]
 
+        if chart_data.get("annotations", {}).get("catalog.extras/commit"):
+            import yaml
+            entry["chart_metadata"] = chart_data
+            entry["schema"] = yaml.safe_load((chart_path / "questions.yaml").read_text())
+
         if dry_run:
             logger.info(f"[DRY RUN] Would add {app_name}/{ver} (appVersion={app_version})")
         else:

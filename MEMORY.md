@@ -2,6 +2,10 @@
 
 ## Resumo atual
 
+- AnythingLLM 1.21.0 e RAGFlow 1.1.0 estão disponíveis no train stable
+  em charts 1.0.0 com armazenamento isolado e portas 30901 e 30902.
+  A homologação funcional no NAS segue pendente.
+
 - O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.5 e 0.1.2 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
@@ -54,6 +58,24 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-22 — Pilotos AnythingLLM e RAGFlow
+
+- Adicionados charts estáveis para AnythingLLM com LanceDB padrão e Qdrant
+  dedicado opcional, e RAGFlow com Infinity, MySQL, Silo, Kvrocks e NATS
+  próprios. Imagens oficiais fixadas por digest. No RAGFlow, o NATS tem
+  PVC de 16Gi e orçamento JetStream de 12 GiB. Ollama é configurável
+  por DNS e o armazenamento dos serviços atuais não é reutilizado.
+- Atualização diária inclui os sete apps RAG. AnythingLLM e RAGFlow
+  acompanham patches 1.21.x e 1.1.x. Indexer e Gateway só promovem
+  patches com tag anotada, ambos os digests conferidos no GHCR e
+  commit de extras verificável, atualizando os defaults e os índices.
+- README, mapa e guia de atualização foram sincronizados. Passaram
+  58 testes, incluindo renderização, esquema e promoção simulada. A
+  simulação real dos sete apps encontrou os releases atuais em dia.
+  Em Docker descartável, AnythingLLM respondeu /api/ping após reinício
+  e RAGFlow respondeu /api/v1/system/healthz com as cinco dependências.
+
 
 ### 2026-12-22 — Inteiros do formulário no Indexer
 
