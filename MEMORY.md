@@ -6,7 +6,7 @@
   em charts 1.0.0 com armazenamento isolado e portas 30901 e 30902.
   A homologação funcional no NAS segue pendente.
 
-- O Indexer e o Gateway usam a aplicação 0.1.4 com charts 0.1.7 e 0.1.4 no
+- O Indexer e o Gateway usam a aplicação 0.1.5 com charts 0.1.8 e 0.1.5 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -58,6 +58,25 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Aliases e rotas do Gateway 0.1.5
+
+- Os aliases padrão usam o Ollama do NAS. Qwen usa 16384 tokens em novas
+  instalações, GPT-OSS usa 8192 e a saída inicial é 2048.
+  `templates/_models.tpl` gera as rotas do formulário e mantém opções
+  legadas e o alias `mattioli-infra`. O orçamento usa os tokenizadores
+  e a redução dinâmica de trechos da aplicação.
+- Grants gerenciados preservam escopos e aliases. Grants externos sem
+  `models` ficam limitados aos aliases legados. O Gateway consulta uma
+  vez cada backend autorizado e omite backends indisponíveis na listagem.
+- Os quatro modelos estavam instalados no Ollama do NAS. Os três aliases
+  responderam com inferência e embeddings reais e fonte sintética.
+  Clientes reais OpenCode e Open WebUI passaram com backends simulados.
+  CI passou com Qdrant descartável, e Helm e 61 testes passaram no
+  catálogo, incluindo upgrade com Secret existente.
+- Release OCI 0.1.5 verificado para amd64. Após falha do espelho na CI,
+  copiamos as duas imagens ao Harbor e conferimos os digests. A aplicação
+  do upgrade no TrueNAS e a estação Zorin seguem no TODO.
 
 ### Imagens empacotadas nos charts RAG
 

@@ -112,12 +112,14 @@ estáveis 1.x e confirma o digest da imagem oficial.
   Após verificar o release no GHCR, o [workflow de espelho](https://github.com/guigpm/Charts-Extras/blob/main/.github/workflows/rag-services-harbor.yaml) copia e confere as imagens no Harbor.
   Os serviços são mantidos no [Charts-Extras](.extras/README.md). O catálogo
   fixa as imagens publicadas e os commits de release nos charts
-  [rag-indexer](stable/rag-indexer/0.1.7/app-readme.md) e
-  [rag-gateway](stable/rag-gateway/0.1.4/app-readme.md). O
+  [rag-indexer](stable/rag-indexer/0.1.8/app-readme.md) e
+  [rag-gateway](stable/rag-gateway/0.1.5/app-readme.md). O
   [guia de instalação](docs/RAG_SERVICOS.md) descreve os formulários,
   Secrets, datasets e os testes no TrueNAS. `templates/secret.yaml` cria
   credenciais gerenciadas. `templates/_auth.tpl` seleciona modo e nome e
-  preserva referências legadas. Os Deployments usam `secretKeyRef` e
+  preserva referências legadas. No Gateway, `templates/_models.tpl`
+  gera os aliases e a lista de compatibilidade para grants externos
+  sem `models`. Os Deployments usam `secretKeyRef` e
   fazem rollout quando o Secret gerenciado muda.
   `templates/_image.tpl` lê a imagem por digest de `files/image.txt` no modo
   padrão. O modo customizado usa um campo explícito e o Job de diagnóstico
@@ -129,7 +131,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   rollback e evidências. O [inventário de campos](docs/RAG_FORMULARIOS.md)
   acompanha os cinco schemas. A prontidão do Indexer consulta a idade
   do estado e o Job de diagnóstico controlado fica em
-  `stable/rag-indexer/0.1.7/templates/diagnostics.yaml`. A WebUI permite
+  `stable/rag-indexer/0.1.8/templates/diagnostics.yaml`. A WebUI permite
   bootstrap opcional de conexão ao Gateway com Secret próprio.
 
 ## Alternativas RAG

@@ -31,3 +31,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Homologar o orçamento do Gateway v0.1.4 no TrueNAS com o Ollama e Qdrant reais. Conferir a imagem do pod, igualar a janela do Ollama e do alias e testar primeira mensagem com ferramentas no Open WebUI e no OpenCode. Verificar as contagens no log e os limites de 8192, 16384 e 32768 conforme a capacidade do modelo.
 
 - [ ] Homologar o upgrade do Gateway 0.1.4 e Indexer 0.1.7 partindo de uma instalação com a referência antiga salva. Confirmar a imagem empacotada no pod e no Job de diagnóstico e testar a seleção explícita de uma referência Harbor.
+
+- [ ] Aplicar o upgrade do Gateway 0.1.5 no TrueNAS e verificar a lista de aliases com as chaves existentes antes e depois de autorizar explicitamente `mattioli-assistant` e `mattioli-reasoning`. Validar a recuperação na coleção real e, quando a estação Zorin estiver disponível, testar o roteamento opcional e indisponibilidade.

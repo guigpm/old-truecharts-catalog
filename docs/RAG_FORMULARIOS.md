@@ -170,15 +170,16 @@ Inventário dos `questions.yaml` das cinco versões revisadas. As condições de
 | `settings.dimensions` | Embedding dimensions | `1024` | mínimo 1 |
 | `settings.candidates` | Retrieval candidates | `20` | mínimo 1 |
 | `settings.topK` | Retrieved chunks | `5` | mínimo 1 |
-| `settings.context` | Context length | `8192` | mínimo 512 |
+| `settings.context` | Default context length (tokens) | `16384` | Qwen e rotas sem limite explícito |
 | `settings.maxOutput` | Maximum output tokens | `2048` | mínimo 1 |
+| `settings.routes` | Custom model routes | `[]` | Lista de aliases, nomes Ollama, URLs alternativas, contexto e saída |
 | `settings.secondary` | Optional secondary Ollama endpoint | Vazio |  |
 | `settings.models` | Optional model aliases (JSON object) | Vazio |  |
 | `settings.retrieval` | Enable automatic retrieval for chat | Sim |  |
 | `settings.secondaryMode` | Secondary backend | `auto` | `auto`, `enabled`, `disabled` |
 | `settings.secondaryAlias` | Secondary model alias | `mattioli-reasoning` |  |
 | `settings.secondaryModel` | Secondary Ollama model | `gpt-oss:20b` |  |
-| `settings.secondaryContext` | Secondary context length | `8192` | mínimo 512 |
+| `settings.secondaryContext` | Built-in reasoning or legacy secondary context length | `8192` | mínimo 512 |
 | `settings.secondaryOutput` | Secondary output tokens | `2048` | mínimo 1 |
 | `settings.secondaryConnectTimeout` | Secondary connect timeout (seconds) | `5` | mínimo 1 |
 | `settings.secondaryInferenceTimeout` | Secondary inference timeout (seconds) | `120` | mínimo 1 |

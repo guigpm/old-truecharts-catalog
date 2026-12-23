@@ -10,17 +10,27 @@
         "apiKey": "{env:RAG_GATEWAY_API_KEY}"
       },
       "models": {
+        "mattioli-assistant": {
+          "name": "Mattioli Assistant",
+          "tool_call": true,
+          "limit": {"context": 16384, "output": 2048}
+        },
         "mattioli-infra": {
           "name": "Mattioli Infra",
           "tool_call": true,
-          "limit": {"context": 8192, "output": 2048}
+          "limit": {"context": 16384, "output": 2048}
         },
         "mattioli-dev": {
           "name": "Mattioli Dev",
           "tool_call": true,
+          "limit": {"context": 16384, "output": 2048}
+        },
+        "mattioli-reasoning": {
+          "name": "Mattioli Reasoning",
+          "tool_call": true,
           "limit": {"context": 8192, "output": 2048}
         }
-        // Add mattioli-reasoning only after the secondary Ollama is homologated.
+        // Include only aliases authorized for this client's API key.
       }
     }
   }

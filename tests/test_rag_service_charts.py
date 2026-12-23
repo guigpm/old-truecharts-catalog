@@ -72,7 +72,7 @@ def kube_lookup(secret, deployment):
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / ("0.1.7" if name == "rag-indexer" else "0.1.4")
+        chart = ROOT / "stable" / name / ("0.1.8" if name == "rag-indexer" else "0.1.5")
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -107,6 +107,45 @@ class RagServiceChartsTest(unittest.TestCase):
         self.assertEqual(container["readinessProbe"]["httpGet"]["path"], "/ready")
         published = self.render("rag-gateway", "--set", "credentials.mode=existing,service.type=NodePort")
         self.assertEqual(published["Service"]["spec"]["ports"][0]["nodePort"], 31800)
+
+    def test_gateway_model_defaults_and_first_install_grants(self):
+        docs = self.render("rag-gateway", "--set",
+                           "credentials.qdrantKey=reader,credentials.gatewayKey=test,credentials.scopes=knowledge")
+        container = docs["Deployment"]["spec"]["template"]["spec"]["containers"][0]
+        env = {e["name"]: e.get("value") for e in container["env"]}
+        routes = json.loads(env["MODELS_JSON"])
+        self.assertEqual({alias: row["model"] for alias, row in routes.items()}, {
+            "mattioli-assistant": "qwen3:8b", "mattioli-dev": "qwen2.5-coder:7b",
+            "mattioli-infra": "qwen3:8b", "mattioli-reasoning": "gpt-oss:20b",
+        })
+        self.assertNotIn("url", routes["mattioli-reasoning"])
+        self.assertEqual(routes["mattioli-reasoning"]["context"], 8192)
+        self.assertEqual(env["CONTEXT_LENGTH"], "16384")
+        self.assertEqual(env["MAX_OUTPUT_TOKENS"], "2048")
+        self.assertEqual(env["COLLECTION"], "mattioli_knowledge_v1")
+        self.assertEqual(env["EMBEDDING_MODEL"], "bge-m3")
+        self.assertEqual(env["EMBEDDING_DIMENSIONS"], "1024")
+        self.assertEqual(set(json.loads(env["IMPLICIT_MODEL_ALIASES"])), {"mattioli-dev", "mattioli-infra"})
+        self.assertEqual(set(json.loads(docs["Secret"]["stringData"]["GATEWAY_KEYS_JSON"])["test"]["models"]),
+                         set(routes))
+
+    def test_gateway_form_routes_and_legacy_grant_boundary(self):
+        row = {"alias": "reason", "model": "gpt-oss:20b", "endpoint": "http://zorin:11434",
+               "context": 32768, "output": 1024}
+        options = ("--set", "credentials.mode=existing,settings.context=8192",
+                   "--set-json", "settings.models=" + json.dumps('{"legacy":{"model":"qwen3:8b"}}'))
+        legacy = self.render("rag-gateway", *options)
+        custom = self.render("rag-gateway", *options, "--set-json", f"settings.routes={json.dumps([row])}")
+        env = lambda docs: {item["name"]: item.get("value") for item in
+                            docs["Deployment"]["spec"]["template"]["spec"]["containers"][0]["env"]}
+        self.assertIn("legacy", json.loads(env(legacy)["MODELS_JSON"]))
+        self.assertEqual(json.loads(env(custom)["IMPLICIT_MODEL_ALIASES"]), ["legacy"])
+        self.assertEqual(json.loads(env(custom)["MODELS_JSON"])["reason"], {
+            "model": "gpt-oss:20b", "url": "http://zorin:11434", "context": 32768, "output": 1024,
+        })
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.render("rag-gateway", *options, "--set-json", f"settings.routes={json.dumps([row, row])}")
+        self.assertIn("Duplicate model alias", error.exception.stderr)
 
     def test_managed_indexer_creates_namespaced_secret(self):
         docs = self.render(
@@ -187,8 +226,13 @@ class RagServiceChartsTest(unittest.TestCase):
         with kube_lookup(secret, deployment) as options:
             unchanged = self.render("rag-gateway", "--is-upgrade", *options)
             rotated = self.render("rag-gateway", "--is-upgrade", *options, "--set", "credentials.gatewayKey=new-client")
+            enabled = self.render("rag-gateway", "--is-upgrade", *options,
+                                  "--set-string", r"credentials.aliases=mattioli-infra\,mattioli-reasoning")
         self.assertEqual(unchanged["Secret"]["stringData"]["QDRANT_READ_ONLY_API_KEY"], "saved-reader")
         self.assertEqual(json.loads(unchanged["Secret"]["stringData"]["GATEWAY_KEYS_JSON"]), grant)
+        self.assertEqual(json.loads(enabled["Secret"]["stringData"]["GATEWAY_KEYS_JSON"]), {
+            "initial-client": {"scopes": ["knowledge"], "models": ["mattioli-infra", "mattioli-reasoning"]},
+        })
         self.assertEqual(json.loads(rotated["Secret"]["stringData"]["GATEWAY_KEYS_JSON"]),
                          {"new-client": grant["initial-client"]})
 

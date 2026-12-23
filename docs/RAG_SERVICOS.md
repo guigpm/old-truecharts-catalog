@@ -10,8 +10,8 @@ com escopos por chave e embeddings no Ollama do NAS. Preserve o ChromaDB
 e as conexões atuais enquanto o piloto estiver em homologação.
 
 O [código e os testes](../.extras/rag-services/README.md) vivem em
-Charts-Extras. As imagens 0.1.4 estão no GHCR e foram verificadas para
-`linux/amd64`. Veja a [release com os digests](https://github.com/guigpm/Charts-Extras/releases/tag/rag-services-v0.1.4).
+Charts-Extras. As imagens 0.1.5 estão no GHCR e foram verificadas para
+`linux/amd64`. Veja a [release com os digests](https://github.com/guigpm/Charts-Extras/releases/tag/rag-services-v0.1.5).
 O [guia de homologação](../.extras/rag-services/INSTALACAO.md)
 também descreve a alternativa de instalação isolada com Helm.
 
@@ -24,6 +24,36 @@ Se você já usava Harbor ou outra referência personalizada, selecione
 **Custom image reference** e informe-a no novo campo. Esse modo fixa a
 referência que você escolher. Preserve o Registry pull Secret quando o
 registry exigir autenticação.
+
+## Modelos e permissões
+
+| Alias | Modelo Ollama | Contexto inicial |
+| --- | --- | ---: |
+| `mattioli-assistant` | `qwen3:8b` | 16384 |
+| `mattioli-dev` | `qwen2.5-coder:7b` | 16384 |
+| `mattioli-reasoning` | `gpt-oss:20b` | 8192 |
+| `mattioli-infra` | `qwen3:8b` | 16384 |
+
+O limite inicial de saída é 2048. Os quatro aliases usam o Ollama do NAS
+por padrão. **Custom model routes** substitui a lista padrão quando
+preenchida e mantém `mattioli-infra` como alias de compatibilidade. Inclua
+uma linha para cada alias desejado. Preencha **Alternative Ollama URL**
+apenas para os modelos que devem usar outro backend. As opções antigas de
+backend secundário e JSON continuam funcionando com a lista vazia.
+Valores salvos de contexto e limites têm precedência no upgrade.
+
+Em uma instalação nova com Secret gerenciado, **Authorized model aliases**
+em branco autoriza os aliases configurados para a chave principal. No
+upgrade, o campo em branco preserva os aliases e escopos salvos. Para
+liberar novos aliases, edite a lista do grant correspondente. Se o
+Secret for externo, acrescente os aliases ao campo `models` do grant
+desejado. Grants externos sem esse campo conservam os aliases legados.
+
+O chart `ollama-rag` aceita os quatro downloads em **Models to download**.
+Em uma instalação nova, adicione `qwen3:8b`, `qwen2.5-coder:7b`,
+`gpt-oss:20b` e `bge-m3` se ainda não estiverem instalados. Se a limpeza
+estiver habilitada, mantenha também todos os outros modelos desejados.
+Configure no Ollama janelas iguais ou maiores que as usadas no Gateway.
 
 ## Preparar o TrueNAS
 
@@ -39,8 +69,7 @@ cria o Secret nesse namespace com as credenciais informadas.
 No Gateway, use listas separadas por vírgula. Por exemplo, escopo
 `knowledge` e aliases `mattioli-infra,mattioli-dev`. Acrescente
 `repositories` apenas para clientes autorizados a consultar essas
-fontes. Configure `mattioli-reasoning` antes de autorizá-lo. O chart
-monta um grant da chave Bearer informada para os escopos e aliases
+fontes. O chart monta um grant da chave Bearer informada para os escopos e aliases
 selecionados.
 
 Para uma instalação existente na versão 0.1.0, mantenha **Use existing
