@@ -85,7 +85,10 @@ class RagPromotionTest(unittest.TestCase):
             self.assertEqual(update_apps.get_latest_github_release("infiniflow/ragflow", 1, 1), "1.1.1")
 
     def test_promotion_verifies_both_pins_and_regenerates_the_form_index(self):
-        version = "0.1.4"
+        catalog = json.loads((ROOT / "catalog.json").read_text())
+        installed = catalog["stable"]["rag-gateway"]["latest_app_version"]
+        major, minor, patch_number = update_rag_extras.semver(installed)
+        version = f"{major}.{minor}.{patch_number + 1}"
         tag = f"rag-services-v{version}"
         commit = "c" * 40
         tag_sha = "a" * 40

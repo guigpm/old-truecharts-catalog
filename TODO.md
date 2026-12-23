@@ -27,3 +27,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Rever dependências do RAGFlow ao avançar de 1.1.x. Comparar o Compose oficial, testar upgrades de MySQL, Infinity, Silo, Kvrocks e NATS com cópias dos volumes e verificar migrações e ingestão.
 
 - [ ] Configurar `HARBOR_USERNAME` e `HARBOR_TOKEN` nos Secrets do GitHub Actions do Charts-Extras com conta robô do projeto `rag`. Executar **Mirror RAG images to Harbor** com `rag-services-v0.1.3` para validar a autenticação e o acesso pelo runner. Conferir o job automático na próxima tag de release.
+
+- [ ] Homologar o orçamento do Gateway v0.1.4 no TrueNAS com o Ollama e Qdrant reais. Conferir a imagem do pod, igualar a janela do Ollama e do alias e testar primeira mensagem com ferramentas no Open WebUI e no OpenCode. Verificar as contagens no log e os limites de 8192, 16384 e 32768 conforme a capacidade do modelo.

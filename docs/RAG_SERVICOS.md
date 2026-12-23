@@ -10,8 +10,8 @@ com escopos por chave e embeddings no Ollama do NAS. Preserve o ChromaDB
 e as conexões atuais enquanto o piloto estiver em homologação.
 
 O [código e os testes](../.extras/rag-services/README.md) vivem em
-Charts-Extras. As imagens 0.1.2 estão no GHCR e foram verificadas para
-`linux/amd64`. Veja a [release com os digests](https://github.com/guigpm/Charts-Extras/releases/tag/rag-services-v0.1.2).
+Charts-Extras. As imagens 0.1.4 estão no GHCR e foram verificadas para
+`linux/amd64`. Veja a [release com os digests](https://github.com/guigpm/Charts-Extras/releases/tag/rag-services-v0.1.4).
 O [guia de homologação](../.extras/rag-services/INSTALACAO.md)
 também descreve a alternativa de instalação isolada com Helm.
 

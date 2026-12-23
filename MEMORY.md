@@ -6,7 +6,7 @@
   em charts 1.0.0 com armazenamento isolado e portas 30901 e 30902.
   A homologação funcional no NAS segue pendente.
 
-- O Indexer e o Gateway usam a aplicação 0.1.3 com charts 0.1.5 e 0.1.2 no
+- O Indexer e o Gateway usam a aplicação 0.1.4 com charts 0.1.6 e 0.1.3 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -58,6 +58,22 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### 2026-12-23 — Orçamento de contexto do Gateway
+
+- O Gateway 0.1.3 comparava o tamanho em bytes do JSON com uma janela
+  em tokens. O 0.1.4 usa vocabulários oficiais de Qwen3, Qwen2.5-Coder
+  e GPT-OSS, estima o custo do template e registra contagens separadas.
+  Preserva histórico e ferramentas e encaixa os trechos recuperados.
+- Exercitadas janelas de 8192, 16384 e 32768 nos testes. OpenCode 1.18.25
+  usou SSE com 10 ferramentas. Open WebUI 0.14.3 respondeu em JSON e SSE
+  com 25 ferramentas. Ambos usaram o Gateway com dependências simuladas.
+- CI passou com Qdrant descartável. As imagens v0.1.4 foram puxadas
+  e verificadas para linux/amd64. A verificação inicial do release falhou
+  e foi recuperada pela tag de verificação, sem reconstruir as imagens.
+  O atualizador promoveu os charts 0.1.6 e 0.1.3 e o gitlink do release.
+  O Harbor recebeu ambas as imagens por cópia local com digests conferidos.
+  Homologação com serviços reais no TrueNAS segue no TODO.
 
 ### 2026-12-23 — Espelho de imagens OCI no Harbor
 

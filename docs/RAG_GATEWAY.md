@@ -101,3 +101,15 @@ montagens, intervalo de 300 s, lote 16, concorrência 2, chunks de 1024
 caracteres com sobreposição 150, filtros, indexação automática e recursos.
 Use coleções versionadas por escopo e preserve os caminhos atuais dos
 datasets do NAS. Veja o [procedimento operacional](RAG_OPERACAO.md).
+
+
+## Orçamento de contexto no Gateway 0.1.4
+
+A janela configurada no alias deve corresponder à do modelo no Ollama.
+O Gateway usa os vocabulários de Qwen3, Qwen2.5-Coder e GPT-OSS e estima
+o overhead do template de chat. Os logs mostram tokens de sistema,
+histórico, ferramentas, recuperação e resposta, sem registrar conteúdo.
+Se os trechos recuperados excederem o espaço restante, o Gateway os
+encurta ou omite. Definições, chamadas e resultados de ferramentas
+seguem no payload. Se a entrada básica for grande demais, o HTTP 400
+inclui `estimated_input_tokens` e `available_input_tokens`.
