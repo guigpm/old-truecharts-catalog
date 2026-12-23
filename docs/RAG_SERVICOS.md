@@ -15,6 +15,16 @@ Charts-Extras. As imagens 0.1.4 estão no GHCR e foram verificadas para
 O [guia de homologação](../.extras/rag-services/INSTALACAO.md)
 também descreve a alternativa de instalação isolada com Helm.
 
+## Imagem em upgrades
+
+A partir dos charts Gateway 0.1.4 e Indexer 0.1.7, a opção padrão
+**Verified image included with the chart** usa o digest empacotado da
+versão instalada. Atualize o chart para receber a imagem correspondente.
+Se você já usava Harbor ou outra referência personalizada, selecione
+**Custom image reference** e informe-a no novo campo. Esse modo fixa a
+referência que você escolher. Preserve o Registry pull Secret quando o
+registry exigir autenticação.
+
 ## Preparar o TrueNAS
 
 Em **Credentials**, mantenha **Create and manage Secret** para uma

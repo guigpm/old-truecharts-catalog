@@ -72,7 +72,7 @@ def kube_lookup(secret, deployment):
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / ("0.1.5" if name == "rag-indexer" else "0.1.2")
+        chart = ROOT / "stable" / name / ("0.1.7" if name == "rag-indexer" else "0.1.4")
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -284,6 +284,26 @@ class RagServiceChartsTest(unittest.TestCase):
         self.assertEqual(docs["Secret"]["stringData"]["QDRANT_READ_ONLY_API_KEY"], "reader")
         self.assertIn("finally:", docs["ConfigMap"]["data"]["rag_check.py"])
 
+    def test_upgrade_ignores_saved_image_ref_and_custom_is_explicit(self):
+        catalog = json.loads((ROOT / "catalog.json").read_text())["stable"]
+        matrix = {
+            "rag-gateway": "credentials.mode=existing",
+            "rag-indexer": ("credentials.mode=existing,storage.knowledgeClaim=docs,"
+                            "diagnostics.runID=demo,diagnostics.readerSecret=reader"),
+        }
+        for app, options in matrix.items():
+            with self.subTest(app=app):
+                path = ROOT / "stable" / app / catalog[app]["latest_version"]
+                pinned = (path / "files/image.txt").read_text().strip()
+                stale = "ghcr.io/guigpm/charts-extras/rag-old:v0.1.3"
+                custom = "harbor.example.test/rag/" + app + ":v0.1.4"
+                base = ("--is-upgrade", "--set", options + ",image.ref=" + stale)
+                for extra, expected in [((), pinned), (("--set", "image.source=custom,image.customRef=" + custom), custom)]:
+                    objects = self.render(app, *base, *extra)
+                    for kind in ["Deployment"] + (["Job"] if app == "rag-indexer" else []):
+                        pod = objects[kind]["spec"]["template"]["spec"]
+                        self.assertEqual(pod["containers"][0]["image"], expected)
+
     def test_catalog_links_a_verified_image_and_matches_questions(self):
         catalog = json.loads((ROOT / "catalog.json").read_text())["stable"]
         for app in ("rag-indexer", "rag-gateway"):
@@ -293,6 +313,7 @@ class RagServiceChartsTest(unittest.TestCase):
                 version = catalog[app]["latest_version"]
                 entry = versions[version]
                 defaults = yaml.safe_load((path / version / "values.yaml").read_text())
-                self.assertRegex(defaults["image"]["ref"],
+                self.assertEqual(defaults["image"]["source"], "chart")
+                self.assertRegex((path / version / "files/image.txt").read_text().strip(),
                                  rf"^ghcr\.io/guigpm/charts-extras/{app}:v[0-9.]+@sha256:[0-9a-f]{{64}}$")
                 self.assertEqual(entry["schema"], yaml.safe_load((path / version / "questions.yaml").read_text()))

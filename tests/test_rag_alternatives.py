@@ -133,5 +133,9 @@ class RagPromotionTest(unittest.TestCase):
                 entry = entries[created[0]]
                 self.assertEqual(entry["chart_metadata"]["annotations"]["catalog.extras/commit"], commit)
                 image = next(q for q in entry["schema"]["questions"] if q["variable"] == "image")
-                field = next(q for q in image["schema"]["attrs"] if q["variable"] == "ref")
-                self.assertEqual(field["schema"]["default"], f"{update_rag_extras.REGISTRY}/{app}:v{version}@{digest}")
+                fields = {q["variable"]: q["schema"]["default"] for q in image["schema"]["attrs"]}
+                self.assertEqual(fields["source"], "chart")
+                self.assertEqual(fields["customRef"], "")
+                self.assertNotIn("ref", fields)
+                pin = (folder / created[0] / "files/image.txt").read_text().strip()
+                self.assertEqual(pin, f"{update_rag_extras.REGISTRY}/{app}:v{version}@{digest}")

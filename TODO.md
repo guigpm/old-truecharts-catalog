@@ -29,3 +29,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Configurar `HARBOR_USERNAME` e `HARBOR_TOKEN` nos Secrets do GitHub Actions do Charts-Extras com conta robô do projeto `rag`. Executar **Mirror RAG images to Harbor** com `rag-services-v0.1.3` para validar a autenticação e o acesso pelo runner. Conferir o job automático na próxima tag de release.
 
 - [ ] Homologar o orçamento do Gateway v0.1.4 no TrueNAS com o Ollama e Qdrant reais. Conferir a imagem do pod, igualar a janela do Ollama e do alias e testar primeira mensagem com ferramentas no Open WebUI e no OpenCode. Verificar as contagens no log e os limites de 8192, 16384 e 32768 conforme a capacidade do modelo.
+
+- [ ] Homologar o upgrade do Gateway 0.1.4 e Indexer 0.1.7 partindo de uma instalação com a referência antiga salva. Confirmar a imagem empacotada no pod e no Job de diagnóstico e testar a seleção explícita de uma referência Harbor.

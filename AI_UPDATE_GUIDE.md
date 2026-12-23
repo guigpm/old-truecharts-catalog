@@ -162,7 +162,7 @@ To update an app: copy the latest version folder, bump the chart version and app
 ## Verified first-party release bundles
 
 Apps whose image references include a verified release bundle must update
-the source commit, the image digests, the chart defaults and the indexed
+the source commit, the verified image references in `files/image.txt`, and the indexed
 form together. The daily updater can promote a published patch release
 after verifying the annotated release tag and every referenced registry
 digest. Keep the source submodule initialized at the current gitlink.

@@ -104,16 +104,7 @@ def update_owned_rag(root, dry_run, github_api, get_digest):
             data["appVersion"] = new_version
             data["annotations"].update({"catalog.extras/commit": commit, "catalog.extras/tag": tag})
             (copy / "Chart.yaml").write_text(yaml.safe_dump(data, sort_keys=False))
-            for filename in ("values.yaml", "questions.yaml"):
-                config_path = copy / filename
-                config = yaml.safe_load(config_path.read_text())
-                if filename == "values.yaml":
-                    config["image"]["ref"] = refs[app]
-                else:
-                    image = next(item for item in config["questions"] if item["variable"] == "image")
-                    field = next(item for item in image["schema"]["attrs"] if item["variable"] == "ref")
-                    field["schema"]["default"] = refs[app]
-                config_path.write_text(yaml.safe_dump(config, sort_keys=False))
+            (copy / "files" / "image.txt").write_text(refs[app] + "\n")
             staged.append((copy, destination))
         git(extras, "checkout", "--detach", commit)
         try:

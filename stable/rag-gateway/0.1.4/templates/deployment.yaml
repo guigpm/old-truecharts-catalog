@@ -1,0 +1,143 @@
+{{- if and (eq .Values.settings.secondaryMode "enabled") (not .Values.settings.secondary) }}
+{{- fail "Secondary Ollama URL is required when enabled" }}
+{{- end }}
+{{- if or (le (int .Values.settings.context) (int .Values.settings.maxOutput))
+  (lt (int .Values.settings.candidates) (int .Values.settings.topK)) }}
+{{- fail "Context must exceed output tokens and candidates must be at least Top K" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  annotations:
+    rag.catalog/credential-mode: {{ include "rag.auth.mode" . | quote }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      {{- if eq (include "rag.auth.mode" .) "managed" }}
+      annotations:
+        checksum/auth: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+      {{- end }}
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/name: rag-gateway
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.image.pullSecret }}
+      imagePullSecrets:
+        - name: {{ . | quote }}
+      {{- end }}
+      containers:
+        - name: rag-gateway
+          image: {{ include "rag.image.reference" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits:
+              cpu: {{ .Values.resources.cpu | quote }}
+              memory: {{ printf "%dGi" (int .Values.resources.memory) | quote }}
+          env:
+            - name: OLLAMA_BASE_URL
+              value: {{ .Values.endpoints.ollama | quote }}
+            - name: QDRANT_URL
+              value: {{ .Values.endpoints.qdrant | quote }}
+            - name: COLLECTION
+              value: {{ .Values.settings.collection | quote }}
+            - name: EMBEDDING_MODEL
+              value: {{ .Values.settings.embedding | quote }}
+            - name: EMBEDDING_DIMENSIONS
+              value: {{ .Values.settings.dimensions | quote }}
+            - name: RETRIEVAL_CANDIDATES
+              value: {{ .Values.settings.candidates | quote }}
+            - name: RETRIEVAL_TOP_K
+              value: {{ .Values.settings.topK | quote }}
+            - name: CONTEXT_LENGTH
+              value: {{ .Values.settings.context | quote }}
+            - name: MAX_OUTPUT_TOKENS
+              value: {{ .Values.settings.maxOutput | quote }}
+            - name: SECONDARY_OLLAMA_BASE_URL
+              value: {{ .Values.settings.secondary | quote }}
+            - name: SECONDARY_OLLAMA_ENABLED
+              value: {{ ne .Values.settings.secondaryMode "disabled" | quote }}
+            - name: RETRIEVAL_ENABLED
+              value: {{ .Values.settings.retrieval | quote }}
+            - name: SECONDARY_OLLAMA_ALIAS
+              value: {{ .Values.settings.secondaryAlias | quote }}
+            - name: SECONDARY_OLLAMA_MODEL
+              value: {{ .Values.settings.secondaryModel | quote }}
+            - name: SECONDARY_CONTEXT_LENGTH
+              value: {{ .Values.settings.secondaryContext | quote }}
+            - name: SECONDARY_MAX_OUTPUT_TOKENS
+              value: {{ .Values.settings.secondaryOutput | quote }}
+            - name: SECONDARY_CONNECT_TIMEOUT
+              value: {{ .Values.settings.secondaryConnectTimeout | quote }}
+            - name: SECONDARY_INFERENCE_TIMEOUT
+              value: {{ .Values.settings.secondaryInferenceTimeout | quote }}
+            {{- if and .Values.settings.secondary (ne .Values.settings.secondaryMode "disabled") }}
+            - name: SECONDARY_OLLAMA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "rag.auth.name" . | quote }}
+                  key: SECONDARY_OLLAMA_API_KEY
+                  optional: true
+            {{- end }}
+            - name: QDRANT_READ_ONLY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "rag.auth.name" . | quote }}
+                  key: QDRANT_READ_ONLY_API_KEY
+            - name: GATEWAY_KEYS_JSON
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "rag.auth.name" . | quote }}
+                  key: GATEWAY_KEYS_JSON
+            {{- if .Values.endpoints.caSecret }}
+            - name: CA_FILE
+              value: /certs/ca.crt
+            {{- end }}
+            {{- with .Values.settings.models }}
+            - name: MODELS_JSON
+              value: {{ . | quote }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8000
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            timeoutSeconds: 10
+          {{- if .Values.endpoints.caSecret }}
+          volumeMounts:
+            {{- if .Values.endpoints.caSecret }}
+            - name: ca
+              mountPath: /certs
+              readOnly: true
+            {{- end }}
+          {{- end }}
+      {{- if .Values.endpoints.caSecret }}
+      volumes:
+        {{- if .Values.endpoints.caSecret }}
+        - name: ca
+          secret:
+            secretName: {{ .Values.endpoints.caSecret | quote }}
+        {{- end }}
+      {{- end }}

@@ -234,7 +234,7 @@ lines. RAGFlow dependency versions are fixed to its tested deployment
 profile. Review backend changes before upgrading the minor line.
 Indexer and Gateway updates select the newest verified release on the
 installed minor line and advance both charts and the `.extras` gitlink
-together. See [the RAG installation guide](docs/RAG_SERVICOS.md).
+together. The default image follows the selected chart version. See [the RAG installation guide](docs/RAG_SERVICOS.md).
 
 ```sh
 python3 update_apps.py --dry-run --apps anythingllm ragflow ollama-rag open-webui qdrant rag-indexer rag-gateway

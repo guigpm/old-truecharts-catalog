@@ -1,0 +1,1 @@
+ghcr.io/guigpm/charts-extras/rag-indexer:v0.1.4@sha256:c24db218194472984727af4327ac828a3c3ee9c96fa9ee13804b51ffda6eb292

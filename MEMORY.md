@@ -6,7 +6,7 @@
   em charts 1.0.0 com armazenamento isolado e portas 30901 e 30902.
   A homologação funcional no NAS segue pendente.
 
-- O Indexer e o Gateway usam a aplicação 0.1.4 com charts 0.1.6 e 0.1.3 no
+- O Indexer e o Gateway usam a aplicação 0.1.4 com charts 0.1.7 e 0.1.4 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -58,6 +58,17 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Imagens empacotadas nos charts RAG
+
+- Gateway 0.1.4 e Indexer 0.1.7 leem a referência por digest de
+  `files/image.txt`. A versão da aplicação continua 0.1.4. O atualizador
+  altera esse arquivo para cada release verificado. O modo customizado
+  usa `image.customRef`. O valor legado `image.ref` não interfere no
+  upgrade. Deployment e Job de diagnóstico usam a mesma resolução.
+- A suíte do catálogo cobre o upgrade com referência salva, o modo
+  customizado, a resolução no Job e a promoção com índice sincronizado.
+  Falta confirmar o upgrade no TrueNAS.
 
 ### 2026-12-23 — Orçamento de contexto do Gateway
 
