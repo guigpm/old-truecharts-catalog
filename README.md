@@ -27,6 +27,8 @@ A daily GitHub Actions cron job ([`update_apps.py`](update_apps.py)):
 | Ollama for RAG (0.x) | docker.io/ollama/ollama, standard and ROCm |
 | Open WebUI (0.x) | ghcr.io/open-webui/open-webui |
 | RAG Indexer and Gateway | Verified paired [Charts-Extras releases](https://github.com/guigpm/Charts-Extras/releases) |
+
+First-party RAG images are published to GHCR and mirrored by Charts-Extras to `harbor.mattioli.dev.br/rag`. See the [Harbor mirror setup](https://github.com/guigpm/Charts-Extras#espelho-no-harbor).
 | AnythingLLM (1.21.x) | docker.io/mintplexlabs/anythingllm |
 | RAGFlow (1.1.x) | docker.io/infiniflow/ragflow, with pinned Infinity stack |
 | GitLab CE (19.7.x) | docker.io/gitlab/gitlab-ce, gitlab-runner and Docker DinD |

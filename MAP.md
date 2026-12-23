@@ -107,6 +107,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   Helm para conferir renderizações, persistência e os índices.
 - A [especificação do RAG Gateway](docs/RAG_GATEWAY.md) define a API,
   autorização, recuperação automática e contratos com o indexador.
+  Após verificar o release no GHCR, o [workflow de espelho](https://github.com/guigpm/Charts-Extras/blob/main/.github/workflows/rag-services-harbor.yaml) copia e confere as imagens no Harbor.
   Os serviços são mantidos no [Charts-Extras](.extras/README.md). O catálogo
   fixa as imagens publicadas e os commits de release nos charts
   [rag-indexer](stable/rag-indexer/0.1.5/app-readme.md) e

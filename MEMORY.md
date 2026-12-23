@@ -59,6 +59,15 @@
 
 ## Histórico
 
+### 2026-12-23 — Espelho de imagens OCI no Harbor
+
+- Indexer e Gateway v0.1.3 copiados para `harbor.mattioli.dev.br/rag`.
+  Os dois digests foram conferidos no destino e coincidem com o GHCR.
+- Charts-Extras espelha novos releases verificados por meio de um workflow
+  reutilizável, com disparo manual para releases já publicados. O GHCR
+  é a origem dos charts. Configuração da conta robô e teste no runner
+  estão no TODO.
+
 ### 2026-12-22 — Pilotos AnythingLLM e RAGFlow
 
 - Adicionados charts estáveis para AnythingLLM com LanceDB padrão e Qdrant
