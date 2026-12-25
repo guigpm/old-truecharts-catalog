@@ -1,0 +1,6 @@
+image:
+  repository: "docker.io/ollama/ollama"
+  tag: "0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5"
+rocmImage:
+  repository: "docker.io/ollama/ollama"
+  tag: "0.40.26-rocm@sha256:cb39ad80439ccc36516307ba36781a996f55fa249136787102cf62a49fa36c1f"

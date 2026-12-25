@@ -1,0 +1,120 @@
+{{- if or .Values.models .Values.pruneModels }}
+{{- $models := list }}
+{{- range .Values.models }}
+{{- $name := trim (default "" .name) }}
+{{- if not (regexMatch "^[A-Za-z0-9][A-Za-z0-9._:/-]*$" $name) }}
+{{- fail (printf "Invalid Ollama model name %q" $name) }}
+{{- end }}
+{{- $models = append $models $name }}
+{{- end }}
+{{- $models = uniq $models }}
+{{- $image := printf "%s:%s" .Values.image.repository .Values.image.tag }}
+{{- $revision := list $image $models .Values.pruneModels .Values.storage | toJson | sha256sum | trunc 12 }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-models-%s" (.Release.Name | trunc 43 | trimSuffix "-") $revision }}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 43200
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: pull
+          image: {{ $image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: OLLAMA_HOST
+              value: {{ printf "http://%s:11434" .Release.Name | quote }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              attempts=0
+              until ollama list >/dev/null 2>&1; do
+                attempts=$((attempts + 1))
+                if [ "$attempts" -ge 120 ]; then
+                  echo "Ollama API did not become ready at $OLLAMA_HOST" >&2
+                  exit 1
+                fi
+                sleep 5
+              done
+
+              status=0
+              for model in "$@"; do
+                if ollama show "$model" >/dev/null 2>&1; then
+                  echo "Already installed: $model"
+                else
+                  echo "Downloading: $model"
+                  ollama pull "$model" || status=1
+                fi
+              done
+              if [ "$status" -ne 0 ]; then
+                echo "At least one model failed to download. Skipping cleanup." >&2
+                exit "$status"
+              fi
+              {{- if .Values.pruneModels }}
+
+              canonical_name() {
+                name=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+                case "$name" in
+                  registry.ollama.ai/*/*) name=${name#registry.ollama.ai/} ;;
+                esac
+                case "$name" in
+                  */*/*) ;;
+                  library/*) name=${name#library/} ;;
+                esac
+                case "${name##*/}" in
+                  *:*) ;;
+                  *) name="$name:latest" ;;
+                esac
+                printf '%s\n' "$name"
+              }
+
+              installed=$(ollama list) || exit 1
+              installed=$(printf '%s\n' "$installed" | awk '
+                NR == 1 {
+                  if ($1 != "NAME" || $2 != "ID") exit 1
+                  next
+                }
+                NF {
+                  if ($1 !~ /^[A-Za-z0-9][A-Za-z0-9._:\/\-]*:[A-Za-z0-9._-]+$/) exit 1
+                  print $1
+                }
+                END { if (NR == 0) exit 1 }
+              ') || { echo "Could not read the Ollama model list. Skipping cleanup." >&2; exit 1; }
+              set -f
+              installed_keys=$(for model in $installed; do canonical_name "$model"; done)
+              keep=$(for model in "$@"; do canonical_name "$model"; done)
+              for model in $keep; do
+                if ! printf '%s\n' "$installed_keys" | grep -Fxq -- "$model"; then
+                  echo "Requested model missing from the Ollama list: $model. Skipping cleanup." >&2
+                  exit 1
+                fi
+              done
+
+              for model in $installed; do
+                key=$(canonical_name "$model")
+                if ! printf '%s\n' "$keep" | grep -Fxq -- "$key"; then
+                  echo "Removing unlisted model: $model"
+                  ollama rm "$model" || status=1
+                fi
+              done
+              {{- end }}
+              exit "$status"
+            - ollama-model-pull
+          {{- if $models }}
+          args:
+            {{- range $models }}
+            - {{ . | quote }}
+            {{- end }}
+          {{- end }}
+{{- end }}

@@ -1,0 +1,11 @@
+apiVersion: v2
+name: ollama-rag
+description: Ollama inference and embeddings for local RAG.
+type: application
+version: 1.0.2
+appVersion: "0.40.26"
+kubeVersion: '>=1.24.0-0'
+home: https://github.com/ollama/ollama
+icon: https://ollama.com/public/ollama.png
+sources:
+- https://github.com/ollama/ollama
