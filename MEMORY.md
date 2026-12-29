@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Anime Organizer chart 0.2.3 está preparado para homologação em datasets
+- Anime Organizer chart 0.2.4 está preparado para homologação em datasets
   isolados. Chart fixado no digest do Harbor. As origens são somente
   leitura; o escopo opcional `animes` usa Indexer 0.1.9 e Gateway 0.1.6.
 
@@ -62,6 +62,16 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Raiz de pool nos campos opcionais do Anime Organizer
+
+- A instalação 0.2.3 ainda falhou em `data` com o erro de caminho canônico.
+  O chart 0.2.4 ignora raízes do seletor (`/mnt`, `/mnt/`, `/mnt//`,
+  `/mnt/<pool>` e `/mnt/<pool>/`) em data, temporário e exportação RAG.
+  Esses campos voltam a usar PVC, emptyDir ou omissão. Caminhos de dataset
+  inválidos e campos obrigatórios continuam sendo rejeitados.
+- A imagem permanece 0.2.1. Testes de renderização do chart exigem Helm
+  local, ausente nesta verificação; a validação de instalação no NAS segue pendente.
 
 ### Seletor explícito de cache
 

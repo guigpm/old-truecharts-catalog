@@ -133,3 +133,24 @@ class AnimeOrganizerChartTest(unittest.TestCase):
                                  text=True, capture_output=True)
         self.assertNotEqual(invalid.returncode, 0)
         self.assertIn("Cache storage is Existing dataset", invalid.stderr)
+
+    @unittest.skipUnless(HELM, "Helm is required to render the app chart")
+    def test_optional_selector_pool_roots_fall_back_without_mounts(self):
+        command = [HELM, "template", "anime", str(APP / "0.2.4"), "--set",
+                   "storage.sources[0].name=src,storage.sources[0].path=/mnt/Test/source,"
+                   "storage.library=/mnt/Test/library,credentials.existingSecret=auth"]
+        roots = ("/mnt", "/mnt/", "/mnt//", "/mnt/Test", "/mnt/Test/")
+        for root in roots:
+            with self.subTest(root=root):
+                result = subprocess.run(
+                    [*command, "--set",
+                     f"storage.data={root},storage.temporary={root},storage.knowledge={root}"],
+                    check=True, text=True, capture_output=True)
+                items = {item["kind"]: item for item in yaml.safe_load_all(result.stdout) if item}
+                pod = items["Deployment"]["spec"]["template"]["spec"]
+                volumes = {volume["name"]: volume for volume in pod["volumes"]}
+                self.assertIn("PersistentVolumeClaim", items)
+                self.assertIn("persistentVolumeClaim", volumes["data"])
+                self.assertIn("emptyDir", volumes["temporary"])
+                self.assertNotIn("knowledge", volumes)
+                self.assertEqual(items["ConfigMap"]["data"]["KNOWLEDGE_PATH"], "")

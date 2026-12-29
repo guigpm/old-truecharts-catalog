@@ -12,6 +12,9 @@
    Com o campo Database dataset vazio, o chart usa um PVC com retenção.
    Em **Cache storage**, mantenha **Temporary volume** ou selecione
    **Existing dataset** se já usava um dataset dedicado para cache.
+   Campos opcionais que recebem a raiz do seletor (`/mnt` ou o pool)
+   são tratados como vazios: estado usa PVC, cache e temporário usam
+   emptyDir e a exportação fica desabilitada.
 4. Em **Credentials**, escolha uma senha de pelo menos 12 caracteres para
    `admin`, ou indique um Secret com a chave `ADMIN_PASSWORD`.
    Se o projeto Harbor for privado, informe um Secret de pull em **Image**.

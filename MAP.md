@@ -167,5 +167,6 @@ estáveis 1.x e confirma o digest da imagem oficial.
   consulta `/api/simulation`; o chart monta biblioteca e exportação
   somente para leitura enquanto a opção estiver marcada.
 - `templates/_storage.tpl` normaliza a raiz do seletor TrueNAS nos
-  volumes opcionais. `templates/workload.yaml` usa os caminhos normalizados.
+  volumes opcionais, inclusive `/mnt`, `/mnt/` e a raiz de um pool como
+  `/mnt/<pool>`. `templates/workload.yaml` usa os caminhos normalizados.
   Para cache, o chart só consulta o caminho quando o modo Existing dataset está ativo.
