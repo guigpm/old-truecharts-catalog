@@ -45,3 +45,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Completar triagem de arquivos RAR, 7Z, volumes multipartes e pacotes protegidos. Validar limites e política de extração de mídia em contêiner descartável.
 - [ ] Ampliar as evidências de similaridade com aliases multilíngues, metadados externos, temporadas divididas e busca semântica. Validar com pacotes mistos e correspondências conflitantes.
 - [ ] Adicionar aprovação/ignore em lote, autorização protegida de sobrescrita com backup e interface de criação de regras com escopos configuráveis. Cobrir auditoria de regras aplicadas e conflitos resolvidos no RAG.
+
+- [ ] Homologar o modo TESTE 0.2.1 no TrueNAS com datasets isolados. Conferir a simulação inicial, os destinos previstos, a ausência de alterações na biblioteca e exportação e a primeira varredura após desativar a opção.

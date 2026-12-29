@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Anime Organizer 0.2.0 está preparado para homologação em datasets
+- Anime Organizer 0.2.1 está preparado para homologação em datasets
   isolados. Chart fixado no digest do Harbor. As origens são somente
   leitura; o escopo opcional `animes` usa Indexer 0.1.9 e Gateway 0.1.6.
 
@@ -62,6 +62,18 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### TESTE de primeira instalação do Anime Organizer
+
+- A opção `policy.dryRun` mantém o padrão ativo. O app inicia uma
+  simulação em SQLite temporário e guarda o relatório no painel.
+  Previsões não viram aprovações nem tarefas de cópia.
+- TESTE monta biblioteca e exportação como somente leitura e bloqueia
+  cópias, extração de compactados, exportação e edição de regras.
+  A desativação pelo TrueNAS restaura o fluxo operacional.
+- A imagem 0.2.1 foi verificada para amd64 no GHCR e no Harbor. O
+  contêiner isolado gerou a prévia automaticamente sem alterações nos
+  volumes de biblioteca e exportação. A suíte do catálogo passou.
 
 ### Triagem do Anime Organizer 0.2.0
 

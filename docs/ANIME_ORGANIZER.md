@@ -16,11 +16,29 @@
 5. Use ClusterIP no acesso interno ou configure Ingress com Secret TLS.
    O NodePort 31821 é opcional e deve ficar em uma rede de administração
    confiável quando não houver TLS na frente.
-6. Mantenha **Dry-run** ligado. Faça uma varredura manual com arquivos
-   sintéticos, confira as sugestões e desative a simulação apenas quando
-   estiver pronto para copiar. **Scan interval** em zero mantém execução
-   manual. A automação exige uma regra de nome confirmada e evidência de
-   português. O padrão exige aprovação para as cópias.
+6. Mantenha **Policy → TESTE — visualizar resultado sem aplicar** marcado.
+   O app inicia a análise e mostra a previsão em **Resultado esperado**.
+   Use **Executar teste** para repetir.
+
+## Prévia da primeira instalação
+
+A opção TESTE vem marcada e permanece ativa até você desmarcá-la na
+configuração do TrueNAS. O painel mostra o caminho de destino quando
+identificável e separa cópias previstas, itens para revisão, colisões,
+bloqueios e arquivos excluídos. A análise lê a origem e a biblioteca.
+Apenas o relatório e o estado da tarefa são gravados no SQLite persistente.
+
+A biblioteca e a exportação ficam montadas em modo somente leitura.
+O teste mantém a validação de mídia e as regras de organização, mas
+registra compactados sem extrair, bloqueia a exportação RAG e não aplica
+aprovações ou alterações de regras. A previsão não valida uma gravação
+real no dataset. Confira a ACL antes de habilitar as cópias.
+
+Quando estiver satisfeito, edite o aplicativo, desmarque **TESTE** e salve.
+A previsão não se transforma em tarefa de cópia. Execute uma nova
+varredura para iniciar o fluxo normal. **Scan interval** em zero mantém
+execução manual. A automação exige uma regra confirmada e evidência de
+português, e cópias ambíguas passam por aprovação.
 
 ## Especiais, filmes e Plex
 

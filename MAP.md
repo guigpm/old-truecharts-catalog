@@ -162,3 +162,6 @@ estáveis 1.x e confirma o digest da imagem oficial.
   do Indexer monta o dataset em modo somente leitura e o inclui em
   `SOURCES_JSON` sob `animes`. O Gateway permite esse escopo quando
   concedido explicitamente no grant.
+- Em TESTE, `organizer.py` simula em um SQLite temporário. O painel
+  consulta `/api/simulation`; o chart monta biblioteca e exportação
+  somente para leitura enquanto a opção estiver marcada.

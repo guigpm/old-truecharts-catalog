@@ -67,3 +67,21 @@ class AnimeOrganizerChartTest(unittest.TestCase):
         self.assertTrue(next(m["readOnly"] for m in container["volumeMounts"] if m["name"] == "source-mixed"))
         self.assertEqual(next(env["valueFrom"]["secretKeyRef"]["name"] for env in container["env"]
                               if env["name"] == "QBIT_PASSWORD"), "qbit-login")
+
+    @unittest.skipUnless(HELM, "Helm is required to render the app chart")
+    def test_default_test_mode_mounts_both_destinations_read_only(self):
+        chart = APP / "0.2.1"
+        command = [HELM, "template", "anime", str(chart), "--set",
+                   "storage.sources[0].name=mixed,storage.sources[0].path=/mnt/Test/downloads,"
+                   "storage.library=/mnt/Test/library,storage.knowledge=/mnt/Test/animes,"
+                   "credentials.existingSecret=app-secret"]
+        for args, test_enabled in [((), True), (("--set", "policy.dryRun=false"), False)]:
+            with self.subTest(test_enabled=test_enabled):
+                result = subprocess.run([*command, *args], check=True, text=True, capture_output=True)
+                items = {item["kind"]: item for item in yaml.safe_load_all(result.stdout) if item}
+                volumes = items["Deployment"]["spec"]["template"]["spec"]["containers"][0]["volumeMounts"]
+                by_name = {volume["name"]: volume for volume in volumes}
+                self.assertIs(by_name["source-mixed"]["readOnly"], True)
+                self.assertIs(by_name["library"]["readOnly"], test_enabled)
+                self.assertIs(by_name["knowledge"]["readOnly"], test_enabled)
+                self.assertEqual(items["ConfigMap"]["data"]["DRY_RUN"], str(test_enabled).lower())
