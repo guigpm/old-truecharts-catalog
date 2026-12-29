@@ -66,8 +66,8 @@
 ### Mattioli Anime Organizer 0.1.1
 
 - Código e pipeline em Charts-Extras. A imagem amd64 foi publicada no
-  Harbor e puxada por digest. A publicação automática no GHCR segue no
-  TODO.
+  Harbor e puxada por digest. A publicação da compilação da CI no GHCR
+  também foi confirmada. Os dois builds têm digests diferentes.
 - A fila SQLite registra inspeções e aprovações. As cópias são validadas
   e publicadas sem sobrescrita; origens sempre RO. Especiais usam S0 e
   filmes podem usar o ano como episódio com revisão de colisões.

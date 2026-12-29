@@ -41,4 +41,4 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Completar metadados e mapeamentos externos (TMDB, TVDB, AniDB, AniList, TheXEM e Plex), aliases multilíngues, ordenação de partes e cours, episódios absolutos/agrupados e cálculo de faltantes. Usar fixtures com mapeamentos divergentes.
 - [ ] Completar validação de PGS e preferências de variantes, dublagem e faixas forçadas. Testar OCR de créditos e títulos em biblioteca sintética, incluindo amostras sem legendas.
 - [ ] Adicionar integração qBittorrent somente leitura, refresh opcional do Plex, notificações, políticas de substituição com backup e controles operacionais de pausa, cancelamento, edição de regras e aprovação em lote. Testar em serviços isolados.
-- [ ] Validar a publicação automática do Anime Organizer no GHCR e Harbor com as credenciais do runner. Conferir o digest publicado para amd64 antes de promover futuros charts.
+- [ ] Validar a publicação automática do Anime Organizer diretamente no Harbor com as credenciais do runner. O GHCR já foi confirmado pela CI na versão 0.1.1.

@@ -99,7 +99,8 @@ continuam pendentes.
 | Aplicação e chart | 0.1.1 |
 | Commit de Charts-Extras | `19a0505f91dd3b4affa0b0ea82432d3884c97ac4` |
 | Tag anotada | `anime-organizer-v0.1.1` |
-| Imagem verificada para linux/amd64 | `harbor.mattioli.dev.br/rag/anime-organizer:v0.1.1@sha256:7dc15d28b888a30f5433f9288e7e7f46bf1ed90d0bc34f4d661f68f6cc59c13a` |
+| Imagem Harbor verificada para linux/amd64 | `harbor.mattioli.dev.br/rag/anime-organizer:v0.1.1@sha256:7dc15d28b888a30f5433f9288e7e7f46bf1ed90d0bc34f4d661f68f6cc59c13a` |
+| Imagem GHCR verificada para linux/amd64 | `ghcr.io/guigpm/charts-extras/anime-organizer:v0.1.1@sha256:ea4156b7beada2aaebe12c49bd6ad432f043b39730805f9c36008195fde6bdbb` |
 | Indexer / Gateway para o escopo animes | Charts 0.1.9 / 0.1.6 com aplicação RAG 0.1.5 |
 
 A suíte da imagem executou dez testes em Docker com mídia sintética,
@@ -107,3 +108,5 @@ incluindo legenda interna com idioma declarado incorretamente, OCR real,
 conflito de episódio de filme, recuperação da fila, autenticação,
 simulação e proteção de cópias. A implantação no TrueNAS e a associação
 no Plex permanecem pendentes.
+
+O Harbor recebeu uma compilação local testada e o GHCR recebeu a compilação da CI. Os digests diferem. O chart usa a referência verificada do Harbor.
