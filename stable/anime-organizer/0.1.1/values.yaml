@@ -1,0 +1,28 @@
+storage:
+  sources: []
+  library: ''
+  data: ''
+  cache: ''
+  temporary: ''
+  knowledge: ''
+  storageClass: openebs-zfspv-default
+  size: 2Gi
+identity: {uid: 568, gid: 568}
+credentials: {password: '', existingSecret: ''}
+image: {pullSecret: ''}
+policy:
+  automatic: false
+  dryRun: true
+  scanInterval: 0
+  stability: 120
+  minBytes: 1048576
+  checksum: true
+  videos: .mkv,.mp4
+  subtitles: .srt,.ass,.ssa,.vtt
+specials: {directory: S0, movies: true, yearNumber: true, preserveExisting: true, movieCollision: ask}
+ocr: {frames: 0, minimum: 24, confidence: 65}
+rag: {exportInterval: 300}
+ai: {url: '', model: '', timeout: 20, keySecret: ''}
+resources: {cpuRequest: 250m, memoryRequest: 256Mi, cpuLimit: '2', memoryLimit: 2Gi}
+service: {type: ClusterIP, nodePort: 31821}
+ingress: {host: '', className: '', tlsSecret: ''}

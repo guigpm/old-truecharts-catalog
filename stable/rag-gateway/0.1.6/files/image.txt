@@ -1,0 +1,1 @@
+ghcr.io/guigpm/charts-extras/rag-gateway:v0.1.5@sha256:0ca31a28f875d5819a40850424b0e4c60030a451c070645573eadab24bd0eae8

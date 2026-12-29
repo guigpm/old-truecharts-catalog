@@ -25557,10 +25557,10 @@
             "healthy_error": null,
             "home": "https://github.com/guigpm/Charts-Extras/tree/main/rag-services",
             "location": "/home/runner/_work/catalog/catalog/stable/rag-gateway",
-            "latest_version": "0.1.5",
+            "latest_version": "0.1.6",
             "latest_app_version": "0.1.5",
-            "latest_human_version": "0.1.5_0.1.5",
-            "last_update": "2026-12-23 20:55:13",
+            "latest_human_version": "0.1.5_0.1.6",
+            "last_update": "2026-12-29 15:38:42",
             "recommended": false,
             "tags": [],
             "screenshots": [],
@@ -25582,10 +25582,10 @@
             "healthy_error": null,
             "home": "https://github.com/guigpm/Charts-Extras/tree/main/rag-services",
             "location": "/home/runner/_work/catalog/catalog/stable/rag-indexer",
-            "latest_version": "0.1.8",
+            "latest_version": "0.1.9",
             "latest_app_version": "0.1.5",
-            "latest_human_version": "0.1.5_0.1.8",
-            "last_update": "2026-12-23 20:55:13",
+            "latest_human_version": "0.1.5_0.1.9",
+            "last_update": "2026-12-29 15:38:42",
             "recommended": false,
             "tags": [],
             "screenshots": [],
@@ -25648,6 +25648,31 @@
             "icon_url": "",
             "categories": [
                 "AI"
+            ]
+        },
+        "anime-organizer": {
+            "name": "anime-organizer",
+            "description": "Mattioli Anime Organizer with review, safe copies and RAG export.",
+            "healthy": true,
+            "healthy_error": null,
+            "home": "https://github.com/guigpm/Charts-Extras/tree/main/anime-organizer",
+            "location": "/home/runner/_work/catalog/catalog/stable/anime-organizer",
+            "latest_version": "0.1.1",
+            "latest_app_version": "0.1.1",
+            "latest_human_version": "0.1.1_0.1.1",
+            "last_update": "2026-12-29 15:38:42",
+            "recommended": false,
+            "tags": [],
+            "screenshots": [],
+            "app_readme": "<p>Mattioli Anime Organizer with review, safe copies and RAG export.</p>\n<p>This App is supplied by TrueCharts, for more information visit the manual: <a href=\"https://truecharts.org/charts/stable/anime-organizer\">https://truecharts.org/charts/stable/anime-organizer</a></p>\n<hr />\n<p>TrueCharts can only exist due to the incredible effort of our staff.\nPlease consider making a <a href=\"https://truecharts.org/sponsor\">donation</a> or contributing back to the project any way you can!</p>",
+            "title": "Anime Organizer",
+            "sources": [
+                "https://github.com/guigpm/Charts-Extras"
+            ],
+            "maintainers": [],
+            "icon_url": "",
+            "categories": [
+                "media"
             ]
         }
     },

@@ -72,7 +72,7 @@ def kube_lookup(secret, deployment):
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / ("0.1.8" if name == "rag-indexer" else "0.1.5")
+        chart = ROOT / "stable" / name / ("0.1.9" if name == "rag-indexer" else "0.1.6")
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -95,6 +95,20 @@ class RagServiceChartsTest(unittest.TestCase):
         self.assertNotIn("Service", app)
         self.assertNotIn("PersistentVolumeClaim", app)
         self.assertEqual(app["NetworkPolicy"]["spec"]["ingress"], [])
+
+    def test_anime_export_is_optional_read_only_scoped_source(self):
+        base = ("--set", "credentials.mode=existing,storage.knowledgeHostPath=/mnt/SSD/knowledge")
+        docs = self.render("rag-indexer", *base, "--set", "storage.animeHostPath=/mnt/SSD/animes")
+        container = docs["Deployment"]["spec"]["template"]["spec"]["containers"][0]
+        mounts = {item["name"]: item for item in container["volumeMounts"]}
+        self.assertTrue(mounts["animes"]["readOnly"])
+        sources = next(item["value"] for item in container["env"] if item["name"] == "SOURCES_JSON")
+        self.assertIn({"id": "animes", "path": "/animes", "scope": "animes"}, json.loads(sources))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.render("rag-indexer", *base, "--set", "storage.animeHostPath=/mnt/SSD/knowledge/animes")
+        gateway = self.render("rag-gateway", "--set",
+                              "credentials.scopes=animes,credentials.gatewayKey=test,credentials.qdrantKey=reader")
+        self.assertEqual(json.loads(gateway["Secret"]["stringData"]["GATEWAY_KEYS_JSON"])["test"]["scopes"], ["animes"])
 
     def test_gateway_defaults_to_clusterip_and_can_publish_nodeport(self):
         app = self.render("rag-gateway", "--set", "credentials.mode=existing")

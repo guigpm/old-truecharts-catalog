@@ -33,3 +33,12 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Homologar o upgrade do Gateway 0.1.4 e Indexer 0.1.7 partindo de uma instalação com a referência antiga salva. Confirmar a imagem empacotada no pod e no Job de diagnóstico e testar a seleção explícita de uma referência Harbor.
 
 - [ ] Aplicar o upgrade do Gateway 0.1.5 no TrueNAS e verificar a lista de aliases com as chaves existentes antes e depois de autorizar explicitamente `mattioli-assistant` e `mattioli-reasoning`. Validar a recuperação na coleção real e, quando a estação Zorin estiver disponível, testar o roteamento opcional e indisponibilidade.
+
+## Mattioli Anime Organizer
+
+- [ ] Homologar no TrueNAS com datasets isolados. Usar ACL 568, confirmar mounts somente leitura, executar dry-run, aprovar cópias e validar backup/restauração do SQLite. Confirmar no Plex o reconhecimento de S0 e uma dica .plexmatch para numeração por ano.
+- [ ] Validar exportação real na coleção do NAS com escopo animes e provar isolamento com dois grants. Testar filtros e consultas sobre ordem e cânone. Conferir Open WebUI/OpenCode apenas após liberar esse escopo.
+- [ ] Completar metadados e mapeamentos externos (TMDB, TVDB, AniDB, AniList, TheXEM e Plex), aliases multilíngues, ordenação de partes e cours, episódios absolutos/agrupados e cálculo de faltantes. Usar fixtures com mapeamentos divergentes.
+- [ ] Completar validação de PGS e preferências de variantes, dublagem e faixas forçadas. Testar OCR de créditos e títulos em biblioteca sintética, incluindo amostras sem legendas.
+- [ ] Adicionar integração qBittorrent somente leitura, refresh opcional do Plex, notificações, políticas de substituição com backup e controles operacionais de pausa, cancelamento, edição de regras e aprovação em lote. Testar em serviços isolados.
+- [ ] Validar a publicação automática do Anime Organizer no GHCR e Harbor com as credenciais do runner. Conferir o digest publicado para amd64 antes de promover futuros charts.

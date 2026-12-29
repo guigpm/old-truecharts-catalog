@@ -1,0 +1,147 @@
+{{- $paths := include "anime.storage.hostPaths" . | fromJson }}
+{{- $auth := default (printf "%s-auth" .Release.Name) .Values.credentials.existingSecret }}
+{{- $sources := list }}
+{{- range .Values.storage.sources }}{{- $sources = append $sources (printf "/downloads/%s" .name) }}{{- end }}
+{{- if or (le (int .Values.identity.uid) 0) (le (int .Values.identity.gid) 0) }}
+{{- fail "Use a non-root UID and GID" }}
+{{- end }}
+{{- if not .Values.credentials.existingSecret }}
+{{- $prior := lookup "v1" "Secret" .Release.Namespace $auth }}
+{{- if and $prior (ne (dig "metadata" "annotations" "meta.helm.sh/release-name" "" $prior) .Release.Name) }}
+{{- fail "Select the existing administrator Secret explicitly" }}
+{{- end }}
+{{- $stored := (get $prior "data" | default dict) }}
+{{- $password := default (get $stored "ADMIN_PASSWORD" | default "" | b64dec) .Values.credentials.password }}
+{{- if lt (len $password) 12 }}{{- fail "Set an administrator password with at least 12 characters or select an existing Secret" }}{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $auth }}
+type: Opaque
+stringData:
+  ADMIN_PASSWORD: {{ $password | quote }}
+---
+{{- end }}
+{{- if not .Values.storage.data }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-data
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.storage.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.storage.size | quote }}
+---
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  SOURCES_JSON: {{ $sources | toJson | quote }}
+  MIN_BYTES: {{ .Values.policy.minBytes | int64 | quote }}
+  STABILITY_SECONDS: {{ .Values.policy.stability | int | quote }}
+  SCAN_INTERVAL: {{ .Values.policy.scanInterval | int | quote }}
+  VIDEO_EXTENSIONS: {{ .Values.policy.videos | quote }}
+  SUBTITLE_EXTENSIONS: {{ .Values.policy.subtitles | quote }}
+  CHECKSUM: {{ .Values.policy.checksum | quote }}
+  DRY_RUN: {{ .Values.policy.dryRun | quote }}
+  AUTO_ORGANIZE: {{ .Values.policy.automatic | quote }}
+  SPECIALS_DIR: {{ .Values.specials.directory | quote }}
+  MOVIES_IN_SPECIALS: {{ .Values.specials.movies | quote }}
+  MOVIE_YEAR_NUMBER: {{ .Values.specials.yearNumber | quote }}
+  MOVIE_COLLISION: {{ .Values.specials.movieCollision | quote }}
+  PRESERVE_EXISTING: {{ .Values.specials.preserveExisting | quote }}
+  OCR_FRAMES: {{ .Values.ocr.frames | int | quote }}
+  OCR_MINIMUM: {{ .Values.ocr.minimum | int | quote }}
+  OCR_CONFIDENCE: {{ .Values.ocr.confidence | int | quote }}
+  KNOWLEDGE_PATH: {{ ternary "/knowledge" "" (not (empty .Values.storage.knowledge)) | quote }}
+  EXPORT_INTERVAL: {{ .Values.rag.exportInterval | int | quote }}
+  AI_BASE_URL: {{ .Values.ai.url | quote }}
+  AI_MODEL: {{ .Values.ai.model | quote }}
+  AI_TIMEOUT: {{ .Values.ai.timeout | int | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/instance: {{ .Release.Name }}}
+      annotations:
+        checksum/config: {{ .Values | toJson | sha256sum | quote }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ .Values.identity.uid | int }}
+        runAsGroup: {{ .Values.identity.gid | int }}
+        fsGroup: {{ .Values.identity.gid | int }}
+        seccompProfile: {type: RuntimeDefault}
+      {{- with .Values.image.pullSecret }}
+      imagePullSecrets:
+        - name: {{ . | quote }}
+      {{- end }}
+      containers:
+        - name: organizer
+          image: {{ required "Chart requires a verified image" (.Files.Get "files/image.txt" | trim) | quote }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8000}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          envFrom:
+            - configMapRef: {name: {{ .Release.Name }}-config}
+          env:
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $auth | quote }}, key: ADMIN_PASSWORD}
+            {{- with .Values.ai.keySecret }}
+            - name: AI_API_KEY
+              valueFrom:
+                secretKeyRef: {name: {{ . | quote }}, key: AI_API_KEY}
+            {{- end }}
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+          resources:
+            requests: {cpu: {{ .Values.resources.cpuRequest | quote }}, memory: {{ .Values.resources.memoryRequest | quote }}}
+            limits: {cpu: {{ .Values.resources.cpuLimit | quote }}, memory: {{ .Values.resources.memoryLimit | quote }}}
+          volumeMounts:
+            {{- range .Values.storage.sources }}
+            - {name: source-{{ .name }}, mountPath: {{ printf "/downloads/%s" .name | quote }}, readOnly: true}
+            {{- end }}
+            - {name: library, mountPath: /library}
+            - {name: data, mountPath: /data}
+            - {name: cache, mountPath: /cache}
+            - {name: temporary, mountPath: /tmp}
+            {{- if .Values.storage.knowledge }}
+            - {name: knowledge, mountPath: /knowledge}
+            {{- end }}
+      volumes:
+        {{- range $name, $path := $paths }}
+        - name: {{ $name }}
+          hostPath: {path: {{ $path | quote }}, type: Directory}
+        {{- end }}
+        {{- if not .Values.storage.data }}
+        - name: data
+          persistentVolumeClaim: {claimName: {{ .Release.Name }}-data}
+        {{- end }}
+        {{- range $name := list "cache" "temporary" }}
+        {{- if not (hasKey $paths $name) }}
+        - name: {{ $name }}
+          emptyDir: {}
+        {{- end }}
+        {{- end }}

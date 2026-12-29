@@ -112,8 +112,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   Após verificar o release no GHCR, o [workflow de espelho](https://github.com/guigpm/Charts-Extras/blob/main/.github/workflows/rag-services-harbor.yaml) copia e confere as imagens no Harbor.
   Os serviços são mantidos no [Charts-Extras](.extras/README.md). O catálogo
   fixa as imagens publicadas e os commits de release nos charts
-  [rag-indexer](stable/rag-indexer/0.1.8/app-readme.md) e
-  [rag-gateway](stable/rag-gateway/0.1.5/app-readme.md). O
+  [rag-indexer](stable/rag-indexer/0.1.9/app-readme.md) e
+  [rag-gateway](stable/rag-gateway/0.1.6/app-readme.md). O
   [guia de instalação](docs/RAG_SERVICOS.md) descreve os formulários,
   Secrets, datasets e os testes no TrueNAS. `templates/secret.yaml` cria
   credenciais gerenciadas. `templates/_auth.tpl` seleciona modo e nome e
@@ -131,7 +131,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   rollback e evidências. O [inventário de campos](docs/RAG_FORMULARIOS.md)
   acompanha os cinco schemas. A prontidão do Indexer consulta a idade
   do estado e o Job de diagnóstico controlado fica em
-  `stable/rag-indexer/0.1.8/templates/diagnostics.yaml`. A WebUI permite
+  `stable/rag-indexer/0.1.9/templates/diagnostics.yaml`. A WebUI permite
   bootstrap opcional de conexão ao Gateway com Secret próprio.
 
 ## Alternativas RAG
@@ -147,3 +147,15 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - [update_apps.py](update_apps.py) acompanha patches estáveis dos dois apps.
   [update_rag_extras.py](update_rag_extras.py) valida o release, os digests e
   o commit anotado antes de promover Indexer, Gateway e o gitlink juntos.
+
+## Mattioli Anime Organizer
+
+- O [guia de instalação](docs/ANIME_ORGANIZER.md) reúne datasets, Secrets,
+  API, backup e a configuração de especiais no [chart](stable/anime-organizer/).
+- O [Charts-Extras](.extras/anime-organizer/README.md) contém aplicação,
+  testes, Dockerfile e workflow. `organizer.py` mantém a fila e o estado
+  SQLite; `media.py` inspeciona mídia e publica cópias.
+- O exportador grava `catalogo.md` em um dataset dedicado. O template
+  do Indexer monta o dataset em modo somente leitura e o inclui em
+  `SOURCES_JSON` sob `animes`. O Gateway permite esse escopo quando
+  concedido explicitamente no grant.

@@ -2,11 +2,15 @@
 
 ## Resumo atual
 
+- Anime Organizer 0.1.1 está preparado para homologação em datasets
+  isolados. Chart fixado no digest do Harbor. As origens são somente
+  leitura; o escopo opcional `animes` usa Indexer 0.1.9 e Gateway 0.1.6.
+
 - AnythingLLM 1.21.0 e RAGFlow 1.1.0 estão disponíveis no train stable
   em charts 1.0.0 com armazenamento isolado e portas 30901 e 30902.
   A homologação funcional no NAS segue pendente.
 
-- O Indexer e o Gateway usam a aplicação 0.1.5 com charts 0.1.8 e 0.1.5 no
+- O Indexer e o Gateway usam a aplicação 0.1.5 com charts 0.1.9 e 0.1.6 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -58,6 +62,20 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Mattioli Anime Organizer 0.1.1
+
+- Código e pipeline em Charts-Extras. A imagem amd64 foi publicada no
+  Harbor e puxada por digest. A publicação automática no GHCR segue no
+  TODO.
+- A fila SQLite registra inspeções e aprovações. As cópias são validadas
+  e publicadas sem sobrescrita; origens sempre RO. Especiais usam S0 e
+  filmes podem usar o ano como episódio com revisão de colisões.
+- Dez testes da imagem passaram, incluindo subtítulo com tag incorreta,
+  OCR distribuído com mídia sintética, conflito S0, recuperação da fila,
+  autenticação e cópias. O Indexer monta a exportação no escopo `animes`;
+  o Gateway só concede acesso por grant explícito. A homologação no NAS
+  e as integrações restantes constam do TODO.
 
 ### Aliases e rotas do Gateway 0.1.5
 

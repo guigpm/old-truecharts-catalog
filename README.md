@@ -239,3 +239,7 @@ together. The default image follows the selected chart version. See [the RAG ins
 ```sh
 python3 update_apps.py --dry-run --apps anythingllm ragflow ollama-rag open-webui qdrant rag-indexer rag-gateway
 ```
+
+### Mattioli Anime Organizer
+
+Review-first anime library copies, season-zero extras and scoped RAG export. See the [installation and operations guide](docs/ANIME_ORGANIZER.md).

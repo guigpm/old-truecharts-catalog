@@ -1,0 +1,26 @@
+{{- define "anime.storage.hostPaths" -}}
+{{- $paths := dict "library" (required "Select the organized library dataset" .Values.storage.library) -}}
+{{- if empty .Values.storage.sources -}}{{- fail "Select one or more read-only source datasets" -}}{{- end -}}
+{{- range .Values.storage.sources -}}
+  {{- if not (regexMatch "^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$" .name) -}}
+    {{- fail "Use a unique lowercase source identifier" -}}
+  {{- end -}}
+  {{- $key := printf "source-%s" .name -}}
+  {{- if hasKey $paths $key -}}{{- fail "Duplicate source identifier" -}}{{- end -}}
+  {{- $_ := set $paths $key (required "Select a dataset for each source" .path) -}}
+{{- end -}}
+{{- range $key := list "data" "cache" "temporary" "knowledge" -}}
+  {{- with get $.Values.storage $key -}}{{- $_ := set $paths $key . -}}{{- end -}}
+{{- end -}}
+{{- range $key, $path := $paths -}}
+  {{- if or (not (regexMatch "^/mnt/[^/]+/[^/]+(/[^/]+)*$" $path)) (ne (clean $path) $path) -}}
+    {{- fail (printf "Select a canonical dataset path for %s below /mnt/<pool>/" $key) -}}
+  {{- end -}}
+  {{- range $other, $remote := $paths -}}
+    {{- if and (ne $key $other) (or (eq $path $remote) (hasPrefix (printf "%s/" $path) $remote)) -}}
+      {{- fail (printf "Storage paths %s and %s must not overlap" $key $other) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $paths | toJson -}}
+{{- end -}}
