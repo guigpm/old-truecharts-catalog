@@ -4,13 +4,13 @@
 
 - Anime Organizer chart 0.2.7 está preparado para homologação em datasets
   isolados. Chart fixado por digest, com GHCR público por padrão e Harbor opcional. As origens são somente
-  leitura; o escopo opcional `animes` usa Indexer 0.1.9 e Gateway 0.1.6.
+  leitura; o escopo opcional `animes` usa Indexer 0.1.10 e Gateway 0.1.6.
 
 - AnythingLLM 1.21.0 e RAGFlow 1.1.0 estão disponíveis no train stable
   em charts 1.0.0 com armazenamento isolado e portas 30901 e 30902.
   A homologação funcional no NAS segue pendente.
 
-- O Indexer e o Gateway usam a aplicação 0.1.5 com charts 0.1.9 e 0.1.6 no
+- O Indexer e o Gateway usam a aplicação 0.1.5 com charts 0.1.10 e 0.1.6 no
   train stable. Código e publicação ficam no submódulo `.extras`.
   Imagens GHCR fixadas por digest. A homologação no TrueNAS está pendente.
 
@@ -62,6 +62,14 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Upgrade do RAG Indexer com exportação opcional
+
+- O chart 0.1.10 mantém um dataset de animes válido no modo Automatic
+  e omite seletores sem um dataset escolhido. Disabled omite a
+  montagem e Host Path dataset valida a seleção explicitamente.
+- O chart preserva a imagem 0.1.5 e o escopo das outras origens.
+  Upgrade simulado com raiz do pool e dataset válido. Falta testar no NAS.
 
 ### Metadados e diagnóstico de Deploying no Anime Organizer
 

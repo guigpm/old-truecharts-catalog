@@ -75,7 +75,8 @@ não é extraída para OCR.
 ## RAG e IA
 
 Selecione **RAG export dataset** no Anime Organizer. No chart
-`rag-indexer` 0.1.9 ou posterior, selecione o mesmo dataset em
+`rag-indexer` 0.1.10 ou posterior, selecione **Host Path dataset** em
+**Anime export source** e informe o mesmo dataset em
 **Anime Organizer export dataset (read-only, optional)**. Mantenha-o
 separado de Knowledge, Repositories e do estado do Indexer. O aplicativo
 atualiza `catalogo.md` com os caminhos e dados estruturados registrados.

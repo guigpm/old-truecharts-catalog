@@ -113,7 +113,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   Após verificar o release no GHCR, o [workflow de espelho](https://github.com/guigpm/Charts-Extras/blob/main/.github/workflows/rag-services-harbor.yaml) copia e confere as imagens no Harbor.
   Os serviços são mantidos no [Charts-Extras](.extras/README.md). O catálogo
   fixa as imagens publicadas e os commits de release nos charts
-  [rag-indexer](stable/rag-indexer/0.1.9/app-readme.md) e
+  [rag-indexer](stable/rag-indexer/0.1.10/app-readme.md) e
   [rag-gateway](stable/rag-gateway/0.1.6/app-readme.md). O
   [guia de instalação](docs/RAG_SERVICOS.md) descreve os formulários,
   Secrets, datasets e os testes no TrueNAS. `templates/secret.yaml` cria
@@ -132,7 +132,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   rollback e evidências. O [inventário de campos](docs/RAG_FORMULARIOS.md)
   acompanha os cinco schemas. A prontidão do Indexer consulta a idade
   do estado e o Job de diagnóstico controlado fica em
-  `stable/rag-indexer/0.1.9/templates/diagnostics.yaml`. A WebUI permite
+  `stable/rag-indexer/0.1.10/templates/diagnostics.yaml`. A WebUI permite
   bootstrap opcional de conexão ao Gateway com Secret próprio.
 
 ## Alternativas RAG
@@ -161,7 +161,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   e `torrents.py` lê o inventário do qBittorrent em origens mapeadas.
 - O exportador grava `catalogo.md` em um dataset dedicado. O template
   do Indexer monta o dataset em modo somente leitura e o inclui em
-  `SOURCES_JSON` sob `animes`. O Gateway permite esse escopo quando
+  `SOURCES_JSON` sob `animes`. O seletor Anime export source em
+  `templates/deployment.yaml` mantém caminhos válidos e permite omissão. O Gateway permite esse escopo quando
   concedido explicitamente no grant.
 - Em TESTE, `organizer.py` simula em um SQLite temporário. O painel
   consulta `/api/simulation`; o chart monta biblioteca e exportação

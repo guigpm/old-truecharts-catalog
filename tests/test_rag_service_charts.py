@@ -72,7 +72,7 @@ def kube_lookup(secret, deployment):
 @unittest.skipUnless(HELM, "Helm is required to render the service charts")
 class RagServiceChartsTest(unittest.TestCase):
     def render(self, name, *options):
-        chart = ROOT / "stable" / name / ("0.1.9" if name == "rag-indexer" else "0.1.6")
+        chart = ROOT / "stable" / name / ("0.1.10" if name == "rag-indexer" else "0.1.6")
         output = subprocess.run(
             [HELM, "template", name, str(chart), "-n", f"ix-{name}", "--kube-version", "1.29.0", *options],
             check=True, text=True, capture_output=True,
@@ -109,6 +109,25 @@ class RagServiceChartsTest(unittest.TestCase):
         gateway = self.render("rag-gateway", "--set",
                               "credentials.scopes=animes,credentials.gatewayKey=test,credentials.qdrantKey=reader")
         self.assertEqual(json.loads(gateway["Secret"]["stringData"]["GATEWAY_KEYS_JSON"])["test"]["scopes"], ["animes"])
+
+    def test_anime_export_upgrade_tolerates_empty_selector_and_keeps_valid_dataset(self):
+        base = ("--is-upgrade", "--set", "credentials.mode=existing,storage.knowledgeClaim=docs")
+        for values in ("", "storage.animeHostPath=/mnt/SSD/", "storage.animeHostPath=/mnt//",
+                       "storage.animeMode=disabled,storage.animeHostPath=/mnt/SSD/NAS-AI/animes"):
+            with self.subTest(values=values):
+                options = ("--set", values) if values else ()
+                docs = self.render("rag-indexer", *base, *options)
+                pod = docs["Deployment"]["spec"]["template"]["spec"]
+                self.assertNotIn("animes", {volume["name"] for volume in pod["volumes"]})
+                env = next(e["value"] for e in pod["containers"][0]["env"] if e["name"] == "SOURCES_JSON")
+                self.assertEqual([source["scope"] for source in json.loads(env)], ["knowledge"])
+        docs = self.render("rag-indexer", *base, "--set", "storage.animeHostPath=/mnt/SSD/NAS-AI/animes/")
+        pod = docs["Deployment"]["spec"]["template"]["spec"]
+        path = next(v["hostPath"]["path"] for v in pod["volumes"] if v["name"] == "animes")
+        self.assertEqual(path, "/mnt/SSD/NAS-AI/animes")
+        with self.assertRaises(subprocess.CalledProcessError) as failure:
+            self.render("rag-indexer", *base, "--set", "storage.animeMode=hostPath,storage.animeHostPath=/mnt/SSD/")
+        self.assertIn("Anime export source is Host Path dataset", failure.exception.stderr)
 
     def test_gateway_defaults_to_clusterip_and_can_publish_nodeport(self):
         app = self.render("rag-gateway", "--set", "credentials.mode=existing")
