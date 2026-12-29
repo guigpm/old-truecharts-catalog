@@ -261,3 +261,18 @@ k3s kubectl -n ix-anime-organizer logs deployment/anime-organizer --tail=80
 `ImagePullBackOff` indica falha de pull. Um PVC `Pending` ou um
 `FailedMount` aponta para o armazenamento. Logs do processo ajudam
 quando o contêiner chegou a iniciar.
+
+## Acompanhamento das tarefas
+
+No chart 0.2.8, abra **Acompanhamento** para ver a tarefa atual, o
+diretório durante a contagem e o arquivo durante a análise. Quando a
+etapa tiver um total conhecido, o painel mostra quantos arquivos já
+passaram, a porcentagem e o tempo restante aproximado. A estimativa
+aparece após três arquivos concluídos e pode oscilar com arquivos
+maiores, compactados ou OCR. A contagem, consultas externas e geração
+do relatório aparecem como etapas sem total conhecido.
+
+Em **Triagem**, revise downloads e classificações. **Biblioteca**
+reúne o inventário e os arquivos organizados. **Metadados** reúne
+fontes e regras. A interface usa Bootstrap servido pelo próprio app
+e funciona sem CDN no navegador. [Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/)

@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Anime Organizer chart 0.2.7 está preparado para homologação em datasets
+- Anime Organizer chart 0.2.8 está preparado para homologação em datasets
   isolados. Chart fixado por digest, com GHCR público por padrão e Harbor opcional. As origens são somente
   leitura; o escopo opcional `animes` usa Indexer 0.1.10 e Gateway 0.1.6.
 
@@ -62,6 +62,16 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Painel com progresso no Anime Organizer
+
+- Bootstrap local e abas Acompanhamento, Triagem, Biblioteca e
+  Metadados. O painel consulta `/api/tasks/current` e mostra caminho,
+  percentual e tempo restante aproximado da etapa.
+- O progresso fica em memória no worker, compartilhado com a análise
+  em TESTE. Contagem e operações sem total mostram estado indeterminado.
+- Validados 24 testes na imagem amd64, o mesmo digest no GHCR e Harbor
+  e o painel em Chrome desktop e móvel com progresso sintético.
 
 ### Resumo de upgrade do Anime Organizer
 

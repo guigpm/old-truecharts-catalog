@@ -176,3 +176,5 @@ estáveis 1.x e confirma o digest da imagem oficial.
   As escolhas por origem e caminho têm prioridade sobre sugestões.
 - `metadata.py` resolve as fontes selecionadas em `/api/metadata/settings`;
   o chart usa GHCR público por padrão e oferece Harbor com Secret.
+- O painel usa Bootstrap local. `organizer.py` publica a telemetria
+  da etapa atual, lida por `/api/tasks/current` em `app.py`.

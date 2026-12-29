@@ -59,3 +59,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Repetir o upgrade do RAG Indexer 0.1.10 no NAS com exportação de animes omitida e conferir as demais fontes. Validar o dataset separado ao ativar o escopo animes.
 
 - [ ] Sincronizar o catálogo do NAS e repetir o resumo de upgrade do Anime Organizer para 0.2.7 com o índice corrigido.
+
+- [ ] Homologar a telemetria de progresso do Anime Organizer no TrueNAS com uma biblioteca real, incluindo trabalho heterogêneo e OCR.
