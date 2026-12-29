@@ -36,7 +36,7 @@ class AnimeOrganizerChartTest(unittest.TestCase):
         self.assertEqual(indexed["schema"], yaml.safe_load((chart / "questions.yaml").read_text()))
         self.assertEqual(version["appVersion"], entry["latest_app_version"])
         self.assertRegex((chart / "files/image.txt").read_text().strip(),
-                         r"^harbor\.mattioli\.dev\.br/rag/anime-organizer:v[0-9.]+@sha256:[0-9a-f]{64}$")
+                         r"^(?:harbor\.mattioli\.dev\.br/rag|ghcr\.io/guigpm/charts-extras)/anime-organizer:v[0-9.]+@sha256:[0-9a-f]{64}$")
 
     @unittest.skipUnless(HELM, "Helm is required to render the app chart")
     def test_required_read_only_mount_and_overlap_rejection(self):
@@ -181,3 +181,20 @@ class AnimeOrganizerChartTest(unittest.TestCase):
         self.assertIn("emptyDir", volumes["temporary"])
         self.assertEqual(volumes["knowledge"]["hostPath"]["path"], "/mnt/Test/knowledge")
         self.assertEqual(items["ConfigMap"]["data"]["KNOWLEDGE_PATH"], "/knowledge")
+
+    @unittest.skipUnless(HELM, "Helm is required to render the app chart")
+    def test_registry_selection_keeps_the_verified_digest(self):
+        chart = APP / "0.2.7"
+        source = (chart / "files/image.txt").read_text().strip()
+        self.assertTrue(source.startswith("ghcr.io/"))
+        command = [HELM, "template", "anime", str(chart), "--set",
+                   "storage.sources[0].name=src,storage.sources[0].path=/mnt/Test/source,"
+                   "storage.library=/mnt/Test/library,credentials.existingSecret=auth"]
+        for args, expected in [((), source), (("--set", "image.registry=harbor,image.pullSecret=registry-auth"),
+                                                "harbor.mattioli.dev.br/rag/" + source.rsplit("/", 1)[1])]:
+            result = subprocess.run([*command, *args], check=True, text=True, capture_output=True)
+            deploy = next(doc for doc in yaml.safe_load_all(result.stdout) if doc and doc["kind"] == "Deployment")
+            pod = deploy["spec"]["template"]["spec"]
+            self.assertEqual(pod["containers"][0]["image"], expected)
+            if args:
+                self.assertEqual(pod["imagePullSecrets"], [{"name": "registry-auth"}])

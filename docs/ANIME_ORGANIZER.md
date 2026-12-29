@@ -216,3 +216,47 @@ associada e o ano se quiser a numeração por ano no diretório S0.
 
 Os títulos de exemplo foram removidos do formulário e não são usados
 como exclusões padrão. Casos sem regra confirmada ficam para revisão.
+
+## Fontes de metadados por prioridade
+
+A partir do chart 0.2.7, abra **Fontes de metadados** no site. Ative e
+ordene as fontes separadamente para **Séries** e **Filmes**. Em seguida,
+use **Consultar fontes** no vídeo da triagem ou da prévia. Você pode
+ajustar o título antes da busca. A escolha fica salva no SQLite.
+
+- **AniDB** consulta um catálogo público de títulos e aliases, mantido
+  em memória durante a sessão do app. O catálogo identifica títulos
+  associados a anime e não informa se a obra é filme ou série.
+- **AniList** busca títulos com tipo anime e consulta formato e ano.
+  São apresentados apenas resultados de título exato compatíveis
+  com o grupo escolhido. [API AniList](https://docs.anilist.co/guide/graphql/queries/media)
+- **TMDB** busca filmes ou séries conforme a escolha do usuário.
+  Configure um Secret no namespace do app com a chave `TMDB_TOKEN`
+  e selecione-o no formulário. O resultado do TMDB não confirma, por
+  si só, que um título é anime. [API TMDB](https://developer.themoviedb.org/docs/search-and-query-for-details)
+
+A busca passa para a próxima fonte se a anterior falhar, não encontrar
+um título exato ou retornar candidatos ambíguos. Um resultado único de anime com
+formato encerra a busca. Os resultados aparecem como evidência. A
+classificação e a aprovação da cópia continuam separadas.
+
+## Se ficar em Deploying
+
+A versão 0.2.5 usa uma imagem do Harbor que exige autenticação para pull.
+A partir do chart 0.2.7, **Image registry** usa GHCR público por padrão.
+Para continuar usando o Harbor, selecione-o e configure **Registry pull
+Secret** no namespace da aplicação. O digest da imagem é o mesmo.
+
+O estado Deploying sozinho não mostra a causa. Consulte os eventos do
+pod e dos volumes no Shell do NAS. Exemplos, assumindo o nome de
+instalação `anime-organizer`:
+
+```sh
+k3s kubectl -n ix-anime-organizer get pods,pvc
+k3s kubectl -n ix-anime-organizer get events --sort-by=.lastTimestamp
+k3s kubectl -n ix-anime-organizer logs deployment/anime-organizer --tail=80
+```
+
+`ImagePullBackOff` indica falha de pull. Um PVC `Pending` ou um
+`FailedMount` aponta para o armazenamento. Logs do processo ajudam
+quando o contêiner chegou a iniciar.

@@ -2,8 +2,8 @@
 
 ## Resumo atual
 
-- Anime Organizer chart 0.2.6 está preparado para homologação em datasets
-  isolados. Chart fixado no digest do Harbor. As origens são somente
+- Anime Organizer chart 0.2.7 está preparado para homologação em datasets
+  isolados. Chart fixado por digest, com GHCR público por padrão e Harbor opcional. As origens são somente
   leitura; o escopo opcional `animes` usa Indexer 0.1.9 e Gateway 0.1.6.
 
 - AnythingLLM 1.21.0 e RAGFlow 1.1.0 estão disponíveis no train stable
@@ -62,6 +62,19 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Metadados e diagnóstico de Deploying no Anime Organizer
+
+- O chart 0.2.7 usa o GHCR público por padrão e mantém Harbor opcional,
+  com o mesmo digest. A imagem que o chart 0.2.5 usava no Harbor
+  retornou HTTP 401 no teste de pull anônimo. O SSH do NAS recusou a
+  credencial disponível e os eventos do pod ainda não foram verificáveis.
+- O painel salva prioridades separadas para séries e filmes. AniDB
+  busca aliases no catálogo público, AniList consulta formatos de
+  anime e TMDB usa Secret opcional. A consulta só fornece evidência.
+- AniDB e AniList responderam ao teste real com um título público.
+  O contêiner preservou prioridades por grupo após reinício. A imagem
+  passou 22 testes e o manifesto do GHCR respondeu HTTP 200 anônimo.
 
 ### Classificação administrável do Anime Organizer
 

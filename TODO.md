@@ -53,3 +53,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Repetir a instalação do Anime Organizer 0.2.5 no NAS com Cache storage em Temporary volume, campos opcionais vazios ou preenchidos com valores inesperados, e confirmar PVC de data, cache/temp emptyDir, exportação opcional e ausência de erro de caminho canônico.
 
 - [ ] Homologar no NAS a inclusão de um filme de anime em S0 e a exclusão reversível de um filme comum.
+
+- [ ] Conferir os eventos do pod e do PVC do Anime Organizer no NAS se continuar em Deploying com o registry GHCR. Validar o painel de fontes e as credenciais opcionais do TMDB.
