@@ -49,3 +49,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Homologar o modo TESTE 0.2.1 no TrueNAS com datasets isolados. Conferir a simulação inicial, os destinos previstos, a ausência de alterações na biblioteca e exportação e a primeira varredura após desativar a opção.
 
 - [ ] Auditar os índices já publicados de outros apps, como AnythingLLM e RAGFlow, quanto ao campo obrigatório `app_metadata` no SCALE 24.04.
+
+- [ ] Repetir a instalação do Anime Organizer 0.2.2 no NAS com os seletores opcionais vazios e confirmar a montagem do cache temporário.

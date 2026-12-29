@@ -92,3 +92,25 @@ class AnimeOrganizerChartTest(unittest.TestCase):
                 self.assertIs(by_name["library"]["readOnly"], test_enabled)
                 self.assertIs(by_name["knowledge"]["readOnly"], test_enabled)
                 self.assertEqual(items["ConfigMap"]["data"]["DRY_RUN"], str(test_enabled).lower())
+
+    @unittest.skipUnless(HELM, "Helm is required to render the app chart")
+    def test_optional_truenas_selector_roots_keep_storage_fallbacks(self):
+        chart = APP / "0.2.2"
+        command = [HELM, "template", "anime", str(chart), "--set",
+                   "storage.sources[0].name=mixed,storage.sources[0].path=/mnt/Test/downloads,"
+                   "storage.library=/mnt/Test/library,credentials.existingSecret=app-secret",
+                   "--set", "storage.cache=/mnt,storage.temporary=/mnt/,storage.data=/mnt,storage.knowledge=/mnt/"]
+        result = subprocess.run(command, check=True, text=True, capture_output=True)
+        items = {item["kind"]: item for item in yaml.safe_load_all(result.stdout) if item}
+        pod = items["Deployment"]["spec"]["template"]["spec"]
+        volumes = {volume["name"]: volume for volume in pod["volumes"]}
+        self.assertIn("emptyDir", volumes["cache"])
+        self.assertIn("emptyDir", volumes["temporary"])
+        self.assertIn("PersistentVolumeClaim", items)
+        self.assertIn("persistentVolumeClaim", volumes["data"])
+        self.assertNotIn("knowledge", volumes)
+        self.assertEqual(items["ConfigMap"]["data"]["KNOWLEDGE_PATH"], "")
+        for override in ("storage.library=/mnt", "storage.cache=/mnt/Test"):
+            invalid = subprocess.run([*command, "--set", override], text=True, capture_output=True)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn("Select a canonical dataset path", invalid.stderr)

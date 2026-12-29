@@ -166,3 +166,5 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - Em TESTE, `organizer.py` simula em um SQLite temporário. O painel
   consulta `/api/simulation`; o chart monta biblioteca e exportação
   somente para leitura enquanto a opção estiver marcada.
+- `templates/_storage.tpl` normaliza a raiz do seletor TrueNAS nos
+  volumes opcionais. `templates/workload.yaml` usa os caminhos normalizados.
