@@ -43,3 +43,27 @@ class AnimeOrganizerChartTest(unittest.TestCase):
                                 text=True, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("must not overlap", result.stderr)
+
+    @unittest.skipUnless(HELM, "Helm is required to render the app chart")
+    def test_archive_and_qbittorrent_config_do_not_weaken_source_mount(self):
+        entry = json.loads((ROOT / "catalog.json").read_text())["stable"]["anime-organizer"]
+        chart = APP / entry["latest_version"]
+        result = subprocess.run(
+            [HELM, "template", "anime", str(chart), "--set",
+             "storage.sources[0].name=mixed,storage.sources[0].path=/mnt/Test/downloads,"
+             "storage.sources[0].torrentPath=/downloads,storage.library=/mnt/Test/library,"
+             "credentials.existingSecret=app-secret,qbittorrent.url=http://qbit:8080,"
+             "qbittorrent.authSecret=qbit-login,archive.maxGiB=16", "--set-string", r"archive.formats=.zip\,.tar"],
+            check=True, text=True, capture_output=True,
+        )
+        items = {item["kind"]: item for item in yaml.safe_load_all(result.stdout) if item}
+        cfg = items["ConfigMap"]["data"]
+        self.assertEqual(cfg["ARCHIVE_MAX_BYTES"], "17179869184")
+        self.assertEqual(cfg["ARCHIVE_FORMATS"], ".zip,.tar")
+        self.assertEqual(json.loads(cfg["QBIT_MAPPINGS"]), {"/downloads/mixed": "/downloads"})
+        self.assertEqual(cfg["QBIT_REQUIRE_COMPLETE"], "true")
+        pod = items["Deployment"]["spec"]["template"]["spec"]
+        container = pod["containers"][0]
+        self.assertTrue(next(m["readOnly"] for m in container["volumeMounts"] if m["name"] == "source-mixed"))
+        self.assertEqual(next(env["valueFrom"]["secretKeyRef"]["name"] for env in container["env"]
+                              if env["name"] == "QBIT_PASSWORD"), "qbit-login")

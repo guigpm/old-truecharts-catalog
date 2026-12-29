@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Anime Organizer 0.1.1 está preparado para homologação em datasets
+- Anime Organizer 0.2.0 está preparado para homologação em datasets
   isolados. Chart fixado no digest do Harbor. As origens são somente
   leitura; o escopo opcional `animes` usa Indexer 0.1.9 e Gateway 0.1.6.
 
@@ -62,6 +62,22 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Triagem do Anime Organizer 0.2.0
+
+- A triagem registra conteúdos mistos por arquivo. Downloads incompletos
+  ficam bloqueados em origens mapeadas ao qBittorrent quando a conclusão
+  é obrigatória. O inventário SQLite preserva padrões existentes e gera
+  sugestões com nome, grupo, temporada e possível conflito.
+- A Central de Resolução exige confirmação de anime quando não há regra
+  ativa. A prévia e a cópia usam o mesmo cálculo. Regras e decisões são
+  persistidas; sugestões sem aprovação não são exportadas ao RAG.
+- ZIP e TAR/GZIP são opcionais, extraídos em processo limitado. Pacotes
+  de outros formatos, inseguros ou com senha permanecem em revisão.
+  Origens seguem somente leitura e arquivos existentes permanecem intactos.
+- A CI passou os 16 testes no contêiner. Os registries têm o mesmo
+  digest amd64. Migração de SQLite da imagem 0.1.1 verificada em volume
+  descartável. A homologação com o qBittorrent real segue pendente.
 
 ### Mattioli Anime Organizer 0.1.1
 

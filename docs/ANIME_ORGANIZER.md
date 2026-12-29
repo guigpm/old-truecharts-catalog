@@ -92,7 +92,7 @@ OCR de trilhas internas PGS, consultas externas de metadados e ordem, políticas
 de substituição e integrações diretas com Plex, qBittorrent e notificações
 continuam pendentes.
 
-## Registro técnico da publicação
+## Registro técnico da publicação 0.1.1
 
 | Item | Identificação |
 | --- | --- |
@@ -110,3 +110,70 @@ simulação e proteção de cópias. A implantação no TrueNAS e a associação
 no Plex permanecem pendentes.
 
 O Harbor recebeu uma compilação local testada e o GHCR recebeu a compilação da CI. Os digests diferem. O chart usa a referência verificada do Harbor.
+
+## Triagem de origens misturadas
+
+A versão 0.2.0 registra downloads por categoria. Os títulos explicitamente
+excluídos e arquivos auxiliares ficam em **Triagem dos downloads**.
+Vídeos de identidade incerta aguardam confirmação na **Central de
+Resolução**. Software, jogos e instaladores são classificados pelo nome
+e extensão. Arquivos originais permanecem somente leitura.
+
+Em **Inventariar biblioteca**, o app registra os caminhos atuais sem
+alterá-los. A varredura também atualiza esse inventário. Nomes são
+normalizados e comparados com candidatos da biblioteca. A correspondência
+de grupo é uma evidência adicional. O percentual exibido é similaridade,
+não probabilidade de que o arquivo seja anime. Selecione um exemplo
+para reaproveitar o diretório e o padrão de nome. A prévia mostra o
+caminho que seria usado. Nomes semelhantes e dados da IA não autorizam
+cópia. Uma regra ativa confirmada pode automatizar episódios regulares
+com legenda validada. Desative ou exclua regras pelo painel ou API.
+
+### qBittorrent
+
+Configure a URL WebUI e um Secret com `QBIT_USERNAME` e `QBIT_PASSWORD`
+quando o servidor exigir login. Em cada origem mapeada, informe o caminho
+equivalente **dentro do contêiner do qBittorrent**. Com a opção de exigir
+conclusão ativa, downloads não confirmados, incompletos ou com a API
+indisponível ficam bloqueados na origem mapeada. Origens sem mapeamento
+continuam usando estabilidade do arquivo. A consulta utiliza o estado do
+torrent como condição de processamento; títulos, tags e categorias não
+classificam automaticamente todos os arquivos do pacote como anime.
+[Contrato da API WebUI](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-%28qBittorrent-5.0%29)
+
+### Compactados
+
+Deixe **Extract supported formats** vazio para apenas registrar pacotes.
+Para habilitar, preencha `.zip,.tar,.tar.gz,.tgz`. A extração seleciona mídia
+e legendas, processa um pacote por vez e usa o volume temporário. Configure
+o limite total expandido, a reserva de espaço e o tempo máximo. Arquivos
+aninhados são ignorados. Pacotes incompatíveis, protegidos ou inseguros
+ficam na Central de Resolução. Para aprovar um membro, mantenha o pacote
+na origem até a cópia. A extração é repetida em área temporária com
+conferência da identidade do arquivo.
+
+Os downloads ainda pendentes ficam fora do RAG. O exportador inclui
+cópias registradas e regras ativas confirmadas no SQLite.
+
+| Operação | API autenticada |
+| --- | --- |
+| Triagem e busca por categoria | `GET /api/downloads?category=archive` |
+| Inventário incremental | `POST /api/tasks/inventory` e `GET /api/inventory` |
+| Prévia do destino | `POST /api/approvals/{id}/preview` com o mesmo corpo da aprovação |
+| Reprocessar sem cópia automática | `POST /api/approvals/{id}/reprocess` |
+| Alterar, desativar ou excluir regra | `POST /api/rules` com `pattern` e `action` |
+
+Para atualizar da versão 0.1.1, preserve o PVC ou o dataset do SQLite.
+As tabelas adicionais são criadas na inicialização. O estado anterior
+de aprovações permanece, mas arquivos cuja classificação ainda é
+desconhecida exigirão a confirmação **Confirmo que é anime**.
+
+
+## Registro técnico da publicação 0.2.0
+
+- Código e tag verificada. `a8ba6fc24e95de8f4ef7dce81972826c1e31d322`, `anime-organizer-v0.2.0`.
+- O chart usa `harbor.mattioli.dev.br/rag/anime-organizer:v0.2.0@sha256:2f06c86bb56e272765cc795a61a127e03761b8065d5f18ed23f283ceb7ad1d53`. O GHCR e o Harbor apontam para o mesmo
+  digest amd64. [Release GitHub](https://github.com/guigpm/Charts-Extras/releases/tag/anime-organizer-v0.2.0)
+- A CI executou a suíte de 16 testes no contêiner. A migração real de
+  uma base 0.1.1 descartável preservou registros pendentes e regras.
+  A homologação com o qBittorrent e a biblioteca do NAS segue pendente.

@@ -40,5 +40,8 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Validar exportação real na coleção do NAS com escopo animes e provar isolamento com dois grants. Testar filtros e consultas sobre ordem e cânone. Conferir Open WebUI/OpenCode apenas após liberar esse escopo.
 - [ ] Completar metadados e mapeamentos externos (TMDB, TVDB, AniDB, AniList, TheXEM e Plex), aliases multilíngues, ordenação de partes e cours, episódios absolutos/agrupados e cálculo de faltantes. Usar fixtures com mapeamentos divergentes.
 - [ ] Completar validação de PGS e preferências de variantes, dublagem e faixas forçadas. Testar OCR de créditos e títulos em biblioteca sintética, incluindo amostras sem legendas.
-- [ ] Adicionar integração qBittorrent somente leitura, refresh opcional do Plex, notificações, políticas de substituição com backup e controles operacionais de pausa, cancelamento, edição de regras e aprovação em lote. Testar em serviços isolados.
+- [ ] Homologar a consulta somente leitura ao qBittorrent e adicionar webhook opcional, refresh do Plex, notificações, políticas de substituição com backup e controles operacionais de pausa, cancelamento, edição de regras e aprovação em lote. Testar em serviços isolados.
 - [ ] Validar a publicação automática do Anime Organizer diretamente no Harbor com as credenciais do runner. O GHCR já foi confirmado pela CI na versão 0.1.1.
+- [ ] Completar triagem de arquivos RAR, 7Z, volumes multipartes e pacotes protegidos. Validar limites e política de extração de mídia em contêiner descartável.
+- [ ] Ampliar as evidências de similaridade com aliases multilíngues, metadados externos, temporadas divididas e busca semântica. Validar com pacotes mistos e correspondências conflitantes.
+- [ ] Adicionar aprovação/ignore em lote, autorização protegida de sobrescrita com backup e interface de criação de regras com escopos configuráveis. Cobrir auditoria de regras aplicadas e conflitos resolvidos no RAG.

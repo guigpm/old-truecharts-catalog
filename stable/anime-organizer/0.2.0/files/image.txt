@@ -1,0 +1,1 @@
+harbor.mattioli.dev.br/rag/anime-organizer:v0.2.0@sha256:2f06c86bb56e272765cc795a61a127e03761b8065d5f18ed23f283ceb7ad1d53

@@ -154,7 +154,10 @@ estáveis 1.x e confirma o digest da imagem oficial.
   API, backup e a configuração de especiais no [chart](stable/anime-organizer/).
 - O [Charts-Extras](.extras/anime-organizer/README.md) contém aplicação,
   testes, Dockerfile e workflow. `organizer.py` mantém a fila e o estado
-  SQLite; `media.py` inspeciona mídia e publica cópias.
+  SQLite; `media.py` inspeciona mídia e publica cópias. `triage.py` gera
+  categorias, sugere correspondências no inventário e preserva padrões
+  aprovados. `archive.py` extrai membros autorizados em processo limitado
+  e `torrents.py` lê o inventário do qBittorrent em origens mapeadas.
 - O exportador grava `catalogo.md` em um dataset dedicado. O template
   do Indexer monta o dataset em modo somente leitura e o inclui em
   `SOURCES_JSON` sob `animes`. O Gateway permite esse escopo quando
