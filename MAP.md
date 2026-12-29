@@ -166,7 +166,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - Em TESTE, `organizer.py` simula em um SQLite temporário. O painel
   consulta `/api/simulation`; o chart monta biblioteca e exportação
   somente para leitura enquanto a opção estiver marcada.
-- `templates/_storage.tpl` normaliza a raiz do seletor TrueNAS nos
-  volumes opcionais, inclusive `/mnt`, `/mnt/` e a raiz de um pool como
-  `/mnt/<pool>`. `templates/workload.yaml` usa os caminhos normalizados.
-  Para cache, o chart só consulta o caminho quando o modo Existing dataset está ativo.
+- `templates/_storage.tpl` normaliza os caminhos com `clean` e trata
+  raízes do seletor ou valores opcionais fora de `/mnt/<pool>/<dataset>`
+  como vazios: data usa PVC, temporário usa emptyDir e exportação RAG fica
+  omitida. Origens, biblioteca e cache em modo Existing dataset continuam
+  obrigatórios. `templates/workload.yaml` usa os caminhos normalizados.

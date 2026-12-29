@@ -154,3 +154,23 @@ class AnimeOrganizerChartTest(unittest.TestCase):
                 self.assertIn("emptyDir", volumes["temporary"])
                 self.assertNotIn("knowledge", volumes)
                 self.assertEqual(items["ConfigMap"]["data"]["KNOWLEDGE_PATH"], "")
+
+    @unittest.skipUnless(HELM, "Helm is required to render the app chart")
+    def test_optional_volumes_never_block_install_with_unexpected_values(self):
+        command = [HELM, "template", "anime", str(APP / "0.2.5"), "--set",
+                   "storage.sources[0].name=src,storage.sources[0].path=/mnt/Test/source/,"
+                   "storage.library=/mnt/Test/library/,credentials.existingSecret=auth"]
+        result = subprocess.run(
+            [*command, "--set",
+             "storage.data=/not-under-mnt,storage.temporary=/mnt/Test,"
+             "storage.knowledge=/mnt/Test/knowledge/"],
+            check=True, text=True, capture_output=True)
+        items = {item["kind"]: item for item in yaml.safe_load_all(result.stdout) if item}
+        pod = items["Deployment"]["spec"]["template"]["spec"]
+        volumes = {volume["name"]: volume for volume in pod["volumes"]}
+        self.assertEqual(volumes["library"]["hostPath"]["path"], "/mnt/Test/library")
+        self.assertEqual(volumes["source-src"]["hostPath"]["path"], "/mnt/Test/source")
+        self.assertIn("persistentVolumeClaim", volumes["data"])
+        self.assertIn("emptyDir", volumes["temporary"])
+        self.assertEqual(volumes["knowledge"]["hostPath"]["path"], "/mnt/Test/knowledge")
+        self.assertEqual(items["ConfigMap"]["data"]["KNOWLEDGE_PATH"], "/knowledge")
