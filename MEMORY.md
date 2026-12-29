@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Anime Organizer chart 0.2.5 está preparado para homologação em datasets
+- Anime Organizer chart 0.2.6 está preparado para homologação em datasets
   isolados. Chart fixado no digest do Harbor. As origens são somente
   leitura; o escopo opcional `animes` usa Indexer 0.1.9 e Gateway 0.1.6.
 
@@ -62,6 +62,15 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Classificação administrável do Anime Organizer
+
+- Removidos os exemplos da lista de exclusão do formulário. Decisões
+  de inclusão ou exclusão por vídeo ficam em SQLite e são editáveis no
+  painel, inclusive durante TESTE. A escolha de tipo permite encaminhar
+  filmes de anime para aprovação em S0.
+- Testados 19 casos na imagem amd64, incluindo reversão da classificação
+  e cópia aprovada para S0. A imagem foi validada no GHCR e Harbor.
 
 ### Caminhos opcionais tolerantes do Anime Organizer
 

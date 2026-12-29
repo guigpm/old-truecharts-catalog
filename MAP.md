@@ -171,3 +171,5 @@ estáveis 1.x e confirma o digest da imagem oficial.
   como vazios: data usa PVC, temporário usa emptyDir e exportação RAG fica
   omitida. Origens, biblioteca e cache em modo Existing dataset continuam
   obrigatórios. `templates/workload.yaml` usa os caminhos normalizados.
+- A lista de inclusões e exclusões usa `/api/content-decisions`.
+  As escolhas por origem e caminho têm prioridade sobre sugestões.

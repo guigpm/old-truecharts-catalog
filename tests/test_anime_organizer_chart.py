@@ -20,6 +20,13 @@ class AnimeOrganizerChartTest(unittest.TestCase):
                 self.assertIn("app_metadata", entry)
                 self.assertIsInstance(entry["app_metadata"], (dict, type(None)))
 
+    def test_title_examples_are_absent_from_install_form_and_workload(self):
+        chart = APP / "0.2.6"
+        schema = yaml.safe_load((chart / "questions.yaml").read_text())
+        triage = next(question for question in schema["questions"] if question["variable"] == "triage")
+        self.assertNotIn("excludedTitles", {field["variable"] for field in triage["schema"]["attrs"]})
+        self.assertNotIn("EXCLUDED_TITLES", (chart / "templates/workload.yaml").read_text())
+
     def test_catalog_points_to_verified_app_release_and_matching_form(self):
         entry = json.loads((ROOT / "catalog.json").read_text())["stable"]["anime-organizer"]
         latest = entry["latest_version"]

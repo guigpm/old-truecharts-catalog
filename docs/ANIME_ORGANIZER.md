@@ -201,3 +201,18 @@ desconhecida exigirão a confirmação **Confirmo que é anime**.
 - A CI executou a suíte de 16 testes no contêiner. A migração real de
   uma base 0.1.1 descartável preservou registros pendentes e regras.
   A homologação com o qBittorrent e a biblioteca do NAS segue pendente.
+
+
+## Inclusões e exclusões no painel
+
+No chart 0.2.6, use **Classificação** no resultado do TESTE ou na triagem
+para indicar que um vídeo é episódio, filme ou especial de anime, ou
+excluí-lo como filme ou série de outra categoria. A seção **Inclusões e
+exclusões** permite alterar o tipo ou voltar o arquivo para revisão.
+A escolha é persistida por origem e caminho e pode ser feita em TESTE.
+A classificação não copia arquivos. Após a varredura operacional, revise
+o destino e aprove a cópia. Para um filme de anime, preencha a série
+associada e o ano se quiser a numeração por ano no diretório S0.
+
+Os títulos de exemplo foram removidos do formulário e não são usados
+como exclusões padrão. Casos sem regra confirmada ficam para revisão.
