@@ -57,3 +57,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Conferir os eventos do pod e do PVC do Anime Organizer no NAS se continuar em Deploying com o registry GHCR. Validar o painel de fontes e as credenciais opcionais do TMDB.
 
 - [ ] Repetir o upgrade do RAG Indexer 0.1.10 no NAS com exportação de animes omitida e conferir as demais fontes. Validar o dataset separado ao ativar o escopo animes.
+
+- [ ] Sincronizar o catálogo do NAS e repetir o resumo de upgrade do Anime Organizer para 0.2.7 com o índice corrigido.

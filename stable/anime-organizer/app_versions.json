@@ -819,7 +819,8 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     },
     "0.2.6": {
         "version": "0.2.6",
@@ -1601,7 +1602,8 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     },
     "0.2.5": {
         "version": "0.2.5",
@@ -2391,7 +2393,8 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     },
     "0.2.4": {
         "version": "0.2.4",
@@ -3181,7 +3184,8 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     },
     "0.2.3": {
         "version": "0.2.3",
@@ -3971,7 +3975,8 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     },
     "0.2.2": {
         "version": "0.2.2",
@@ -4736,7 +4741,8 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     },
     "0.2.1": {
         "version": "0.2.1",
@@ -5501,7 +5507,8 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     },
     "0.2.0": {
         "version": "0.2.0",
@@ -6265,7 +6272,8 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     },
     "0.1.1": {
         "version": "0.1.1",
@@ -6899,6 +6907,7 @@
                 }
             ]
         },
-        "app_metadata": null
+        "app_metadata": null,
+        "changelog": ""
     }
 }

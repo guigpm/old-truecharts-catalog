@@ -32,7 +32,7 @@ incluindo os metadados e o formulário consumido pelo TrueNAS.
   os geradores após pushes em `main` que alteram `stable`, `incubator` ou
   `system`, e aceita execução manual.
 - [build_app_versions.py](build_app_versions.py) adiciona versões novas aos
-  índices por app e garante a presença do campo obrigatório `app_metadata`.
+  índices por app e garante a presença de `app_metadata` e `changelog` nas novas entradas.
   [build_catalog.py](build_catalog.py) atualiza o índice
   geral com a versão mais recente de cada app.
 

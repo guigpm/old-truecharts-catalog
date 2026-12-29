@@ -6,6 +6,8 @@ import unittest
 
 import yaml
 
+from build_app_versions import build_version_entry
+
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "stable/anime-organizer"
@@ -26,6 +28,18 @@ class AnimeOrganizerChartTest(unittest.TestCase):
         triage = next(question for question in schema["questions"] if question["variable"] == "triage")
         self.assertNotIn("excludedTitles", {field["variable"] for field in triage["schema"]["attrs"]})
         self.assertNotIn("EXCLUDED_TITLES", (chart / "templates/workload.yaml").read_text())
+
+    def test_upgrade_summary_can_read_changelog_for_every_version(self):
+        entries = json.loads((APP / "app_versions.json").read_text())
+        for version, entry in entries.items():
+            with self.subTest(version=version):
+                self.assertIsInstance(entry["changelog"], str)
+
+    def test_new_entries_supply_changelog_and_preserve_existing_text(self):
+        for template, expected in (({}, ""), ({"changelog": "<p>Release notes</p>"}, "<p>Release notes</p>")):
+            with self.subTest(template=template):
+                entry = build_version_entry(template, "stable", "anime-organizer", "0.2.8", "0.2.4")
+                self.assertEqual(entry["changelog"], expected)
 
     def test_catalog_points_to_verified_app_release_and_matching_form(self):
         entry = json.loads((ROOT / "catalog.json").read_text())["stable"]["anime-organizer"]

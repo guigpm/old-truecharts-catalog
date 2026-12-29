@@ -63,6 +63,13 @@
 
 ## Histórico
 
+### Resumo de upgrade do Anime Organizer
+
+- O middleware do SCALE acessa `changelog` diretamente no índice da
+  versão. Adicionado o campo em todas as entradas do Anime Organizer.
+  O gerador garante o campo para novos índices e conserva texto existente.
+  O chart 0.2.7 e a imagem 0.2.4 mantêm suas versões.
+
 ### Upgrade do RAG Indexer com exportação opcional
 
 - O chart 0.1.10 mantém um dataset de animes válido no modo Automatic
