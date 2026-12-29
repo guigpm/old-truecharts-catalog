@@ -10,6 +10,8 @@
 3. Confira a ACL. O UID/GID padrão é 568. O contêiner precisa ler as origens
    e gravar no destino, no estado SQLite e no exportador, se habilitado.
    Com o campo Database dataset vazio, o chart usa um PVC com retenção.
+   Em **Cache storage**, mantenha **Temporary volume** ou selecione
+   **Existing dataset** se já usava um dataset dedicado para cache.
 4. Em **Credentials**, escolha uma senha de pelo menos 12 caracteres para
    `admin`, ou indique um Secret com a chave `ADMIN_PASSWORD`.
    Se o projeto Harbor for privado, informe um Secret de pull em **Image**.

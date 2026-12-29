@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- Anime Organizer chart 0.2.2 está preparado para homologação em datasets
+- Anime Organizer chart 0.2.3 está preparado para homologação em datasets
   isolados. Chart fixado no digest do Harbor. As origens são somente
   leitura; o escopo opcional `animes` usa Indexer 0.1.9 e Gateway 0.1.6.
 
@@ -62,6 +62,12 @@
 - Edite `AI_UPDATE_GUIDE.md` apenas quando mudarem as instruções gerais de automação.
 
 ## Histórico
+
+### Seletor explícito de cache
+
+- A falha do seletor de cache voltou no NAS. O chart 0.2.3 usa
+  cache temporário por padrão e lê o caminho apenas no modo Existing
+  dataset. A imagem permanece 0.2.1.
 
 ### Seletor de volumes do Anime Organizer
 

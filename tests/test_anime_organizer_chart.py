@@ -114,3 +114,22 @@ class AnimeOrganizerChartTest(unittest.TestCase):
             invalid = subprocess.run([*command, "--set", override], text=True, capture_output=True)
             self.assertNotEqual(invalid.returncode, 0)
             self.assertIn("Select a canonical dataset path", invalid.stderr)
+
+    @unittest.skipUnless(HELM, "Helm is required to render the app chart")
+    def test_cache_path_is_used_only_when_dataset_mode_is_selected(self):
+        command = [HELM, "template", "anime", str(APP / "0.2.3"), "--set",
+                   "storage.sources[0].name=src,storage.sources[0].path=/mnt/Test/source,"
+                   "storage.library=/mnt/Test/library,credentials.existingSecret=auth"]
+        for mode, path, volume_type in (("temporary", "/mnt/Test/", "emptyDir"),
+                                        ("temporary", "/mnt//", "emptyDir"),
+                                        ("dataset", "/mnt/Test/cache", "hostPath")):
+            with self.subTest(mode=mode, path=path):
+                result = subprocess.run([*command, "--set", f"storage.cacheMode={mode},storage.cache={path}"],
+                                        check=True, text=True, capture_output=True)
+                deployment = next(doc for doc in yaml.safe_load_all(result.stdout) if doc and doc["kind"] == "Deployment")
+                cache = next(volume for volume in deployment["spec"]["template"]["spec"]["volumes"] if volume["name"] == "cache")
+                self.assertIn(volume_type, cache)
+        invalid = subprocess.run([*command, "--set", "storage.cacheMode=dataset,storage.cache=/mnt/Test/"],
+                                 text=True, capture_output=True)
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertIn("Cache storage is Existing dataset", invalid.stderr)

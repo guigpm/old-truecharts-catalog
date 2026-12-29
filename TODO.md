@@ -50,4 +50,4 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Auditar os índices já publicados de outros apps, como AnythingLLM e RAGFlow, quanto ao campo obrigatório `app_metadata` no SCALE 24.04.
 
-- [ ] Repetir a instalação do Anime Organizer 0.2.2 no NAS com os seletores opcionais vazios e confirmar a montagem do cache temporário.
+- [ ] Repetir a instalação do Anime Organizer 0.2.3 no NAS com Cache storage em Temporary volume e confirmar a montagem do cache.
