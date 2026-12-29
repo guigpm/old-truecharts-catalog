@@ -13,6 +13,13 @@ HELM = shutil.which("helm")
 
 
 class AnimeOrganizerChartTest(unittest.TestCase):
+    def test_every_version_contains_required_truenas_metadata(self):
+        entries = json.loads((APP / "app_versions.json").read_text())
+        for version, entry in entries.items():
+            with self.subTest(version=version):
+                self.assertIn("app_metadata", entry)
+                self.assertIsInstance(entry["app_metadata"], (dict, type(None)))
+
     def test_catalog_points_to_verified_app_release_and_matching_form(self):
         entry = json.loads((ROOT / "catalog.json").read_text())["stable"]["anime-organizer"]
         latest = entry["latest_version"]

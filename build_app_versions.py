@@ -91,6 +91,7 @@ def build_version_entry(
 ) -> Dict[str, Any]:
     """Create a new version entry from a template, updating version-specific fields."""
     entry = deep_copy_omit(template)
+    entry.setdefault("app_metadata", None)
 
     entry["version"] = chart_version
     entry["human_version"] = f"{app_version}_{chart_version}"

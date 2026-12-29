@@ -63,6 +63,13 @@
 
 ## Histórico
 
+### Validação do índice do Anime Organizer
+
+- O TrueNAS rejeitou o índice por ausência de `app_metadata`, exigido
+  mesmo quando nulo. Corrigidas todas as versões do Anime Organizer.
+- `build_app_versions.py` inclui o campo ao gerar novas entradas e
+  conserva metadados existentes. O chart 0.2.1 e sua imagem são os mesmos.
+
 ### TESTE de primeira instalação do Anime Organizer
 
 - A opção `policy.dryRun` mantém o padrão ativo. O app inicia uma

@@ -47,3 +47,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Adicionar aprovação/ignore em lote, autorização protegida de sobrescrita com backup e interface de criação de regras com escopos configuráveis. Cobrir auditoria de regras aplicadas e conflitos resolvidos no RAG.
 
 - [ ] Homologar o modo TESTE 0.2.1 no TrueNAS com datasets isolados. Conferir a simulação inicial, os destinos previstos, a ausência de alterações na biblioteca e exportação e a primeira varredura após desativar a opção.
+
+- [ ] Auditar os índices já publicados de outros apps, como AnythingLLM e RAGFlow, quanto ao campo obrigatório `app_metadata` no SCALE 24.04.
