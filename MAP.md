@@ -169,7 +169,10 @@ estáveis 1.x e confirma o digest da imagem oficial.
   SHA-256, evidência e origem da análise em `file_analysis` no SQLite
   persistente. Na retomada, a fila mantém o ID e o scanner reaproveita
   a análise por origem e caminho quando as entradas permanecem válidas.
-  O chart monta biblioteca e exportação
+  O inventário da biblioteca persiste antes do TESTE. `library_match`
+  filtra candidatos por tamanho, descarta amostras diferentes e confirma
+  identidade por SHA-256. `/api/analysis` mostra o caminho encontrado
+  independentemente da coluna de cópias registradas. O chart monta biblioteca e exportação
   somente para leitura enquanto a opção estiver marcada.
 - `templates/_storage.tpl` normaliza os caminhos com `clean` e trata
   raízes do seletor ou valores opcionais fora de `/mnt/<pool>/<dataset>`

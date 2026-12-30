@@ -286,6 +286,16 @@ em TESTE. Em novas varreduras, atributos do vídeo, das legendas e do
 OCR permitem reaproveitar o trabalho pesado. Regras e destinos são
 recalculados. O diagnóstico de duplicados não altera a biblioteca.
 
+No chart 0.2.10, o painel diferencia a cópia registrada pelo organizador
+de uma cópia idêntica encontrada na biblioteca. Cópias manuais renomeadas
+são reconhecidas pelo SHA-256. A verificação procura candidatos de mesmo
+tamanho e descarta diferenças nas amostras do início e do fim antes de
+ler toda a cópia. O hash da biblioteca é guardado no SQLite. O TESTE
+dispensa o probe para vídeos já presentes e sem legendas externas.
+Arquivos reencodados, remuxados ou com conteúdo diferente passam pela
+análise normal. A ausência de correspondência significa que nenhuma
+cópia idêntica foi confirmada na biblioteca configurada até aquele ponto.
+
 Mantenha o mesmo PVC ou dataset de **Data** ao atualizar. O app recoloca
 a execução interrompida na fila com o mesmo número, enumera as origens
 novamente e reaproveita o cache persistente. Depois de desmarcar TESTE,

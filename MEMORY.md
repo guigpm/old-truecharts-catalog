@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.9 (app 0.2.7) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.10 (app 0.2.8) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -820,3 +820,22 @@
 - Homologação no TrueNAS segue pendente. Preservar o PVC ou dataset de
   Data. A versão anterior ao cache não persistiu os hashes da varredura
   em andamento.
+
+## Anime Organizer — cópias manuais na biblioteca
+
+- O campo de destino antigo consultava apenas cópias registradas em
+  `files`. O inventário persistente agora registra SHA-256 sob demanda
+  para confirmar cópias manuais pelo conteúdo, inclusive renomeadas.
+  Candidatos são filtrados por tamanho e amostras de início e fim.
+- O TESTE identifica a cópia pelo caminho relativo e pode pular FFmpeg e
+  OCR se o vídeo for idêntico e não houver legendas externas. Os hashes
+  persistidos pela versão anterior são reaproveitados. A primeira leitura
+  integral dos vídeos ainda necessários depende da vazão do armazenamento.
+- Validados em teste uma cópia manual renomeada, um candidato diferente
+  com o mesmo tamanho e a remoção posterior da cópia encontrada. A suíte
+  local passou 24 casos e deixou dois FFmpeg para a CI. O Chrome exibiu
+  o caminho de uma cópia manual no painel. Falta medir tempo no NAS.
+- Chart 0.2.10 vincula Charts-Extras `1dee12a`, tag `anime-organizer-v0.2.8`.
+  O digest OCI linux/amd64 foi validado pela CI, com FFmpeg. O Harbor recebeu
+  cópia via Docker local e retornou o mesmo digest. Helm lint e os 76 testes
+  do catálogo passaram.

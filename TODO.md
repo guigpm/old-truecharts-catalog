@@ -63,3 +63,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] No TrueNAS, manter o PVC de Data e reiniciar o Anime Organizer durante um TESTE. Conferir mesmo ID, reaproveitamento de hashes, duplicados e destinos relativos no painel. Desativar TESTE, executar Varrer origens e aprovar uma cópia em dataset de homologação.
 
 - [ ] Homologar a telemetria de progresso do Anime Organizer no TrueNAS com uma biblioteca real, incluindo trabalho heterogêneo e OCR.
+
+- [ ] No NAS, conferir uma cópia manual renomeada e medir o tempo de uma segunda varredura com hashes persistidos. Confirmar que um vídeo reencodado continua sujeito à análise normal.
