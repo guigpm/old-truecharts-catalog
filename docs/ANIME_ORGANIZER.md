@@ -226,6 +226,24 @@ associada e o ano se quiser a numeração por ano no diretório S0.
 Os títulos de exemplo foram removidos do formulário e não são usados
 como exclusões padrão. Casos sem regra confirmada ficam para revisão.
 
+## Correspondências com pastas da biblioteca
+
+A partir do chart 0.2.23, a varredura compara o título com o nome das
+pastas existentes. Nomes exatos têm 100%. Complementos reconhecidos,
+como ano entre parênteses, são classificados separadamente. Variações
+ortográficas usam similaridade de Levenshtein acima de 90%. Se a busca
+local não encontrar nome exato ou com complemento, o app consulta as
+fontes configuradas para séries ou filmes e compara os nomes alternativos
+retornados. Repetições do mesmo título na varredura reaproveitam a busca.
+
+Abra **Pastas correspondentes** nos resultados do TESTE ou na revisão.
+A seção lista a pasta, a similaridade, o tipo de correspondência e a
+fonte. Na revisão, **Usar pasta** seleciona o nome existente sem trocar
+a temporada. A sugestão pode vir preenchida quando há um melhor
+candidato isolado. Empates e resultados de metadados ambíguos ficam para
+revisão. As regras aprendidas têm prioridade. Inicie um novo TESTE
+para gerar essas sugestões em itens já registrados em um checkpoint anterior.
+
 ## Fontes de metadados por prioridade
 
 A partir do chart 0.2.7, abra **Fontes de metadados** no site. Ative e

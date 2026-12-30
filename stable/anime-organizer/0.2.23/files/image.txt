@@ -1,0 +1,1 @@
+ghcr.io/guigpm/charts-extras/anime-organizer:v0.2.22@sha256:eaac95b1de514003ef2dadc155bdce88c7b8824020196e8d10eb2356d8f29ef9

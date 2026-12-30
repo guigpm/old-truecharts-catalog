@@ -241,3 +241,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - `POST /api/tasks/{id}/cancel` registra o cancelamento de tarefas
   pendentes. A gravadora serializa o cancelamento e a seleção da
   próxima tarefa. O relatório de TESTE ignora tarefas canceladas.
+
+- `organizer.find_library_folders` compara nomes locais e consulta
+  `MetadataSources.find` pela ordem configurada quando necessário.
+  `triage.folder_score` distingue igualdade, complemento e Levenshtein.
+  A revisão e o relatório de TESTE mostram `folder_matches`.

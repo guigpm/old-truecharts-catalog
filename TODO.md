@@ -87,3 +87,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Comparar no NAS a vazão do chart 0.2.20 com confirmação integral desligada e ligada em arquivos que já existem na biblioteca. Medir separadamente o tempo de probe quando não houver candidato.
 
 - [ ] Homologar no NAS a lista de pastas ignoradas em uma origem real de downloads incompletos.
+
+- [ ] Homologar no NAS a correspondência de títulos com fontes reais, incluindo aliases AniDB, pastas sem mídia e ambiguidades de temporadas.

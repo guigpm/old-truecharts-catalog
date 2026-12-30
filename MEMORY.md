@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.22 (app 0.2.21) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.23 (app 0.2.22) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1044,3 +1044,20 @@
   histórico. A imagem da tag `anime-organizer-v0.2.21` (`68c3830`)
   passou nos testes amd64 com FFmpeg e foi confirmada no GHCR e no
   Harbor. Helm lint e os 77 testes do catálogo passaram.
+
+## Anime Organizer — correspondências de pastas via metadados
+
+- A varredura lista pastas locais por nome exato, complemento ou
+  Levenshtein superior a 90%. Sem igualdade ou complemento local,
+  consulta as fontes habilitadas e compara os aliases retornados.
+  As consultas por título e grupo são reutilizadas dentro da varredura.
+- A revisão e o TESTE exibem pasta, similaridade, critério e fonte.
+  Um candidato destacado pode preencher o título da sugestão, com
+  prioridade para regras aprendidas. Empates e metadados ambíguos
+  conservam a revisão manual. A escolha da pasta não modifica a temporada.
+- Testado o caso AniDB simulado Shingeki no Kyojin para Attack on Titan
+  (2013), nome exato local sem chamada externa, complemento e diferença
+  de ano. A suíte local passou 36 casos e reservou dois FFmpeg para a CI.
+- Chart 0.2.23 vincula a tag `anime-organizer-v0.2.22` (`fcfcaba`).
+  CI amd64 com FFmpeg, Helm lint e 77 testes do catálogo passaram.
+  O GHCR e o Harbor retornaram o mesmo digest.
