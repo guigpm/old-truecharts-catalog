@@ -74,3 +74,8 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Validar o upgrade com WAL no TrueNAS mantendo Data e consultar essas três rotas durante a retomada da varredura. Investigar separadamente a origem do erro do observador fsnotify se voltar a ocorrer.
 
 - [ ] Validar no NAS a recuperação de um SHA pendente com o mesmo Data após reiniciar. Verificar se há outros salvamentos independentes que precisam de fila própria, com validação de identidade e ordem antes do replay.
+
+- [ ] Medir vazão e atrasos da gravadora no NAS com quatro threads.
+  Se o custo de commits e fsync for dominante, testar lotes curtos de
+  análises. Se cópias atrasarem a fila, avaliar publicação por estágios
+  com registro explícito de recuperação antes de separar a transação.

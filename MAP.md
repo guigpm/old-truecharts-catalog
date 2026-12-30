@@ -211,3 +211,9 @@ estáveis 1.x e confirma o digest da imagem oficial.
   resultados de análise são publicados atomicamente em Data, sob
   `pending-analysis/<identidade>/<sha256>.json`. O worker em `app.py`
   importa um item quando não há tarefas normais.
+
+- `app.py` inicia uma gravadora dedicada via `Organizer.writer_service`.
+  A varredura enfileira finalizações em ordem com janela limitada
+  e aguarda a barreira da gravadora antes do relatório. Resultados de
+  análise usam Data como fila persistente; transações administrativas
+  passam inteiras pela mesma gravadora.

@@ -332,6 +332,20 @@ pode reaproveitar o resultado diretamente da fila, inclusive após
 reiniciar. A fila guarda análises, sem executar cópias, aprovações ou
 exportações. Preserve **Data** durante upgrades e backups.
 
+A partir do chart 0.2.17, o app usa uma gravadora SQLite dedicada
+em paralelo às threads de mídia. Com quatro threads configuradas,
+quatro analisam arquivos e uma processa a fila de gravações. Os
+resultados de análise entram na fila persistente antes da tentativa
+de commit. O relatório aguarda a confirmação das gravações necessárias
+para ficar consistente.
+
+A fila em memória da gravadora também recebe inventário, classificação,
+configuração e transações do painel. A API aguarda a confirmação da
+transação quando a resposta depende dela. Aprovações e exportações
+preservam seus limites transacionais e podem ocupar a gravadora enquanto
+publicam arquivos. Se houver um atraso prolongado, o coordenador limita
+a 256 as finalizações pendentes para conter o uso de memória.
+
 Em **Triagem**, revise downloads e classificações. **Biblioteca**
 reúne o inventário e os arquivos organizados. **Configuração** reúne
 o modo TESTE, as threads, as fontes de metadados e as regras aprendidas. A interface usa Bootstrap servido pelo próprio app
