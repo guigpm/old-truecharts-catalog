@@ -303,8 +303,15 @@ mesmo fingerprint.
 
 O organizador procura candidatos com o mesmo tamanho na biblioteca,
 inclusive cópias manuais renomeadas. Amostras diferentes eliminam
-candidatos. Quando as amostras coincidem, a confirmação usa SHA-256
-integral. Vídeos reencodados ou alterados seguem pela análise normal.
+candidatos. A partir do chart 0.2.20, o TESTE coloca correspondências
+por amostra em **Revisão** sem ler o conteúdo inteiro. Cópias com
+SHA-256 integral já registrado e coincidente aparecem confirmadas.
+
+Em **Configuração → Varredura**, marque **Confirmar candidatos por
+SHA-256 completo em TESTE** para fazer a leitura integral. A mudança
+vale ao iniciar ou retomar e atua nos próximos arquivos processados.
+A operação real continua usando o SHA-256 completo para confirmar
+duplicatas antes de tomar decisões sobre cópias.
 
 Ao copiar, o app calcula o SHA-256 na mesma leitura que grava o destino.
 Com a verificação de cópia habilitada, o app relê o destino temporário

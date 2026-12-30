@@ -227,3 +227,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   `organizer.analyze` só promove o hash para SHA-256 integral quando há
   candidato na biblioteca. `media.copy` retorna o SHA-256 calculado
   enquanto escreve a cópia temporária, e a aprovação o guarda no SQLite.
+
+- `/api/scan/test-match-confirmation` configura a confirmação integral
+  em TESTE. Por padrão, `library_match` retorna candidatos por amostra,
+  marcados para revisão. SHA-256 válidos no cache continuam usados
+  para confirmações exatas sem releitura.

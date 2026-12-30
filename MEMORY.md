@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.19 (app 0.2.18) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.20 (app 0.2.19) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -998,3 +998,22 @@
 - Chart 0.2.19 vincula a tag `anime-organizer-v0.2.18` (`81ff5b4`).
   CI amd64 com FFmpeg e 77 testes do catálogo passaram. O GHCR e
   o Harbor retornaram o mesmo digest. A vazão no NAS segue pendente.
+
+## Anime Organizer — confirmação integral opcional em TESTE
+
+- As capturas mostram vídeos com SHA-256 igual na biblioteca. No
+  caminho anterior, um candidato por amostra ainda podia gerar
+  leitura integral de origem e biblioteca. A ausência de medição
+  no NAS impede atribuir toda a demora a esse caminho.
+- O padrão agora registra candidatos por amostra em revisão em
+  TESTE. Hashes completos em cache confirmam sem releitura. O controle
+  de confirmação integral fica em Configuração → Varredura. A
+  checagem operacional segue exigindo identidade integral.
+- Testado que uma cópia manual compatível aparece como candidata sem
+  SHA ou probe, que a opção salva confirma a cópia e que a próxima
+  execução reaproveita os hashes. A suíte local passou 33 casos e
+  reservou dois testes FFmpeg para a imagem de CI.
+- Chart 0.2.20 vincula `anime-organizer-v0.2.19` (`147a9d7`).
+  Chrome validou a distinção do candidato e o controle persistente.
+  CI amd64 com FFmpeg, Helm lint e 77 testes do catálogo passaram.
+  O mesmo digest foi confirmado no GHCR e no Harbor.
