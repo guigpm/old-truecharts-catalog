@@ -70,4 +70,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] No TrueNAS, atualizar com o mesmo PVC, desativar TESTE pelo painel e confirmar uma cópia em dataset de homologação. Reativar TESTE e confirmar que o bloqueio persiste após reiniciar o pod.
 
-- [ ] Obter o traceback do pod se o HTTP 500 do painel reaparecer. O painel identifica a rota que falhou; a captura inicial só mostrou uma resposta em texto e não confirma bloqueio do SQLite.
+- [x] Identificar o HTTP 500 do painel. O traceback do NAS confirmou SQLITE_BUSY/LOCKED com `database is locked` durante consultas de classificação, simulação e aprovações.
+- [ ] Validar o upgrade com WAL no TrueNAS mantendo Data e consultar essas três rotas durante a retomada da varredura. Investigar separadamente a origem do erro do observador fsnotify se voltar a ocorrer.

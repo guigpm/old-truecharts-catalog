@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.14 (app 0.2.12) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.15 (app 0.2.13) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -910,3 +910,19 @@
 - O chart 0.2.14 fixa a imagem linux/amd64 do Charts-Extras `9537ea4`
   publicada pela tag `anime-organizer-v0.2.12`, com o mesmo digest
   confirmado no Harbor. Helm lint e os 77 testes do catálogo passaram.
+
+## Anime Organizer — contenção no SQLite
+
+- Logs do NAS confirmaram `database is locked` nas leituras de
+  classificação, simulação e aprovações. Os logs identificam as
+  consultas afetadas, sem identificar o processo que manteve o lock.
+- A inicialização ativa WAL no SQLite persistente. A API responde 503
+  em JSON quando expira a espera por SQLITE_BUSY ou SQLITE_LOCKED.
+  O chart continua com réplica única e estratégia Recreate.
+- Reproduzida contenção entre conexões. As três rotas retornaram 200
+  com transação exclusiva aberta em WAL, e um erro real de disputa de
+  escrita foi convertido em 503. A suíte local passou 28 testes e
+  deixou dois testes FFmpeg para a CI. Falta validar no NAS.
+- Chart 0.2.15 vincula `anime-organizer-v0.2.13` (`3c8a6ac`).
+  A CI validou amd64 e FFmpeg. O espelho no Harbor tem o mesmo
+  digest do GHCR. Helm lint e os 77 testes do catálogo passaram.

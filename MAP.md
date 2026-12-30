@@ -201,3 +201,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
 
 - O painel carrega `/api/status` antes das listas, mostra falhas
   HTTP por seção e inclui rota e código quando a resposta não é JSON.
+
+- O SQLite persistente é iniciado em WAL por `organizer.py`. Escritas
+  continuam serializadas por transação. A API converte SQLITE_BUSY e
+  SQLITE_LOCKED em HTTP 503; o chart usa uma réplica e estratégia Recreate.

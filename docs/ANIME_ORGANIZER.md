@@ -105,6 +105,11 @@ curl -u admin -H 'Content-Type: application/json' -d '{}' "$ANIME_URL/api/rag/sy
 
 Para atualizar, faça backup do estado e atualize o chart. Preserve os
 identificadores das origens e mantenha o mesmo PVC ou dataset de SQLite.
+A partir do chart 0.2.15, o banco usa SQLite WAL. Use o PVC padrão ou
+um dataset local do TrueNAS em **Data**. Para copiar o arquivo do banco
+manualmente, pare o app primeiro. Durante gravações, o painel consulta
+o último estado confirmado. Se uma consulta exceder a espera por
+contenção, a API responde HTTP 503 com uma mensagem em JSON.
 Para copiar o banco, pare o Deployment e copie o diretório de estado
 inteiro. Para restaurar, mantenha a aplicação parada, restaure o diretório
 e a ACL e inicie novamente com simulação ativa. Segredos e configuração
