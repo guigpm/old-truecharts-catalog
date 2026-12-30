@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.10 (app 0.2.8) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.11 (app 0.2.9) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -839,3 +839,23 @@
   O digest OCI linux/amd64 foi validado pela CI, com FFmpeg. O Harbor recebeu
   cópia via Docker local e retornou o mesmo digest. Helm lint e os 76 testes
   do catálogo passaram.
+
+## Anime Organizer — threads configuráveis no painel
+
+- O site usa `/api/scan/settings` para salvar de 1 a 16 threads no
+  SQLite de Data, com padrão 2. A tarefa captura o valor ao iniciar,
+  inclusive em TESTE. O progresso mostra o limite da varredura atual.
+- O pool limita a preparação concorrente de arquivos. O coordenador
+  aplica decisões e cópias na ordem de varredura. O cache persistente
+  continua disponível na retomada após a troca do pod.
+- Em teste, dois probes se encontraram em uma barreira, comprovando a
+  sobreposição. Também foram verificados o valor padrão, os limites,
+  a autenticação e a configuração após reabrir o SQLite. A suíte local
+  executou 25 casos e deixou dois casos FFmpeg para a CI. No Chrome,
+  foi verificado o salvamento de 16 e a persistência ao recarregar.
+- Uma varredura descartável com 16 threads concluiu 16 probes simultâneos
+  e gravou os 16 hashes sem copiar mídia. A CI validou FFmpeg e linux/amd64
+  para a tag `anime-organizer-v0.2.9` em `1004bf9`. A imagem fixada
+  no chart 0.2.11 teve o mesmo digest confirmado no Harbor após espelho
+  pelo Docker local. Helm lint e os 76 testes do catálogo passaram.
+  A vazão com mídia real no TrueNAS segue pendente.

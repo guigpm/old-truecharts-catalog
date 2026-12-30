@@ -65,3 +65,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Homologar a telemetria de progresso do Anime Organizer no TrueNAS com uma biblioteca real, incluindo trabalho heterogêneo e OCR.
 
 - [ ] No NAS, conferir uma cópia manual renomeada e medir o tempo de uma segunda varredura com hashes persistidos. Confirmar que um vídeo reencodado continua sujeito à análise normal.
+
+- [ ] Medir vazão de uma mesma amostra de mídia no TrueNAS com 1, 2 e 4 threads, usando caches equivalentes. Comparar arquivos por minuto, uso de CPU e latência do armazenamento.

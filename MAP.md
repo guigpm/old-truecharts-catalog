@@ -187,3 +187,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   da etapa atual, lida por `/api/tasks/current` em `app.py`. A busca de execuções usa
   `/api/tasks/history`; a busca de arquivos, destinos e duplicados usa
   `/api/analysis`. Ambos são autenticados e paginados.
+
+- `/api/scan/settings` lê e grava o limite de 1 a 16 threads de análise
+  no SQLite de Data. `organizer.py` lê a configuração ao iniciar a
+  varredura, prepara arquivos com um pool limitado e aplica as decisões
+  em ordem no coordenador da tarefa. O padrão é 2, inclusive em TESTE.

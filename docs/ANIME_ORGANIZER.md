@@ -273,6 +273,15 @@ aparece após três arquivos concluídos e pode oscilar com arquivos
 maiores, compactados ou OCR. A contagem, consultas externas e geração
 do relatório aparecem como etapas sem total conhecido.
 
+A partir do chart 0.2.11, em **Acompanhamento → Configuração da
+varredura**, escolha de **1 a 16** threads de análise e clique em
+**Salvar**. O padrão é **2**. A configuração é gravada no SQLite de
+**Data** e entra em vigor na próxima varredura, inclusive no TESTE.
+A leitura, o hash e o probe de arquivos são paralelos. As decisões
+e cópias são aplicadas em ordem. O painel mostra o número de threads
+da tarefa atual. Se o armazenamento já estiver saturado, use 1 e
+compare a vazão antes de aumentar.
+
 Em **Histórico de execuções**, pesquise pelo número, tipo, status ou erro.
 **Arquivos analisados** permite buscar por nome, destino registrado ou
 SHA-256. Ative **Só duplicados** ou clique em um hash para listar os

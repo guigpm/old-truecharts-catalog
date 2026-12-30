@@ -242,4 +242,4 @@ python3 update_apps.py --dry-run --apps anythingllm ragflow ollama-rag open-webu
 
 ### Mattioli Anime Organizer
 
-Review-first anime library copies, season-zero extras and scoped RAG export. The dashboard includes searchable runs and duplicate hashes. TESTE saves reusable file analysis in SQLite so interrupted scans can resume after a pod update. Identical files already in the library are recognized by SHA-256, including renamed manual copies. See the [installation and operations guide](docs/ANIME_ORGANIZER.md).
+Review-first anime library copies, season-zero extras and scoped RAG export. The dashboard includes searchable runs and duplicate hashes. TESTE saves reusable file analysis in SQLite so interrupted scans can resume after a pod update. Identical files already in the library are recognized by SHA-256, including renamed manual copies. Scan concurrency is configurable in the dashboard (1 to 16 threads, 2 by default). See the [installation and operations guide](docs/ANIME_ORGANIZER.md).
