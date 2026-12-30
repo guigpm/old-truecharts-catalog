@@ -246,3 +246,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   `MetadataSources.find` pela ordem configurada quando necessário.
   `triage.folder_score` distingue igualdade, complemento e Levenshtein.
   A revisão e o relatório de TESTE mostram `folder_matches`.
+
+- `MetadataSources.find` compartilha o cache SQLite
+  `metadata_lookup_cache` entre revisão manual e varredura. A chave
+  inclui fonte, título e tipo. A varredura testa fontes habilitadas
+  pela ordem salva até obter candidatos de pasta.

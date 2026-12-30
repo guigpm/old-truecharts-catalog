@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.23 (app 0.2.22) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.24 (app 0.2.23) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1061,3 +1061,20 @@
 - Chart 0.2.23 vincula a tag `anime-organizer-v0.2.22` (`fcfcaba`).
   CI amd64 com FFmpeg, Helm lint e 77 testes do catálogo passaram.
   O GHCR e o Harbor retornaram o mesmo digest.
+
+## Anime Organizer — cache persistente e ordem de fontes
+
+- Busca automática e manual consultam `metadata_lookup_cache` no
+  SQLite de Data. A chave inclui provedor, título normalizado e tipo.
+  Respostas com correspondência duram sete dias e respostas válidas
+  vazias, seis horas. Falhas HTTP ou do provedor não são armazenadas.
+- A varredura consulta somente as fontes habilitadas para séries ou
+  filmes. A primeira fonte com uma pasta correspondente decide a
+  sugestão. Se não houver pasta, o próximo provedor é consultado.
+- Testes simulados confirmaram persistência após reabrir, inversão
+  AniDB/AniList, configuração só AniList, fallback, expiração e distinção
+  entre busca vazia e falha. A suíte local passou 38 casos e reservou
+  dois testes FFmpeg para a imagem.
+- O chart 0.2.24 vincula `anime-organizer-v0.2.23` (`677d2ab`).
+  A CI validou amd64 com FFmpeg. GHCR e Harbor retornaram o mesmo
+  digest. Helm lint e os 77 testes do catálogo passaram.

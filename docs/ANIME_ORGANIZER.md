@@ -234,7 +234,17 @@ como ano entre parênteses, são classificados separadamente. Variações
 ortográficas usam similaridade de Levenshtein acima de 90%. Se a busca
 local não encontrar nome exato ou com complemento, o app consulta as
 fontes configuradas para séries ou filmes e compara os nomes alternativos
-retornados. Repetições do mesmo título na varredura reaproveitam a busca.
+retornados. A partir do chart 0.2.24, o primeiro provedor habilitado
+que tiver uma pasta correspondente determina as sugestões de metadados.
+Se não houver pasta compatível, o próximo provedor é consultado.
+A ordem vem de **Configuração → Fontes de metadados** e é separada
+para **Séries** e **Filmes**.
+
+A consulta automática e a manual compartilham o cache SQLite de Data.
+O cache distingue provedor, título normalizado e tipo. Uma resposta com
+resultados dura sete dias. Uma resposta válida sem resultado dura seis
+horas. Falhas ficam de fora do cache. A prioridade é aplicada mesmo
+quando as respostas vêm do cache, inclusive depois de reiniciar o pod.
 
 Abra **Pastas correspondentes** nos resultados do TESTE ou na revisão.
 A seção lista a pasta, a similaridade, o tipo de correspondência e a
