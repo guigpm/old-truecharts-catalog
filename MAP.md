@@ -217,3 +217,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   e aguarda a barreira da gravadora antes do relatório. Resultados de
   análise usam Data como fila persistente; transações administrativas
   passam inteiras pela mesma gravadora.
+
+- O TESTE usa `test-checkpoints/<id>/analysis.sqlite3` no Data para
+  preservar inventário, downloads e decisões da execução. `scan`
+  compara os fingerprints dos caminhos concluídos na retomada e
+  `/api/tasks/current` expõe a contagem de itens reaproveitados.

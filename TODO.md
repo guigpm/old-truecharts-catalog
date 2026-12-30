@@ -79,3 +79,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
   Se o custo de commits e fsync for dominante, testar lotes curtos de
   análises. Se cópias atrasarem a fila, avaliar publicação por estágios
   com registro explícito de recuperação antes de separar a transação.
+
+- [ ] Medir o tempo de retomada de um TESTE no NAS após criar um checkpoint, confirmar a contagem de retomados e verificar o relatório após mudar um vídeo entre reinícios.

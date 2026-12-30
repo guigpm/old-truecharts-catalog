@@ -311,12 +311,22 @@ Arquivos reencodados, remuxados ou com conteúdo diferente passam pela
 análise normal. A ausência de correspondência significa que nenhuma
 cópia idêntica foi confirmada na biblioteca configurada até aquele ponto.
 
-Mantenha o mesmo PVC ou dataset de **Data** ao atualizar. O app recoloca
-a execução interrompida na fila com o mesmo número, enumera as origens
-novamente e reaproveita o cache persistente. Depois de desativar TESTE no painel,
-execute **Varrer origens** para recalcular o plano operacional com
-o cache e as regras atuais. As análises iniciadas com o chart 0.2.8
-ainda não tinham esse cache persistente.
+### Retomada do TESTE
+
+Mantenha o mesmo PVC ou dataset de **Data** ao atualizar. A partir do
+chart 0.2.18, cada execução de TESTE mantém o inventário e os resultados
+já confirmados em um checkpoint. Na retomada com o mesmo número, o app
+enumera as origens e confere o fingerprint dos itens concluídos pelos
+metadados do arquivo. Os itens intactos entram no progresso como
+**retomados**. Itens novos ou alterados voltam para análise.
+
+O inventário da biblioteca e as regras são os da execução retomada.
+Inicie um novo TESTE para atualizar essas informações. O checkpoint
+é removido quando o relatório e a conclusão forem gravados.
+Execuções iniciadas antes do chart 0.2.18 ainda precisam construir
+o primeiro checkpoint, mas podem aproveitar SHA-256 e evidências
+que já estavam no SQLite de Data. Execute **Varrer origens** depois
+de desativar TESTE para montar o plano operacional.
 
 ### Gravações de análise pendentes
 

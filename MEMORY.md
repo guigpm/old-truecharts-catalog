@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.17 (app 0.2.16) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.18 (app 0.2.17) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -962,3 +962,21 @@
 - Chart 0.2.17 vincula a tag `anime-organizer-v0.2.16` (`843e773`).
   CI amd64 com FFmpeg, Helm lint e 77 testes do catálogo passaram.
   GHCR e Harbor retornaram o mesmo digest. Falta medir vazão no NAS.
+
+## Anime Organizer — checkpoint de varredura TESTE
+
+- Antes, a retomada restaurava o ID e o cache de mídia, mas recriava o
+  SQLite temporário e percorria todos os caminhos para reconstruir o
+  relatório. O TESTE agora guarda inventário e resultados em
+  `test-checkpoints/<id>` no Data. Na retomada, compara metadados dos
+  itens concluídos e prepara apenas pendentes, novos ou modificados.
+- A telemetria mostra retomados e estima o restante pela taxa dos
+  processados nesta tentativa. Um TESTE antigo reutiliza o cache de
+  SHA existente, mas só passa a ter checkpoints após rodar na versão nova.
+- A suíte simulou interrupção, mudança de um vídeo e retomada. Confirmou
+  que o inventário não foi refeito, o item intacto não passou pelo
+  scanner e o relatório preservou os resultados. Passaram 31 casos
+  locais, com dois casos FFmpeg reservados à imagem.
+- Chart 0.2.18 vincula `anime-organizer-v0.2.17` (`71d33bb`).
+  CI amd64 com FFmpeg, Helm lint e os 77 testes do catálogo passaram.
+  GHCR e Harbor retornaram o mesmo digest. Falta medir a retomada no NAS.
