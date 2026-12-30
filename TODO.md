@@ -72,3 +72,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [x] Identificar o HTTP 500 do painel. O traceback do NAS confirmou SQLITE_BUSY/LOCKED com `database is locked` durante consultas de classificação, simulação e aprovações.
 - [ ] Validar o upgrade com WAL no TrueNAS mantendo Data e consultar essas três rotas durante a retomada da varredura. Investigar separadamente a origem do erro do observador fsnotify se voltar a ocorrer.
+
+- [ ] Validar no NAS a recuperação de um SHA pendente com o mesmo Data após reiniciar. Verificar se há outros salvamentos independentes que precisam de fila própria, com validação de identidade e ordem antes do replay.

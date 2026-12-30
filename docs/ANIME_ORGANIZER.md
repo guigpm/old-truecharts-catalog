@@ -318,6 +318,20 @@ execute **Varrer origens** para recalcular o plano operacional com
 o cache e as regras atuais. As análises iniciadas com o chart 0.2.8
 ainda não tinham esse cache persistente.
 
+### Gravações de análise pendentes
+
+A partir do chart 0.2.16, o app tenta gravar cada análise até três
+vezes, com três segundos entre tentativas se o SQLite estiver
+ocupado. Se o bloqueio persistir, o resultado vai para
+`pending-analysis/<identidade>/<SHA-256>.json` em **Data**.
+A identidade separa origens e caminhos que têm o mesmo conteúdo.
+
+A fila roda quando não há tarefas normais. Antes de gravar, o app
+verifica se o arquivo ainda tem o mesmo fingerprint. Uma varredura
+pode reaproveitar o resultado diretamente da fila, inclusive após
+reiniciar. A fila guarda análises, sem executar cópias, aprovações ou
+exportações. Preserve **Data** durante upgrades e backups.
+
 Em **Triagem**, revise downloads e classificações. **Biblioteca**
 reúne o inventário e os arquivos organizados. **Configuração** reúne
 o modo TESTE, as threads, as fontes de metadados e as regras aprendidas. A interface usa Bootstrap servido pelo próprio app

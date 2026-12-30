@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.15 (app 0.2.13) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.16 (app 0.2.15) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -926,3 +926,22 @@
 - Chart 0.2.15 vincula `anime-organizer-v0.2.13` (`3c8a6ac`).
   A CI validou amd64 e FFmpeg. O espelho no Harbor tem o mesmo
   digest do GHCR. Helm lint e os 77 testes do catálogo passaram.
+
+## Anime Organizer — retentativas e fila de análises
+
+- SQL de análise e classificação de downloads usa até três tentativas
+  com intervalo de três segundos em SQLITE_BUSY/LOCKED. Cada tentativa
+  começa em conexão própria após o encerramento da anterior.
+- Resultados de análise que esgotam suas tentativas são gravados
+  atomicamente no Data como `pending-analysis/<identidade>/<sha256>.json`.
+  O worker drena em baixa prioridade, valida fingerprint e evita
+  sobrescrever uma análise mais recente. A análise também pode ser
+  reaproveitada diretamente do arquivo pendente. Cópias, exportações
+  e aprovações com efeitos externos não têm replay automático.
+- A suíte simulou um bloqueio SQLite real, confirmou as duas esperas,
+  verificou persistência e reaproveitamento após reabrir o organizador
+  e confirmou propagação da falha se o armazenamento da fila falhar.
+- Dois arquivos com o mesmo SHA foram preservados e importados através
+  de diretórios distintos. A CI amd64 com FFmpeg validou a tag
+  `anime-organizer-v0.2.15` (`59ba301`), e o Harbor confirmou o digest
+  do GHCR. Helm lint e os 77 testes do catálogo passaram.

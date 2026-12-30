@@ -205,3 +205,9 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - O SQLite persistente é iniciado em WAL por `organizer.py`. Escritas
   continuam serializadas por transação. A API converte SQLITE_BUSY e
   SQLITE_LOCKED em HTTP 503; o chart usa uma réplica e estratégia Recreate.
+
+- `organizer.py` abre uma conexão nova para cada tentativa de gravar
+  resultados e registros de downloads. Se o SQLite continuar ocupado,
+  resultados de análise são publicados atomicamente em Data, sob
+  `pending-analysis/<identidade>/<sha256>.json`. O worker em `app.py`
+  importa um item quando não há tarefas normais.
