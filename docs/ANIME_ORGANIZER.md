@@ -295,6 +295,10 @@ O scanner pula essas pastas e seus descendentes em qualquer nível das
 origens na próxima varredura ou retomada. A biblioteca continua sendo
 inventariada normalmente.
 
+Em **Acompanhamento → Fila**, use **Remover da fila** para cancelar
+uma tarefa pendente. Ela permanece no histórico com status **Cancelada**.
+O comando fica disponível até a tarefa começar a executar.
+
 Em **Histórico de execuções**, pesquise pelo número, tipo, status ou erro.
 **Arquivos analisados** permite buscar por nome, destino, hash de amostra
 ou SHA-256 completo. **Só duplicados** filtra os arquivos confirmados

@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.21 (app 0.2.20) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.22 (app 0.2.21) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1029,4 +1029,18 @@
   lista. A API e o Chrome confirmaram que a lista persiste. A validação
   amd64 com FFmpeg passou para a tag `anime-organizer-v0.2.20`
   (`a007a58`). O chart 0.2.21 fixa o digest confirmado no GHCR e no
+  Harbor. Helm lint e os 77 testes do catálogo passaram.
+
+## Anime Organizer — cancelamento de tarefas pendentes
+
+- A fila do site permite cancelar tarefas que ainda estão em estado
+  queued. A API autenticada e a seleção da próxima tarefa usam a mesma
+  gravadora. A alteração condicional conserva o histórico e o último
+  relatório de TESTE. Solicitações repetidas são idempotentes.
+- Os testes cobrem autorização, cancelamento, busca no histórico,
+  reenvio e a recusa de cancelar uma tarefa em execução. A suíte
+  local passou 35 casos e reservou dois testes FFmpeg para a imagem.
+- Chrome confirmou que uma tarefa cancelada sai da fila e fica no
+  histórico. A imagem da tag `anime-organizer-v0.2.21` (`68c3830`)
+  passou nos testes amd64 com FFmpeg e foi confirmada no GHCR e no
   Harbor. Helm lint e os 77 testes do catálogo passaram.

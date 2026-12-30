@@ -237,3 +237,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   A enumeração de origens em `organizer.py` poda a travessia por
   nome inteiro sem distinção de maiúsculas e minúsculas. O inventário
   da biblioteca não aplica essa lista.
+
+- `POST /api/tasks/{id}/cancel` registra o cancelamento de tarefas
+  pendentes. A gravadora serializa o cancelamento e a seleção da
+  próxima tarefa. O relatório de TESTE ignora tarefas canceladas.
