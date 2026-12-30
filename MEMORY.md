@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.13 (app 0.2.11) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.14 (app 0.2.12) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -894,3 +894,19 @@
   `anime-organizer-v0.2.11` em `ade5731`. O chart 0.2.13 fixa o
   digest confirmado no GHCR e no Harbor. Helm lint e os 77 testes
   do catálogo passaram.
+
+## Anime Organizer — falhas parciais no painel
+
+- Uma captura do NAS mostrava HTTP 500 em uma chamada do painel, com
+  progresso e histórico disponíveis. A rota e a exceção do servidor
+  não eram identificáveis na captura.
+- O painel agora consulta status antes das listas, mantém os controles
+  disponíveis quando uma lista falha e indica rota e status para
+  respostas sem JSON. Validado no Chrome com HTTP 500 em texto
+  injetado no inventário. A API de TESTE continuou funcional.
+- O pool limita o número de análises simultâneas. SQLite usa conexões
+  individuais e apura a concorrência de escrita por transação. A
+  mudança no painel não altera a concorrência ou o acesso ao banco.
+- O chart 0.2.14 fixa a imagem linux/amd64 do Charts-Extras `9537ea4`
+  publicada pela tag `anime-organizer-v0.2.12`, com o mesmo digest
+  confirmado no Harbor. Helm lint e os 77 testes do catálogo passaram.

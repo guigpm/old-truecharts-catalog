@@ -198,3 +198,6 @@ estáveis 1.x e confirma o digest da imagem oficial.
 
 - No painel, a aba **Configuração** reúne os controles de varredura,
   as fontes de metadados e as regras aprendidas em `index.html`.
+
+- O painel carrega `/api/status` antes das listas, mostra falhas
+  HTTP por seção e inclui rota e código quando a resposta não é JSON.
