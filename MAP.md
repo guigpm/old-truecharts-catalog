@@ -232,3 +232,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   em TESTE. Por padrão, `library_match` retorna candidatos por amostra,
   marcados para revisão. SHA-256 válidos no cache continuam usados
   para confirmações exatas sem releitura.
+
+- `/api/scan/ignored-directories` salva nomes de pasta em Data.
+  A enumeração de origens em `organizer.py` poda a travessia por
+  nome inteiro sem distinção de maiúsculas e minúsculas. O inventário
+  da biblioteca não aplica essa lista.

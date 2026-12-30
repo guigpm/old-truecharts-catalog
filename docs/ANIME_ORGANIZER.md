@@ -288,6 +288,13 @@ e cópias são aplicadas em ordem. O painel mostra o número de threads
 da tarefa atual. Se o armazenamento já estiver saturado, use 1 e
 compare a vazão antes de aumentar.
 
+Em **Configuração → Varredura → Pastas a ignorar nas origens**, informe
+um nome de pasta por linha, por exemplo `incomplete` ou `temp-downloads`.
+A comparação usa o nome inteiro sem diferenciar maiúsculas e minúsculas.
+O scanner pula essas pastas e seus descendentes em qualquer nível das
+origens na próxima varredura ou retomada. A biblioteca continua sendo
+inventariada normalmente.
+
 Em **Histórico de execuções**, pesquise pelo número, tipo, status ou erro.
 **Arquivos analisados** permite buscar por nome, destino, hash de amostra
 ou SHA-256 completo. **Só duplicados** filtra os arquivos confirmados

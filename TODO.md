@@ -85,3 +85,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Medir a leitura e a velocidade no NAS durante o primeiro TESTE do chart 0.2.19. Confirmar hashes de amostra no painel e a promoção para SHA-256 após uma cópia de homologação.
 
 - [ ] Comparar no NAS a vazão do chart 0.2.20 com confirmação integral desligada e ligada em arquivos que já existem na biblioteca. Medir separadamente o tempo de probe quando não houver candidato.
+
+- [ ] Homologar no NAS a lista de pastas ignoradas em uma origem real de downloads incompletos.

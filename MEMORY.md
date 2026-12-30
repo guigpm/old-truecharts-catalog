@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.20 (app 0.2.19) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.21 (app 0.2.20) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1017,3 +1017,16 @@
   Chrome validou a distinção do candidato e o controle persistente.
   CI amd64 com FFmpeg, Helm lint e 77 testes do catálogo passaram.
   O mesmo digest foi confirmado no GHCR e no Harbor.
+
+## Anime Organizer — pastas ignoradas
+
+- O painel permite cadastrar nomes em Configuração → Varredura, um
+  por linha. O scanner poda a travessia das origens em TESTE e em
+  operação, incluindo subpastas, na próxima varredura ou retomada.
+  O inventário da biblioteca não usa a lista.
+- Validado com arquivos sintéticos nos dois modos, incluindo caixa
+  diferente, nomes parecidos, inventário da biblioteca e limpeza da
+  lista. A API e o Chrome confirmaram que a lista persiste. A validação
+  amd64 com FFmpeg passou para a tag `anime-organizer-v0.2.20`
+  (`a007a58`). O chart 0.2.21 fixa o digest confirmado no GHCR e no
+  Harbor. Helm lint e os 77 testes do catálogo passaram.
