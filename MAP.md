@@ -251,3 +251,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   `metadata_lookup_cache` entre revisão manual e varredura. A chave
   inclui fonte, título e tipo. A varredura testa fontes habilitadas
   pela ordem salva até obter candidatos de pasta.
+
+- `organizer.scan_batch` encaminha arquivos sem candidato na primeira
+  etapa e devolve os candidatos por amostra para `verifying_library`.
+  A gravadora conclui a primeira etapa antes das leituras integrais
+  da segunda. A execução seletiva do hash mantém o modo TESTE rápido.

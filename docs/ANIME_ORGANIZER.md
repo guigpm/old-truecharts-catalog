@@ -352,6 +352,14 @@ vale ao iniciar ou retomar e atua nos próximos arquivos processados.
 A operação real continua usando o SHA-256 completo para confirmar
 duplicatas antes de tomar decisões sobre cópias.
 
+A partir do chart 0.2.25, as verificações integrais de candidatos
+por amostra ficam para a etapa **Verificando candidatos na biblioteca**.
+Antes dessa etapa, os arquivos sem candidato são analisados e encaminhados
+para aprovação ou para cópia, conforme as regras de automação. A
+verificação posterior registra cópias idênticas sem duplicá-las. Se o
+conteúdo divergir, o arquivo segue o fluxo de análise e revisão. Em
+TESTE rápido a confirmação integral continua desativada.
+
 Ao copiar, o app calcula o SHA-256 na mesma leitura que grava o destino.
 Com a verificação de cópia habilitada, o app relê o destino temporário
 para confirmar o conteúdo antes de publicá-lo.
