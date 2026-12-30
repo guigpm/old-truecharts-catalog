@@ -2,9 +2,12 @@
 
 ## Resumo atual
 
-- Anime Organizer chart 0.2.8 está preparado para homologação em datasets
-  isolados. Chart fixado por digest, com GHCR público por padrão e Harbor opcional. As origens são somente
-  leitura; o escopo opcional `animes` usa Indexer 0.1.10 e Gateway 0.1.6.
+- O Anime Organizer chart 0.2.9 (app 0.2.7) está preparado para homologação em datasets isolados.
+  O painel tem histórico pesquisável, tempos em horas e consulta por
+  SHA-256. O estado persistente de `/data` guarda evidência de vídeos
+  analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
+  opcional. As origens são somente leitura. O escopo opcional `animes`
+  usa Indexer 0.1.10 e Gateway 0.1.6.
 
 - AnythingLLM 1.21.0 e RAGFlow 1.1.0 estão disponíveis no train stable
   em charts 1.0.0 com armazenamento isolado e portas 30901 e 30902.
@@ -790,3 +793,30 @@
   instalação no TrueNAS. Para Immich 3, migrar banco para extensão suportada e
   validar o chart antes de alterar `version_major`.
 - `AGENTS.md` já estava não rastreado antes da tarefa e foi preservado.
+
+
+## Anime Organizer — análise persistente e retomada
+
+- `organizer.py` grava fingerprint, parâmetros do probe, SHA-256 e
+  evidência na tabela `file_analysis` após cada vídeo avulso elegível.
+  O cache é compartilhado com TESTE, que segue isolando aprovações e
+  previsões no SQLite temporário. Hashes iguais formam grupos consultáveis.
+- `app.py` publica `/api/tasks/history` e `/api/analysis`.
+  A tarefa interrompida volta à fila com o mesmo ID e usa os resultados
+  persistidos. O progresso volta a enumerar as origens e mostra caminhos
+  relativos. A duração de execuções antigas sem término registrado
+  permanece em branco.
+- O teste de aplicação simulou interrupção com um vídeo já persistido,
+  confirmou reaproveitamento em TESTE e em operação, consulta de duplicados,
+  destino após aprovação e invalidação depois de alterar um vídeo.
+  A suíte local executou 23 testes e deixou dois casos FFmpeg para o
+  contêiner da CI. No Chrome, foram verificados caminhos relativos, horas
+  e busca de execuções e hashes.
+- A tag `anime-organizer-v0.2.7` no Charts-Extras (commit `07adbb8`)
+  passou no job OCI com FFmpeg. Validado linux/amd64 no GHCR. A cópia
+  feita com Docker local no Harbor confirmou o mesmo digest
+  `sha256:1b31b89fa9adcfb16cf5b2b4464ec1d8b7e1a95ae74507167d5558b7abc3a225`.
+  O chart 0.2.9 fixa esse digest. Helm lint e os 76 testes do catálogo passaram.
+- Homologação no TrueNAS segue pendente. Preservar o PVC ou dataset de
+  Data. A versão anterior ao cache não persistiu os hashes da varredura
+  em andamento.

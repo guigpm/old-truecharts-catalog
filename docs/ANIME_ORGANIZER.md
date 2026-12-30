@@ -32,7 +32,8 @@ A opção TESTE vem marcada e permanece ativa até você desmarcá-la na
 configuração do TrueNAS. O painel mostra o caminho de destino quando
 identificável e separa cópias previstas, itens para revisão, colisões,
 bloqueios e arquivos excluídos. A análise lê a origem e a biblioteca.
-Apenas o relatório e o estado da tarefa são gravados no SQLite persistente.
+No chart 0.2.9, relatórios, tarefas, hashes e evidências de mídia são
+gravados no SQLite persistente.
 
 A biblioteca e a exportação ficam montadas em modo somente leitura.
 O teste mantém a validação de mídia e as regras de organização, mas
@@ -264,13 +265,33 @@ quando o contêiner chegou a iniciar.
 
 ## Acompanhamento das tarefas
 
-No chart 0.2.8, abra **Acompanhamento** para ver a tarefa atual, o
+Abra **Acompanhamento** para ver a tarefa atual, o
 diretório durante a contagem e o arquivo durante a análise. Quando a
 etapa tiver um total conhecido, o painel mostra quantos arquivos já
-passaram, a porcentagem e o tempo restante aproximado. A estimativa
+passaram, a porcentagem e o tempo restante aproximado em horas, minutos e segundos. A estimativa
 aparece após três arquivos concluídos e pode oscilar com arquivos
 maiores, compactados ou OCR. A contagem, consultas externas e geração
 do relatório aparecem como etapas sem total conhecido.
+
+Em **Histórico de execuções**, pesquise pelo número, tipo, status ou erro.
+**Arquivos analisados** permite buscar por nome, destino registrado ou
+SHA-256. Ative **Só duplicados** ou clique em um hash para listar os
+registros com o mesmo conteúdo. As origens aparecem numeradas e os
+caminhos são relativos. Os registros representam a última análise de
+cada arquivo e podem incluir arquivos que já saíram do NAS.
+
+A primeira análise calcula SHA-256 lendo todo o conteúdo dos vídeos
+avulsos elegíveis. Ela persiste a evidência a cada arquivo, inclusive
+em TESTE. Em novas varreduras, atributos do vídeo, das legendas e do
+OCR permitem reaproveitar o trabalho pesado. Regras e destinos são
+recalculados. O diagnóstico de duplicados não altera a biblioteca.
+
+Mantenha o mesmo PVC ou dataset de **Data** ao atualizar. O app recoloca
+a execução interrompida na fila com o mesmo número, enumera as origens
+novamente e reaproveita o cache persistente. Depois de desmarcar TESTE,
+execute **Varrer origens** para recalcular o plano operacional com
+o cache e as regras atuais. As análises iniciadas com o chart 0.2.8
+ainda não tinham esse cache persistente.
 
 Em **Triagem**, revise downloads e classificações. **Biblioteca**
 reúne o inventário e os arquivos organizados. **Metadados** reúne

@@ -165,7 +165,11 @@ estáveis 1.x e confirma o digest da imagem oficial.
   `templates/deployment.yaml` mantém caminhos válidos e permite omissão. O Gateway permite esse escopo quando
   concedido explicitamente no grant.
 - Em TESTE, `organizer.py` simula em um SQLite temporário. O painel
-  consulta `/api/simulation`; o chart monta biblioteca e exportação
+  consulta `/api/simulation`. A análise de vídeos avulsos também grava
+  SHA-256, evidência e origem da análise em `file_analysis` no SQLite
+  persistente. Na retomada, a fila mantém o ID e o scanner reaproveita
+  a análise por origem e caminho quando as entradas permanecem válidas.
+  O chart monta biblioteca e exportação
   somente para leitura enquanto a opção estiver marcada.
 - `templates/_storage.tpl` normaliza os caminhos com `clean` e trata
   raízes do seletor ou valores opcionais fora de `/mnt/<pool>/<dataset>`
@@ -177,4 +181,6 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - `metadata.py` resolve as fontes selecionadas em `/api/metadata/settings`;
   o chart usa GHCR público por padrão e oferece Harbor com Secret.
 - O painel usa Bootstrap local. `organizer.py` publica a telemetria
-  da etapa atual, lida por `/api/tasks/current` em `app.py`.
+  da etapa atual, lida por `/api/tasks/current` em `app.py`. A busca de execuções usa
+  `/api/tasks/history`; a busca de arquivos, destinos e duplicados usa
+  `/api/analysis`. Ambos são autenticados e paginados.
