@@ -289,27 +289,26 @@ da tarefa atual. Se o armazenamento já estiver saturado, use 1 e
 compare a vazão antes de aumentar.
 
 Em **Histórico de execuções**, pesquise pelo número, tipo, status ou erro.
-**Arquivos analisados** permite buscar por nome, destino registrado ou
-SHA-256. Ative **Só duplicados** ou clique em um hash para listar os
-registros com o mesmo conteúdo. As origens aparecem numeradas e os
-caminhos são relativos. Os registros representam a última análise de
-cada arquivo e podem incluir arquivos que já saíram do NAS.
+**Arquivos analisados** permite buscar por nome, destino, hash de amostra
+ou SHA-256 completo. **Só duplicados** filtra os arquivos confirmados
+pelo hash integral. As origens aparecem numeradas e os caminhos são
+relativos. Os registros representam a última análise de cada arquivo.
 
-A primeira análise calcula SHA-256 lendo todo o conteúdo dos vídeos
-avulsos elegíveis. Ela persiste a evidência a cada arquivo, inclusive
-em TESTE. Em novas varreduras, atributos do vídeo, das legendas e do
-OCR permitem reaproveitar o trabalho pesado. Regras e destinos são
-recalculados. O diagnóstico de duplicados não altera a biblioteca.
+A partir do chart 0.2.19, a primeira análise registra o fingerprint
+e um hash de amostras do início, meio e fim. Ela persiste a evidência
+mesmo em TESTE. Em novas varreduras, atributos do vídeo, das legendas
+e do OCR permitem reaproveitar a análise. Regras e destinos são
+recalculados. Um SHA-256 completo já salvo continua válido para o
+mesmo fingerprint.
 
-No chart 0.2.10, o painel diferencia a cópia registrada pelo organizador
-de uma cópia idêntica encontrada na biblioteca. Cópias manuais renomeadas
-são reconhecidas pelo SHA-256. A verificação procura candidatos de mesmo
-tamanho e descarta diferenças nas amostras do início e do fim antes de
-ler toda a cópia. O hash da biblioteca é guardado no SQLite. O TESTE
-dispensa o probe para vídeos já presentes e sem legendas externas.
-Arquivos reencodados, remuxados ou com conteúdo diferente passam pela
-análise normal. A ausência de correspondência significa que nenhuma
-cópia idêntica foi confirmada na biblioteca configurada até aquele ponto.
+O organizador procura candidatos com o mesmo tamanho na biblioteca,
+inclusive cópias manuais renomeadas. Amostras diferentes eliminam
+candidatos. Quando as amostras coincidem, a confirmação usa SHA-256
+integral. Vídeos reencodados ou alterados seguem pela análise normal.
+
+Ao copiar, o app calcula o SHA-256 na mesma leitura que grava o destino.
+Com a verificação de cópia habilitada, o app relê o destino temporário
+para confirmar o conteúdo antes de publicá-lo.
 
 ### Retomada do TESTE
 

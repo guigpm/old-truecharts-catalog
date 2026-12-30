@@ -222,3 +222,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   preservar inventário, downloads e decisões da execução. `scan`
   compara os fingerprints dos caminhos concluídos na retomada e
   `/api/tasks/current` expõe a contagem de itens reaproveitados.
+
+- `media.sample_checksum` usa amostras do início, meio e fim.
+  `organizer.analyze` só promove o hash para SHA-256 integral quando há
+  candidato na biblioteca. `media.copy` retorna o SHA-256 calculado
+  enquanto escreve a cópia temporária, e a aprovação o guarda no SQLite.
