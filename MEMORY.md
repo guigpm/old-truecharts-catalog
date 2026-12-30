@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.11 (app 0.2.9) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.12 (app 0.2.10) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -859,3 +859,25 @@
   no chart 0.2.11 teve o mesmo digest confirmado no Harbor após espelho
   pelo Docker local. Helm lint e os 76 testes do catálogo passaram.
   A vazão com mídia real no TrueNAS segue pendente.
+
+## Anime Organizer — mudança do modo TESTE pelo painel
+
+- O endpoint autenticado `POST /api/scan/test-mode` grava o modo no
+  SQLite de Data. A configuração do chart segue como valor inicial
+  e preserva a política anterior até a primeira mudança no painel.
+- O modo é verificado ao reivindicar tarefas e antes de publicar cópias
+  e exportações. Ativar TESTE converte varreduras operacionais em fila
+  e descarta exportações pendentes. A troca é rejeitada durante a
+  operação real, e simulações iniciadas conservam seu modo.
+- No chart 0.2.12, biblioteca e exportação são graváveis no pod para
+  permitir a troca. O app aplica os bloqueios durante TESTE. As
+  origens continuam somente leitura.
+- A suíte local executou 26 testes e deixou dois FFmpeg para a CI.
+  A API foi validada em troca de modo, persistência, autenticação
+  e proteção de tarefas ativas. O Chrome confirmou cancelamento,
+  confirmação, recarga e reativação do TESTE.
+- Em dataset sintético, o modo operacional permitiu uma cópia e uma
+  exportação, e sua reativação bloqueou ambas. A imagem amd64 foi
+  publicada pela tag `anime-organizer-v0.2.10` em `81e9a32` e espelhada
+  no Harbor com digest idêntico. Helm lint e os 77 testes do catálogo
+  passaram. A homologação do upgrade no NAS segue pendente.

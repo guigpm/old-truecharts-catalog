@@ -172,8 +172,11 @@ estáveis 1.x e confirma o digest da imagem oficial.
   O inventário da biblioteca persiste antes do TESTE. `library_match`
   filtra candidatos por tamanho, descarta amostras diferentes e confirma
   identidade por SHA-256. `/api/analysis` mostra o caminho encontrado
-  independentemente da coluna de cópias registradas. O chart monta biblioteca e exportação
-  somente para leitura enquanto a opção estiver marcada.
+  independentemente da coluna de cópias registradas. No chart 0.2.12,
+  biblioteca e exportação são montadas com permissão de gravação e as
+  origens seguem somente leitura. `/api/scan/test-mode` salva a escolha
+  no SQLite de Data. `organizer.py` aplica o bloqueio de escrita durante
+  TESTE e mantém explícito o modo de cada varredura.
 - `templates/_storage.tpl` normaliza os caminhos com `clean` e trata
   raízes do seletor ou valores opcionais fora de `/mnt/<pool>/<dataset>`
   como vazios: data usa PVC, temporário usa emptyDir e exportação RAG fica

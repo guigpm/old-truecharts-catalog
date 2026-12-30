@@ -22,28 +22,30 @@
 5. Use ClusterIP no acesso interno ou configure Ingress com Secret TLS.
    O NodePort 31821 é opcional e deve ficar em uma rede de administração
    confiável quando não houver TLS na frente.
-6. Mantenha **Policy → TESTE — visualizar resultado sem aplicar** marcado.
+6. Mantenha **Policy → Initial TESTE mode** marcado.
    O app inicia a análise e mostra a previsão em **Resultado esperado**.
    Use **Executar teste** para repetir.
 
 ## Prévia da primeira instalação
 
-A opção TESTE vem marcada e permanece ativa até você desmarcá-la na
-configuração do TrueNAS. O painel mostra o caminho de destino quando
+O TESTE é o padrão na primeira instalação. A partir do chart 0.2.12,
+o modo pode ser alterado no site e a escolha fica salva no SQLite de **Data**. O painel mostra o caminho de destino quando
 identificável e separa cópias previstas, itens para revisão, colisões,
 bloqueios e arquivos excluídos. A análise lê a origem e a biblioteca.
 No chart 0.2.9, relatórios, tarefas, hashes e evidências de mídia são
 gravados no SQLite persistente.
 
-A biblioteca e a exportação ficam montadas em modo somente leitura.
-O teste mantém a validação de mídia e as regras de organização, mas
-registra compactados sem extrair, bloqueia a exportação RAG e não aplica
-aprovações ou alterações de regras. A previsão não valida uma gravação
+As origens ficam montadas somente para leitura. A biblioteca e a
+exportação são graváveis no pod para permitir a troca de modo pelo site.
+Durante TESTE, o aplicativo bloqueia cópias, exportação RAG e extração
+de compactados e mantém a validação de mídia e as regras de organização. A previsão não valida uma gravação
 real no dataset. Confira a ACL antes de habilitar as cópias.
 
-Quando estiver satisfeito, edite o aplicativo, desmarque **TESTE** e salve.
-A previsão não se transforma em tarefa de cópia. Execute uma nova
-varredura para iniciar o fluxo normal. **Scan interval** em zero mantém
+Em **Acompanhamento → Configuração da varredura**, clique em
+**Desativar TESTE** e confirme. Use **Varrer origens** para a operação
+manual. A simulação em andamento termina como simulação. **Ativar TESTE**
+torna simulações as varreduras operacionais que ainda estão na fila e
+exige aguardar o fim de operações reais em andamento. **Scan interval** em zero mantém
 execução manual. A automação exige uma regra confirmada e evidência de
 português, e cópias ambíguas passam por aprovação.
 
@@ -307,7 +309,7 @@ cópia idêntica foi confirmada na biblioteca configurada até aquele ponto.
 
 Mantenha o mesmo PVC ou dataset de **Data** ao atualizar. O app recoloca
 a execução interrompida na fila com o mesmo número, enumera as origens
-novamente e reaproveita o cache persistente. Depois de desmarcar TESTE,
+novamente e reaproveita o cache persistente. Depois de desativar TESTE no painel,
 execute **Varrer origens** para recalcular o plano operacional com
 o cache e as regras atuais. As análises iniciadas com o chart 0.2.8
 ainda não tinham esse cache persistente.

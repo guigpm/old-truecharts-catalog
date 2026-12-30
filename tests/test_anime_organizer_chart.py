@@ -115,6 +115,22 @@ class AnimeOrganizerChartTest(unittest.TestCase):
                 self.assertEqual(items["ConfigMap"]["data"]["DRY_RUN"], str(test_enabled).lower())
 
     @unittest.skipUnless(HELM, "Helm is required to render the app chart")
+    def test_dashboard_test_mode_can_switch_without_remounting(self):
+        chart = APP / "0.2.12"
+        command = [HELM, "template", "anime", str(chart), "--set",
+                   "storage.sources[0].name=mixed,storage.sources[0].path=/mnt/Test/downloads,"
+                   "storage.library=/mnt/Test/library,storage.knowledge=/mnt/Test/animes,"
+                   "credentials.existingSecret=app-secret"]
+        result = subprocess.run(command, check=True, text=True, capture_output=True)
+        items = {item["kind"]: item for item in yaml.safe_load_all(result.stdout) if item}
+        volumes = items["Deployment"]["spec"]["template"]["spec"]["containers"][0]["volumeMounts"]
+        mounts = {volume["name"]: volume for volume in volumes}
+        self.assertIs(mounts["source-mixed"]["readOnly"], True)
+        self.assertIs(mounts["library"]["readOnly"], False)
+        self.assertIs(mounts["knowledge"]["readOnly"], False)
+        self.assertEqual(items["ConfigMap"]["data"]["DRY_RUN"], "true")
+
+    @unittest.skipUnless(HELM, "Helm is required to render the app chart")
     def test_optional_truenas_selector_roots_keep_storage_fallbacks(self):
         chart = APP / "0.2.2"
         command = [HELM, "template", "anime", str(chart), "--set",

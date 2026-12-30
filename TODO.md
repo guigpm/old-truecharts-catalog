@@ -67,3 +67,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] No NAS, conferir uma cópia manual renomeada e medir o tempo de uma segunda varredura com hashes persistidos. Confirmar que um vídeo reencodado continua sujeito à análise normal.
 
 - [ ] Medir vazão de uma mesma amostra de mídia no TrueNAS com 1, 2 e 4 threads, usando caches equivalentes. Comparar arquivos por minuto, uso de CPU e latência do armazenamento.
+
+- [ ] No TrueNAS, atualizar com o mesmo PVC, desativar TESTE pelo painel e confirmar uma cópia em dataset de homologação. Reativar TESTE e confirmar que o bloqueio persiste após reiniciar o pod.
