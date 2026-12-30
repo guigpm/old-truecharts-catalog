@@ -195,3 +195,6 @@ estáveis 1.x e confirma o digest da imagem oficial.
   no SQLite de Data. `organizer.py` lê a configuração ao iniciar a
   varredura, prepara arquivos com um pool limitado e aplica as decisões
   em ordem no coordenador da tarefa. O padrão é 2, inclusive em TESTE.
+
+- No painel, a aba **Configuração** reúne os controles de varredura,
+  as fontes de metadados e as regras aprendidas em `index.html`.

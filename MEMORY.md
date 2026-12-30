@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.12 (app 0.2.10) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.13 (app 0.2.11) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -881,3 +881,16 @@
   publicada pela tag `anime-organizer-v0.2.10` em `81e9a32` e espelhada
   no Harbor com digest idêntico. Helm lint e os 77 testes do catálogo
   passaram. A homologação do upgrade no NAS segue pendente.
+
+## Anime Organizer — aba Configuração
+
+- A aba que continha metadados passa a se chamar Configuração.
+  Em `anime_organizer/index.html`, a seção Varredura reúne TESTE e
+  threads junto de fontes de metadados e regras aprendidas.
+- A suíte local executou 26 testes com dois casos FFmpeg reservados ao
+  contêiner. No Chrome em tela de 390 px, foram verificados a navegação,
+  a presença de AniDB e do campo de threads, e a mudança do modo TESTE.
+- Imagem amd64 validada pelo workflow com FFmpeg para a tag
+  `anime-organizer-v0.2.11` em `ade5731`. O chart 0.2.13 fixa o
+  digest confirmado no GHCR e no Harbor. Helm lint e os 77 testes
+  do catálogo passaram.

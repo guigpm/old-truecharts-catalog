@@ -41,7 +41,7 @@ Durante TESTE, o aplicativo bloqueia cópias, exportação RAG e extração
 de compactados e mantém a validação de mídia e as regras de organização. A previsão não valida uma gravação
 real no dataset. Confira a ACL antes de habilitar as cópias.
 
-Em **Acompanhamento → Configuração da varredura**, clique em
+Em **Configuração → Varredura**, clique em
 **Desativar TESTE** e confirme. Use **Varrer origens** para a operação
 manual. A simulação em andamento termina como simulação. **Ativar TESTE**
 torna simulações as varreduras operacionais que ainda estão na fila e
@@ -275,8 +275,7 @@ aparece após três arquivos concluídos e pode oscilar com arquivos
 maiores, compactados ou OCR. A contagem, consultas externas e geração
 do relatório aparecem como etapas sem total conhecido.
 
-A partir do chart 0.2.11, em **Acompanhamento → Configuração da
-varredura**, escolha de **1 a 16** threads de análise e clique em
+Em **Configuração → Varredura**, escolha de **1 a 16** threads de análise e clique em
 **Salvar**. O padrão é **2**. A configuração é gravada no SQLite de
 **Data** e entra em vigor na próxima varredura, inclusive no TESTE.
 A leitura, o hash e o probe de arquivos são paralelos. As decisões
@@ -315,6 +314,6 @@ o cache e as regras atuais. As análises iniciadas com o chart 0.2.8
 ainda não tinham esse cache persistente.
 
 Em **Triagem**, revise downloads e classificações. **Biblioteca**
-reúne o inventário e os arquivos organizados. **Metadados** reúne
-fontes e regras. A interface usa Bootstrap servido pelo próprio app
+reúne o inventário e os arquivos organizados. **Configuração** reúne
+o modo TESTE, as threads, as fontes de metadados e as regras aprendidas. A interface usa Bootstrap servido pelo próprio app
 e funciona sem CDN no navegador. [Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/)
