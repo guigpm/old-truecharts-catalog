@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.34 (app 0.2.33) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.35 (app 0.2.34) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1227,3 +1227,18 @@
   Falta homologar no NAS.
   Helm lint e os 77 testes do catálogo passaram. A CI amd64 com FFmpeg
   passou e GHCR e Harbor apresentaram o mesmo digest.
+
+## Anime Organizer — aprendizado autônomo da biblioteca
+
+- A varredura operacional com automação e preservação da biblioteca usa
+  pares SHA-256 e temporadas consistentes de título e número explícitos.
+  Aplica regras elegíveis na mesma tarefa, revalida a evidência e respeita
+  regras excluídas, cópias já existentes e legendas inconclusivas.
+- A suíte passou 48 casos locais e reservou dois de FFmpeg para a CI.
+  Os testes confirmaram ambos os tipos de evidência, reuso em outra
+  varredura, pendência por conflito e persistência da exclusão.
+- Chart 0.2.35 usa a tag `anime-organizer-v0.2.34` (`50c0bde`).
+  A homologação no NAS segue pendente.
+  Uma varredura com 500 séries sintéticas aprendeu 500 regras e copiou
+  500 episódios pendentes sem aprovações individuais. Helm lint e os 77
+  testes do catálogo passaram. GHCR e Harbor têm o mesmo digest amd64.

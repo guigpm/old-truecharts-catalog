@@ -488,3 +488,14 @@ sobre os arquivos já pendentes que atendem à regra. Consulte **Análise →
 Histórico de execuções → Ver logs** para acompanhar cópias, duplicados
 e conflitos. Rode **Varrer origens** antes se quiser incluir arquivos
 que ainda não foram analisados.
+
+### Aprendizado automático a partir da biblioteca
+
+Com **Automatically organize confirmed rules** habilitado no chart e TESTE
+desativado, **Varrer origens** aprende e aplica regras sem aprovação individual.
+A varredura usa correspondências SHA-256 ou uma pasta única de temporada com
+pelo menos dois episódios numerados e um padrão de nome consistente.
+**Configuração → Regras e sugestões** identifica as regras automáticas e
+mostra seus exemplos. Amostras, numeração absoluta e destinos conflitantes
+continuam para revisão. As cópias continuam sujeitas à confirmação da
+legenda, ao estado do arquivo de origem e à proteção contra sobrescrita.

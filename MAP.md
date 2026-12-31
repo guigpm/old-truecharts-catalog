@@ -170,6 +170,10 @@ estáveis 1.x e confirma o digest da imagem oficial.
   `deleted_rules` registra exclusões persistentes. `POST /api/rules` salva,
   ativa e enfileira `apply_rule` para aprovar pendências compatíveis.
   `organizer.py` valida a temporada e a pasta de destino na publicação.
+- A varredura operacional com automação chama `learn_existing_rules`
+  depois da confirmação de duplicados. Ela usa pares confirmados e
+  padrões de temporada no inventário, registra regras e aplica apenas as
+  que conservam evidência única. Regras excluídas e manuais têm prioridade.
 - O exportador grava `catalogo.md` em um dataset dedicado. O template
   do Indexer monta o dataset em modo somente leitura e o inclui em
   `SOURCES_JSON` sob `animes`. O seletor Anime export source em
