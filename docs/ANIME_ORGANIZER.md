@@ -445,3 +445,10 @@ Em **Triagem**, revise downloads e classificações. **Biblioteca**
 reúne o inventário e os arquivos organizados. **Configuração** reúne
 o modo TESTE, as threads, as fontes de metadados e as regras aprendidas. A interface usa Bootstrap servido pelo próprio app
 e funciona sem CDN no navegador. [Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/)
+
+### Classificação manual
+
+Escolha a categoria do vídeo e clique em **Salvar classificação**. A seleção
+fica visível imediatamente e permanece ao recarregar a página. Status e
+destino no resultado do TESTE são recalculados na próxima varredura.
+Selecione e salve **Deixar para revisão** para retirar a decisão manual.

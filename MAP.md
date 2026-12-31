@@ -159,6 +159,9 @@ estáveis 1.x e confirma o digest da imagem oficial.
   categorias, sugere correspondências no inventário e preserva padrões
   aprovados. `archive.py` extrai membros autorizados em processo limitado
   e `torrents.py` lê o inventário do qBittorrent em origens mapeadas.
+- A classificação manual é gravada em `content_decisions`. As APIs de
+  simulação e downloads incluem essa decisão juntamente com o resultado
+  da varredura. O painel mantém a seleção em edição durante a atualização.
 - O exportador grava `catalogo.md` em um dataset dedicado. O template
   do Indexer monta o dataset em modo somente leitura e o inclui em
   `SOURCES_JSON` sob `animes`. O seletor Anime export source em
