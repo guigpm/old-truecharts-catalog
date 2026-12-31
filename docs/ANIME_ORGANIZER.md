@@ -471,3 +471,20 @@ pelo nome do arquivo. Um filme de anime fica na seção de filmes.
 A Triagem abre em **Animes**. Use **Filmes**, **Outros** e **Inclusões e
 exclusões** para acessar as demais listas. Atualizar os dados mantém a
 aba escolhida. O agrupamento também se aplica ao modo TESTE.
+
+### Regras observadas e aplicação em lote
+
+Em **Configuração → Regras e sugestões**, confira as regras ensinadas e
+as sugestões encontradas nas suas cópias. A interface mostra o critério,
+o exemplo de destino e se a correspondência foi confirmada por SHA-256
+ou por amostras. Sugestões conflitantes aguardam revisão.
+
+Edite o nome, a temporada e a pasta de destino para usar, por exemplo,
+`S01` na origem e `Season 01` na biblioteca. Excluir registra o critério
+para que ele não volte como sugestão. Nenhum arquivo é removido.
+
+Com TESTE desativado, **Ativar e aplicar agora** enfileira uma operação
+sobre os arquivos já pendentes que atendem à regra. Consulte **Análise →
+Histórico de execuções → Ver logs** para acompanhar cópias, duplicados
+e conflitos. Rode **Varrer origens** antes se quiser incluir arquivos
+que ainda não foram analisados.

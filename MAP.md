@@ -166,6 +166,10 @@ estáveis 1.x e confirma o digest da imagem oficial.
   manual, da categoria da varredura e do nome do arquivo. Aprovações,
   downloads e resultados de TESTE usam os mesmos grupos no painel.
   Os grupos têm abas próprias em `index.html`, com Animes ativa na abertura.
+- `GET /api/rules` mostra regras ensinadas e sugestões de `library_patterns`.
+  `deleted_rules` registra exclusões persistentes. `POST /api/rules` salva,
+  ativa e enfileira `apply_rule` para aprovar pendências compatíveis.
+  `organizer.py` valida a temporada e a pasta de destino na publicação.
 - O exportador grava `catalogo.md` em um dataset dedicado. O template
   do Indexer monta o dataset em modo somente leitura e o inclui em
   `SOURCES_JSON` sob `animes`. O seletor Anime export source em

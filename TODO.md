@@ -102,3 +102,6 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Homologar as abas da Triagem no TrueNAS com origens mistas, em
   TESTE e na Central de Resolução, usando o chart 0.2.33.
+
+- [ ] Homologar no NAS a edição, exclusão persistente e aplicação em lote
+  das regras do Anime Organizer 0.2.34 com uma série e dados de teste.
