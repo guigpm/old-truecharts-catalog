@@ -460,3 +460,10 @@ de origem e suas subpastas**. A regra vale para o caminho escolhido dentro
 da origem atual. A opção de pasta aparece para itens dentro de uma pasta.
 Para desfazer, abra **Inclusões e exclusões**, clique em **Remover da lista
 de ignorados** e execute outra varredura. Os arquivos permanecem em disco.
+
+### Grupos da Triagem
+
+A aba **Triagem** mostra **Possíveis animes (episódios e especiais)**,
+**Possíveis filmes** e **Outros e indefinidos**. As seções também aparecem
+no modo TESTE. A classificação manual tem prioridade sobre a indicação
+pelo nome do arquivo. Um filme de anime fica na seção de filmes.

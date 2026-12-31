@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.31 (app 0.2.30) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.32 (app 0.2.31) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1184,3 +1184,17 @@
   Uma varredura operacional sintética removeu da revisão um item cujo
   SHA-256 já estava presente, sem criar outra cópia. Helm lint e os 77
   testes do catálogo passaram. GHCR e Harbor têm o mesmo digest amd64.
+
+## Anime Organizer — grupos de triagem
+
+- A Triagem separa episódios e especiais de filmes e mantém itens
+  ambíguos em Outros e indefinidos. A decisão manual precede as pistas
+  do nome. A organização visual não aprova cópias.
+- A API entrega o grupo nas aprovações, nos downloads e na simulação.
+  O Chrome confirmou as seções de anime e filme no TESTE e na
+  Central de Resolução. Os testes locais passaram 45 casos e
+  reservaram dois de FFmpeg para a CI.
+- O chart 0.2.32 usa a tag `anime-organizer-v0.2.31` (`33f4d0b`).
+  Falta homologar no NAS.
+  Helm lint e os 77 testes do catálogo passaram. GHCR e Harbor
+  apresentaram o mesmo digest amd64.

@@ -162,6 +162,9 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - A classificação manual é gravada em `content_decisions`. As APIs de
   simulação e downloads incluem essa decisão juntamente com o resultado
   da varredura. O painel mantém a seleção em edição durante a atualização.
+- `triage.review_group` sugere a seção de revisão a partir da decisão
+  manual, da categoria da varredura e do nome do arquivo. Aprovações,
+  downloads e resultados de TESTE usam os mesmos grupos no painel.
 - O exportador grava `catalogo.md` em um dataset dedicado. O template
   do Indexer monta o dataset em modo somente leitura e o inclui em
   `SOURCES_JSON` sob `animes`. O seletor Anime export source em
