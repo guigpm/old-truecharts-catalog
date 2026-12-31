@@ -266,3 +266,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   registra pendências e exclusões por tarefa para vídeos que não
   resultaram em adição ou duplicata confirmada. Resultados de TESTE
   preservam a distinção entre previsão, análise pendente e revisão.
+
+- A aba **Início** consulta `GET /api/library/recent-additions`.
+  A rota lê as dez últimas adições confirmadas no histórico e usa
+  índice parcial. Progresso e histórico ficam na aba **Análise**.

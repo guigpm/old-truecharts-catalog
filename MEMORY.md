@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.27 (app 0.2.26) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.28 (app 0.2.27) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1124,4 +1124,16 @@
   casos, com dois casos FFmpeg reservados à imagem.
 - Chart 0.2.27 vincula a tag `anime-organizer-v0.2.26` (`6776403`).
   CI amd64 com FFmpeg, Helm lint e os 77 testes do catálogo passaram.
+  GHCR e Harbor retornaram o mesmo digest.
+
+## Anime Organizer — Início com últimas adições
+
+- Início lista as dez últimas cópias confirmadas, com anime, episódio,
+  destino e data. A consulta usa apenas eventos organized do histórico.
+  A aba Análise reúne varredura, progresso, fila, prévia e histórico.
+- A API foi testada com mais de dez adições e eventos de outros tipos.
+  Chrome confirmou a abertura em Início e a navegação para Análise.
+  A suíte local passou 42 casos e reservou dois FFmpeg para o contêiner.
+- Chart 0.2.28 vincula a tag `anime-organizer-v0.2.27` (`be031fb`).
+  CI amd64 com FFmpeg, Helm lint e 77 testes do catálogo passaram.
   GHCR e Harbor retornaram o mesmo digest.

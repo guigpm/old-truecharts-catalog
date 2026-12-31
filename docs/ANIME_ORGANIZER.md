@@ -298,9 +298,14 @@ k3s kubectl -n ix-anime-organizer logs deployment/anime-organizer --tail=80
 `FailedMount` aponta para o armazenamento. Logs do processo ajudam
 quando o contêiner chegou a iniciar.
 
-## Acompanhamento das tarefas
+## Início e análise
 
-Abra **Acompanhamento** para ver a tarefa atual, o
+A partir do chart 0.2.28, **Início** mostra as dez cópias mais recentes
+registradas como novas no histórico. **Análise** reúne os botões para
+varrer origens e executar TESTE, além de fila, progresso, resultados,
+histórico e busca de arquivos analisados.
+
+Abra **Análise** para ver a tarefa atual, o
 diretório durante a contagem e o arquivo durante a análise. Quando a
 etapa tiver um total conhecido, o painel mostra quantos arquivos já
 passaram, a porcentagem e o tempo restante aproximado em horas, minutos e segundos. A estimativa
@@ -323,7 +328,7 @@ O scanner pula essas pastas e seus descendentes em qualquer nível das
 origens na próxima varredura ou retomada. A biblioteca continua sendo
 inventariada normalmente.
 
-Em **Acompanhamento → Fila**, use **Remover da fila** para cancelar
+Em **Análise → Fila**, use **Remover da fila** para cancelar
 uma tarefa pendente. Ela permanece no histórico com status **Cancelada**.
 O comando fica disponível até a tarefa começar a executar.
 
