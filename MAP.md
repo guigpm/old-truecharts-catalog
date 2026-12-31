@@ -187,6 +187,9 @@ estáveis 1.x e confirma o digest da imagem oficial.
   obrigatórios. `templates/workload.yaml` usa os caminhos normalizados.
 - A lista de inclusões e exclusões usa `/api/content-decisions`.
   As escolhas por origem e caminho têm prioridade sobre sugestões.
+  A exclusão de arquivo é verificada antes da análise; a exclusão de
+  pasta é aplicada na enumeração e verificada na aprovação de cópia.
+  O painel permite remover essas regras diretamente na lista.
 - `metadata.py` resolve as fontes selecionadas em `/api/metadata/settings`;
   o chart usa GHCR público por padrão e oferece Harbor com Secret.
 - O painel usa Bootstrap local. `organizer.py` publica a telemetria

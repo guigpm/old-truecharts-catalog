@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.30 (app 0.2.29) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.31 (app 0.2.30) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1169,3 +1169,18 @@
   sintéticos. A homologação no NAS segue pendente.
   Helm lint e os 77 testes do catálogo passaram. A imagem amd64
   apresentou o mesmo digest no GHCR e na cópia enviada ao Harbor.
+
+## Anime Organizer — exclusões a partir da revisão
+
+- O painel registra exclusões de arquivo e da pasta pai por origem e
+  caminho em `content_decisions`. A enumeração pula a pasta inteira.
+  Pendências correspondentes saem da aprovação e a decisão pode ser
+  removida em **Inclusões e exclusões**. Os arquivos permanecem em disco.
+- Cópias por SHA-256 ficam fora da revisão. O TESTE rápido também
+  separa as correspondências por amostra, com a indicação correspondente.
+- A suíte local passou 44 casos, com dois testes FFmpeg reservados à CI.
+  Chrome confirmou exclusão de pasta, persistência após recarga e remoção.
+  Chart 0.2.31 vincula a tag `anime-organizer-v0.2.30` (`5bc7277`).
+  Uma varredura operacional sintética removeu da revisão um item cujo
+  SHA-256 já estava presente, sem criar outra cópia. Helm lint e os 77
+  testes do catálogo passaram. GHCR e Harbor têm o mesmo digest amd64.

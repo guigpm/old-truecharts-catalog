@@ -452,3 +452,11 @@ Escolha a categoria do vídeo e clique em **Salvar classificação**. A seleçã
 fica visível imediatamente e permanece ao recarregar a página. Status e
 destino no resultado do TESTE são recalculados na próxima varredura.
 Selecione e salve **Deixar para revisão** para retirar a decisão manual.
+
+### Ignorar arquivos e pastas
+
+Em **Classificação**, selecione **Ignorar este arquivo** ou **Ignorar a pasta
+de origem e suas subpastas**. A regra vale para o caminho escolhido dentro
+da origem atual. A opção de pasta aparece para itens dentro de uma pasta.
+Para desfazer, abra **Inclusões e exclusões**, clique em **Remover da lista
+de ignorados** e execute outra varredura. Os arquivos permanecem em disco.

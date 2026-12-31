@@ -95,3 +95,7 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Homologar a classificação manual no TrueNAS com o chart 0.2.30. Salvar
   uma categoria em um resultado TESTE, recarregar o painel e conferir a
   seleção antes e depois de uma nova varredura.
+
+- [ ] Homologar no TrueNAS as opções de ignorar um arquivo e uma pasta
+  no chart 0.2.31. Confirmar que a varredura pula as subpastas e volta
+  a considerar o conteúdo após remover a regra.
