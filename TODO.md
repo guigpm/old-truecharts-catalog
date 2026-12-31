@@ -108,3 +108,6 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Homologar no NAS o aprendizado automático do chart 0.2.35 em uma
   biblioteca existente, medindo regras criadas e pendências copiadas.
+
+- [ ] Após atualizar o NAS para 0.2.36, conferir a navegação e os Logs
+  no celular com os caminhos reais da biblioteca.

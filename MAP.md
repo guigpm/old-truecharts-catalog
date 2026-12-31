@@ -174,6 +174,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   depois da confirmação de duplicados. Ela usa pares confirmados e
   padrões de temporada no inventário, registra regras e aplica apenas as
   que conservam evidência única. Regras excluídas e manuais têm prioridade.
+- `assets/dashboard.css` adapta o painel a telas estreitas. A aba Logs
+  usa os cabeçalhos da tabela como rótulos na apresentação vertical.
 - O exportador grava `catalogo.md` em um dataset dedicado. O template
   do Indexer monta o dataset em modo somente leitura e o inclui em
   `SOURCES_JSON` sob `animes`. O seletor Anime export source em

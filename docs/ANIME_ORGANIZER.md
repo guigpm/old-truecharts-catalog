@@ -499,3 +499,8 @@ pelo menos dois episódios numerados e um padrão de nome consistente.
 mostra seus exemplos. Amostras, numeração absoluta e destinos conflitantes
 continuam para revisão. As cópias continuam sujeitas à confirmação da
 legenda, ao estado do arquivo de origem e à proteção contra sobrescrita.
+
+### Painel no celular
+
+Nomes e caminhos longos quebram linha. A aba **Logs** empilha os campos de
+cada evento em telas estreitas e mostra a tabela no computador.
