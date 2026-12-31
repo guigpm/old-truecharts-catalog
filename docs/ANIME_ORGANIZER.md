@@ -338,6 +338,14 @@ Duplicatas e conflitos têm filtros e cores próprias. Para TESTE, use
 **Manual**. Eventos antigos continuam disponíveis, mas não têm
 número de varredura quando esse vínculo ainda não era gravado.
 
+No chart 0.2.27, a tabela também tem a coluna e o filtro **Status**.
+**Novo** indica uma cópia concluída. **Esperando análise** cobre arquivos
+incompletos ou bloqueados no momento da varredura. **Aguardando revisão**
+indica decisão humana pendente. **Não copiado** registra itens pulados.
+**Já na biblioteca**, **Conflito** e **Previsto em TESTE** completam a
+lista. **Substituído** é reservado a um evento de sobrescrita efetiva.
+A política atual de cópia preserva o arquivo existente.
+
 Em **Histórico de execuções**, pesquise pelo número, tipo, status ou erro.
 **Arquivos analisados** permite buscar por nome, destino, hash de amostra
 ou SHA-256 completo. **Só duplicados** filtra os arquivos confirmados

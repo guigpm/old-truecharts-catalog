@@ -261,3 +261,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   `Organizer.approve` registra o ID da varredura no histórico das
   cópias automáticas. O endpoint reúne histórico e previsões de TESTE
   em páginas e identifica separadamente aprovações manuais.
+
+- `GET /api/logs` admite filtro por status. `log_scan_outcome`
+  registra pendências e exclusões por tarefa para vídeos que não
+  resultaram em adição ou duplicata confirmada. Resultados de TESTE
+  preservam a distinção entre previsão, análise pendente e revisão.
