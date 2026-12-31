@@ -100,5 +100,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
   no chart 0.2.31. Confirmar que a varredura pula as subpastas e volta
   a considerar o conteúdo após remover a regra.
 
-- [ ] Homologar os grupos da Triagem no TrueNAS com origens mistas, em
-  TESTE e na Central de Resolução, usando o chart 0.2.32.
+- [ ] Homologar as abas da Triagem no TrueNAS com origens mistas, em
+  TESTE e na Central de Resolução, usando o chart 0.2.33.

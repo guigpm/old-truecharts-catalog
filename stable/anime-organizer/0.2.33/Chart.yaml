@@ -1,0 +1,13 @@
+apiVersion: v2
+name: anime-organizer
+description: Mattioli Anime Organizer with review, safe copies and RAG export.
+type: application
+version: 0.2.33
+appVersion: 0.2.32
+kubeVersion: '>=1.24.0-0'
+home: https://github.com/guigpm/Charts-Extras/tree/main/anime-organizer
+sources:
+- https://github.com/guigpm/Charts-Extras
+annotations:
+  catalog.extras/commit: b2508f12a0ad939dba5726ee7f022c4ca77ac510
+  catalog.extras/tag: anime-organizer-v0.2.32

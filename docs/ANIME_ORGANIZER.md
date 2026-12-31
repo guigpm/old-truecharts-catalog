@@ -467,3 +467,7 @@ A aba **Triagem** mostra **Possíveis animes (episódios e especiais)**,
 **Possíveis filmes** e **Outros e indefinidos**. As seções também aparecem
 no modo TESTE. A classificação manual tem prioridade sobre a indicação
 pelo nome do arquivo. Um filme de anime fica na seção de filmes.
+
+A Triagem abre em **Animes**. Use **Filmes**, **Outros** e **Inclusões e
+exclusões** para acessar as demais listas. Atualizar os dados mantém a
+aba escolhida. O agrupamento também se aplica ao modo TESTE.
