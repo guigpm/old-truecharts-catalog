@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.25 (app 0.2.24) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.26 (app 0.2.25) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1093,3 +1093,20 @@
 - O chart 0.2.25 vincula a tag `anime-organizer-v0.2.24` (`1835cbf`).
   CI amd64 com FFmpeg, Helm lint e 77 testes do catálogo passaram.
   GHCR e Harbor retornaram o mesmo digest.
+
+## Anime Organizer — logs da biblioteca por varredura
+
+- A aba Logs lista data, evento, varredura, anime, caminhos relativos,
+  regra e extensão. O filtro padrão mostra apenas cópias novas. Eventos
+  manuais e históricos sem ID ficam distintos. A aba também consulta
+  duplicatas, conflitos e previsões do TESTE.
+- `Organizer.approve` grava a associação ao task no mesmo commit
+  que registra uma cópia. Eventos legados permanecem disponíveis
+  sem vínculo inferido. O histórico abre o filtro da varredura.
+- Testes sintéticos confirmaram isolamento de adições, duplicatas,
+  varreduras e aprovações manuais. Chrome validou a tabela colorida,
+  o atalho e a busca. A suíte local passou 40 casos, com dois de
+  FFmpeg reservados à imagem.
+- Chart 0.2.26 vincula a tag `anime-organizer-v0.2.25` (`af62733`).
+  CI amd64 com FFmpeg, Helm lint e os 77 testes passaram. GHCR e
+  Harbor retornaram o mesmo digest.

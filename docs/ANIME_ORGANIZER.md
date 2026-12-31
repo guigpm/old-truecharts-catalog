@@ -327,6 +327,17 @@ Em **Acompanhamento → Fila**, use **Remover da fila** para cancelar
 uma tarefa pendente. Ela permanece no histórico com status **Cancelada**.
 O comando fica disponível até a tarefa começar a executar.
 
+### Logs da biblioteca
+
+A partir do chart 0.2.26, a aba **Logs** mostra os eventos em tabela
+com data e hora, evento, varredura, anime, origem, destino, regra
+aplicada e extensão. Filtre por número e texto ou use **Ver logs**
+diretamente no histórico. **Novas adições** mostra cópias concluídas.
+Duplicatas e conflitos têm filtros e cores próprias. Para TESTE, use
+**Cópias previstas (TESTE)**. Aprovações manuais aparecem como
+**Manual**. Eventos antigos continuam disponíveis, mas não têm
+número de varredura quando esse vínculo ainda não era gravado.
+
 Em **Histórico de execuções**, pesquise pelo número, tipo, status ou erro.
 **Arquivos analisados** permite buscar por nome, destino, hash de amostra
 ou SHA-256 completo. **Só duplicados** filtra os arquivos confirmados

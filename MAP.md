@@ -256,3 +256,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   etapa e devolve os candidatos por amostra para `verifying_library`.
   A gravadora conclui a primeira etapa antes das leituras integrais
   da segunda. A execução seletiva do hash mantém o modo TESTE rápido.
+
+- A aba Logs consulta `GET /api/logs` por varredura, evento e texto.
+  `Organizer.approve` registra o ID da varredura no histórico das
+  cópias automáticas. O endpoint reúne histórico e previsões de TESTE
+  em páginas e identifica separadamente aprovações manuais.
