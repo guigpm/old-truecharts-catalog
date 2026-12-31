@@ -270,3 +270,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - A aba **Início** consulta `GET /api/library/recent-additions`.
   A rota lê as dez últimas adições confirmadas no histórico e usa
   índice parcial. Progresso e histórico ficam na aba **Análise**.
+
+- `library_patterns` guarda pasta e exemplo observados em pares da
+  origem e biblioteca. O relatório de TESTE e a API de aprovação
+  reaproveitam sugestões por título, grupo e temporada de origem.
+  TESTE rápido classifica amostras iguais como sem alteração.

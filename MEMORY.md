@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.28 (app 0.2.27) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.29 (app 0.2.28) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1137,3 +1137,20 @@
 - Chart 0.2.28 vincula a tag `anime-organizer-v0.2.27` (`be031fb`).
   CI amd64 com FFmpeg, Helm lint e 77 testes do catálogo passaram.
   GHCR e Harbor retornaram o mesmo digest.
+
+## Anime Organizer — amostras iguais e padrões observados
+
+- TESTE rápido apresenta amostras iguais como **Já na biblioteca por
+  amostra**, sem formulário de revisão. Operação real continua
+  confirmando conteúdo integral antes de registrar a duplicata.
+- Padrões observados persistem em Data e sugerem caminho e nome
+  quando o episódio do par usa o mesmo número. O padrão reconhece
+  pastas como `S14 - Best Wishes`. Regras explícitas têm prioridade
+  e padrões do mesmo nível ambíguos não selecionam automaticamente.
+- Testado Pokémon Best Wishes 036 presente e 037 novo. O TESTE
+  sugeriu a pasta S14 e preservou o CRC do episódio novo. A API de
+  revisão reaproveitou o padrão depois de reabrir o SQLite.
+  A suíte local passou 43 casos, com dois FFmpeg para a CI.
+- Chart 0.2.29 vincula a tag `anime-organizer-v0.2.28` (`266dcd2`).
+  O digest amd64 passou pela CI com FFmpeg e foi validado no GHCR e
+  Harbor. Helm lint e 77 testes do catálogo passaram.

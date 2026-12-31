@@ -89,3 +89,5 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 - [ ] Homologar no NAS a lista de pastas ignoradas em uma origem real de downloads incompletos.
 
 - [ ] Homologar no NAS a correspondência de títulos com fontes reais, incluindo aliases AniDB, pastas sem mídia e ambiguidades de temporadas.
+
+- [ ] Validar no NAS o aprendizado do padrão Pokémon Best Wishes comparando episódio já copiado e episódio novo. Testar outros formatos de temporada e casos de numeração divergente antes de ampliar a inferência.

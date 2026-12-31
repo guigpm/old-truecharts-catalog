@@ -366,9 +366,10 @@ mesmo fingerprint.
 
 O organizador procura candidatos com o mesmo tamanho na biblioteca,
 inclusive cópias manuais renomeadas. Amostras diferentes eliminam
-candidatos. A partir do chart 0.2.20, o TESTE coloca correspondências
-por amostra em **Revisão** sem ler o conteúdo inteiro. Cópias com
-SHA-256 integral já registrado e coincidente aparecem confirmadas.
+candidatos. A partir do chart 0.2.29, o TESTE rápido marca tamanho
+e amostras idênticos como **Já na biblioteca por amostra** e não
+pede revisão. Quando os hashes completos coincidem, a confirmação
+aparece como **SHA-256 igual**.
 
 Em **Configuração → Varredura**, marque **Confirmar candidatos por
 SHA-256 completo em TESTE** para fazer a leitura integral. A mudança
@@ -383,6 +384,13 @@ para aprovação ou para cópia, conforme as regras de automação. A
 verificação posterior registra cópias idênticas sem duplicá-las. Se o
 conteúdo divergir, o arquivo segue o fluxo de análise e revisão. Em
 TESTE rápido a confirmação integral continua desativada.
+
+O organizador guarda padrões observados de pasta, temporada e nome
+quando o número do episódio da origem bate com o exemplo da biblioteca.
+A revisão e a prévia usam a sugestão em episódios novos. Regras explícitas
+têm prioridade. Destinos ambíguos do mesmo nível de evidência exigem
+escolha manual. Um novo TESTE permite aprender com itens já concluídos
+em execuções antigas. O app não infere deslocamentos de numeração.
 
 Ao copiar, o app calcula o SHA-256 na mesma leitura que grava o destino.
 Com a verificação de cópia habilitada, o app relê o destino temporário
