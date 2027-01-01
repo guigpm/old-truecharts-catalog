@@ -117,3 +117,6 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Homologar no NAS o aprendizado dos episódios sem temporada no
   nome no chart 0.2.39, incluindo Tougen Anki S02E11 e S02E12.
+
+- [ ] Homologar no NAS a consulta a temporadas novas no AniDB/AniList e
+  a substituição HEVC manual do chart 0.2.40 com uma temporada de teste.

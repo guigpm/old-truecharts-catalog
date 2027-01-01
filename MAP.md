@@ -177,6 +177,12 @@ estáveis 1.x e confirma o digest da imagem oficial.
   depois da confirmação de duplicados. Ela usa pares confirmados e
   padrões no inventário, incluindo a temporada indicada pela pasta de
   cópias manuais. Registra regras e aplica as que conservam evidência única. Regras excluídas e manuais têm prioridade.
+- `metadata.py` usa aliases de temporada do AniDB e relações PREQUEL do
+  AniList para associar continuações a temporadas do inventário. A opção
+  de automação permite criar a nova pasta se o vínculo for inequívoco.
+- A aba Substituições consulta `GET /api/replacements`. A seleção explícita
+  cria uma tarefa `replace_hevc`. `replacements.py` verifica arquivos,
+  codecs, integridade e guarda um backup antes da publicação.
 - `assets/dashboard.css` adapta o painel a telas estreitas. A aba Logs
   usa os cabeçalhos da tabela como rótulos na apresentação vertical.
   O cartão Tarefa atual em `index.html` mostra tarefa, etapa e execução

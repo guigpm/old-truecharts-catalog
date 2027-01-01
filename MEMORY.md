@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.39 (app 0.2.38) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.40 (app 0.2.40) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1292,4 +1292,21 @@
   passou 50 casos e reservou dois de FFmpeg para a CI.
 - O chart 0.2.39 usa a tag `anime-organizer-v0.2.38` (`424198f`).
   Helm lint e os 77 testes do catálogo passaram. GHCR e Harbor
+  apresentaram o mesmo digest amd64.
+
+## Anime Organizer — temporadas externas e substituições HEVC
+
+- Continuação ancorada em título existente pode criar uma temporada
+  via alias numerado do AniDB ou prequela do AniList. Mantém a política
+  operacional e envia conflitos para revisão.
+- Substituições exigem seleção explícita, versão menor da mesma
+  extensão, codec confirmado e destino estável. O original é preservado
+  em backup oculto. As tarefas e confirmações aparecem nos logs.
+- 53 casos locais passaram, com dois testes FFmpeg reservados à CI.
+  Testes sintéticos cobriram temporada externa, bloqueio em TESTE,
+  backup e registro. Chrome validou seleção e enfileiramento.
+- Chart 0.2.40 usa `anime-organizer-v0.2.40` (`598536b`).
+  A prévia app 0.2.39 ficou sem chart, sucedida pela correção da
+  precisão do identificador de revisão entre navegador e API.
+  Helm lint e 77 testes do catálogo passaram. GHCR e Harbor
   apresentaram o mesmo digest amd64.

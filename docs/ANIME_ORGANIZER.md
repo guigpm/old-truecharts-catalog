@@ -516,3 +516,19 @@ existentes, temporadas novas e possíveis animes novos. Os filtros usam
 o inventário da última varredura. Destinos ou numerações indefinidos
 continuam disponíveis em **Todos os animes**. Selecione o título para
 abrir os detalhes e as ações. O modo TESTE oferece os mesmos filtros.
+
+### Temporadas novas e substituições HEVC
+
+Com automação habilitada e TESTE desativado, a varredura procura
+continuações de títulos presentes na biblioteca. A ordem de fontes
+em **Configuração → Fontes de metadados → Séries** é respeitada.
+O AniDB usa aliases com número de temporada. O AniList pode usar uma
+prequela encontrada no inventário para identificar a temporada seguinte.
+
+Em **Substituições**, selecione uma versão menor por episódio de uma
+temporada e confirme **Substituir selecionados**. A tarefa aparece
+em **Análise** e os resultados em **Logs**. O app exige a mesma extensão,
+verifica os codecs e mantém o caminho original. Cada original é guardado
+em um arquivo oculto `.anime-backup-*` da pasta. A economia indicada
+é a diferença de tamanho entre os vídeos. O backup ocupa espaço até ser
+removido pelo administrador.
