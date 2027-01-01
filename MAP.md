@@ -176,6 +176,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   que conservam evidência única. Regras excluídas e manuais têm prioridade.
 - `assets/dashboard.css` adapta o painel a telas estreitas. A aba Logs
   usa os cabeçalhos da tabela como rótulos na apresentação vertical.
+  O cartão Tarefa atual em `index.html` mostra tarefa, etapa e execução
+  em linhas próprias, com o percentual na linha da barra de progresso.
 - O exportador grava `catalogo.md` em um dataset dedicado. O template
   do Indexer monta o dataset em modo somente leitura e o inclui em
   `SOURCES_JSON` sob `animes`. O seletor Anime export source em
