@@ -532,3 +532,24 @@ verifica os codecs e mantém o caminho original. Cada original é guardado
 em um arquivo oculto `.anime-backup-*` da pasta. A economia indicada
 é a diferença de tamanho entre os vídeos. O backup ocupa espaço até ser
 removido pelo administrador.
+
+### Agente de IA para identificação de animes
+
+Na seção **Ai** do chart, configure a URL compatível com OpenAI,
+terminando em `/v1`, e o nome do modelo. Para o RAG Gateway deste
+catálogo, use `http://rag-gateway.ix-rag-gateway.svc.cluster.local:8000/v1`
+e um alias autorizado, como `mattioli-assistant`. Quando o endpoint
+exigir autenticação, informe um Secret no namespace do app com a chave
+`AI_API_KEY`. Em **Fontes de metadados → Séries**, habilite o AniList.
+
+O agente recebe títulos e candidatos do inventário para verificar
+a identidade. Uma resposta ambígua mantém o item na Triagem. O Romaji
+é padrão para pastas novas, com sufixo para apelidos distintos confirmados.
+Para vagas livres, a automação exige legenda PT/PT-BR confirmada,
+compara vídeo, compara áudio e resolve empates por critérios estáveis.
+Arquivos que disputam um episódio existente continuam para revisão.
+
+Em **Policy**, habilite a cópia automática e defina **Scan interval in
+seconds** (por exemplo, 900) para varreduras recorrentes. Com TESTE
+desativado, as novas regras são salvas durante a operação. Quando o
+dataset RAG está configurado, o app atualiza o catálogo exportado.

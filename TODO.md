@@ -120,3 +120,6 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Homologar no NAS a consulta a temporadas novas no AniDB/AniList e
   a substituição HEVC manual do chart 0.2.40 com uma temporada de teste.
+
+- [ ] Homologar no NAS o agente RAG Gateway no chart 0.2.41, conferindo
+  aliases, seleção automática, colisões e a atualização do catálogo RAG.

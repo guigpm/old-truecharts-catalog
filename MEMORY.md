@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.40 (app 0.2.40) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.41 (app 0.2.41) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1309,4 +1309,19 @@
   A prévia app 0.2.39 ficou sem chart, sucedida pela correção da
   precisão do identificador de revisão entre navegador e API.
   Helm lint e 77 testes do catálogo passaram. GHCR e Harbor
+  apresentaram o mesmo digest amd64.
+
+## Anime Organizer — identidade e escolha de variantes
+
+- O AniList confirma a identidade e fornece o Romaji. O agente
+  compatível com OpenAI verifica a relação com a biblioteca quando
+  configurado. A consulta é cacheada e divergências ficam na Triagem.
+- Em vagas livres, a automação exige legenda confirmada, compara
+  resolução, HDR e bitrate, prioriza faixas de áudio e desempata de
+  forma estável. Episódios ocupados e substituições exigem revisão.
+- 55 casos locais passaram e dois testes FFmpeg foram reservados
+  para a CI. Os testes cobriram o agente, apelidos, qualidade e colisões.
+- Chart 0.2.41 usa `anime-organizer-v0.2.41` (`5b50af0`).
+  Falta homologar com o Gateway e a biblioteca do NAS.
+  Helm lint e os 77 testes do catálogo passaram. GHCR e Harbor
   apresentaram o mesmo digest amd64.

@@ -180,6 +180,9 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - `metadata.py` usa aliases de temporada do AniDB e relações PREQUEL do
   AniList para associar continuações a temporadas do inventário. A opção
   de automação permite criar a nova pasta se o vínculo for inequívoco.
+- `identity.py` valida aliases do AniList contra as pastas locais e,
+  quando configurado, consulta o agente pela API OpenAI compatível.
+  A seleção automática usa as evidências de legenda, vídeo e áudio.
 - A aba Substituições consulta `GET /api/replacements`. A seleção explícita
   cria uma tarefa `replace_hevc`. `replacements.py` verifica arquivos,
   codecs, integridade e guarda um backup antes da publicação.
