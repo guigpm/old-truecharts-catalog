@@ -183,6 +183,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - `identity.py` valida aliases do AniList contra as pastas locais e,
   quando configurado, consulta o agente pela API OpenAI compatível.
   A seleção automática usa as evidências de legenda, vídeo e áudio.
+  `POST /api/ai/test` exercita a mesma validação com um título fictício.
 - A aba Substituições consulta `GET /api/replacements`. A seleção explícita
   cria uma tarefa `replace_hevc`. `replacements.py` verifica arquivos,
   codecs, integridade e guarda um backup antes da publicação.

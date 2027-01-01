@@ -553,3 +553,7 @@ Em **Policy**, habilite a cópia automática e defina **Scan interval in
 seconds** (por exemplo, 900) para varreduras recorrentes. Com TESTE
 desativado, as novas regras são salvas durante a operação. Quando o
 dataset RAG está configurado, o app atualiza o catálogo exportado.
+
+Em **Configuração → Agente de IA**, clique em **Testar agente** para
+verificar o endpoint, a autorização do modelo e a validação de títulos.
+O teste funciona em modo TESTE e usa um título fictício.
