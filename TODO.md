@@ -114,3 +114,6 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Homologar no NAS a busca e os filtros do chart 0.2.38 com a
   biblioteca real, incluindo aliases e numerações ambíguas.
+
+- [ ] Homologar no NAS o aprendizado dos episódios sem temporada no
+  nome no chart 0.2.39, incluindo Tougen Anki S02E11 e S02E12.

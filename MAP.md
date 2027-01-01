@@ -175,8 +175,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   `organizer.py` valida a temporada e a pasta de destino na publicação.
 - A varredura operacional com automação chama `learn_existing_rules`
   depois da confirmação de duplicados. Ela usa pares confirmados e
-  padrões de temporada no inventário, registra regras e aplica apenas as
-  que conservam evidência única. Regras excluídas e manuais têm prioridade.
+  padrões no inventário, incluindo a temporada indicada pela pasta de
+  cópias manuais. Registra regras e aplica as que conservam evidência única. Regras excluídas e manuais têm prioridade.
 - `assets/dashboard.css` adapta o painel a telas estreitas. A aba Logs
   usa os cabeçalhos da tabela como rótulos na apresentação vertical.
   O cartão Tarefa atual em `index.html` mostra tarefa, etapa e execução

@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.38 (app 0.2.37) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.39 (app 0.2.38) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1277,5 +1277,19 @@
   A suíte local passou 49 casos, com dois FFmpeg reservados à CI.
 - Chart 0.2.38 usa `anime-organizer-v0.2.37` (`3d7ac95`).
   Falta validar com o inventário do NAS.
+  Helm lint e os 77 testes do catálogo passaram. GHCR e Harbor
+  apresentaram o mesmo digest amd64.
+
+## Anime Organizer — aprendizado da pasta de destino
+
+- Episódios sem temporada no nome podem gerar regras pelo inventário
+  de cópias manuais. Exige pasta única e dois números distintos com
+  o mesmo título, grupo e padrão. O nome da pasta fornece a temporada.
+- A cópia automática exige uma única variante compatível com o padrão
+  e mantém as proteções de legenda, exclusões e destino.
+- No NAS, uma avaliação somente leitura dos nomes selecionou WEB-DL AVC
+  para Tougen Anki E11 e E12 com destino em S02 - CR. A suíte local
+  passou 50 casos e reservou dois de FFmpeg para a CI.
+- O chart 0.2.39 usa a tag `anime-organizer-v0.2.38` (`424198f`).
   Helm lint e os 77 testes do catálogo passaram. GHCR e Harbor
   apresentaram o mesmo digest amd64.

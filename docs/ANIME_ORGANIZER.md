@@ -496,8 +496,11 @@ desativado, **Varrer origens** aprende e aplica regras sem aprovação individua
 A varredura usa correspondências SHA-256 ou uma pasta única de temporada com
 pelo menos dois episódios numerados e um padrão de nome consistente.
 **Configuração → Regras e sugestões** identifica as regras automáticas e
-mostra seus exemplos. Amostras, numeração absoluta e destinos conflitantes
-continuam para revisão. As cópias continuam sujeitas à confirmação da
+mostra seus exemplos. Amostras e destinos conflitantes continuam para
+revisão. Quando o nome traz apenas o número de episódio, o app aprende a
+temporada pela pasta de destino se houver dois episódios distintos do
+mesmo título e grupo, com nomes consistentes em uma única pasta. Só copia
+automaticamente se houver uma versão compatível com esse padrão. As cópias continuam sujeitas à confirmação da
 legenda, ao estado do arquivo de origem e à proteção contra sobrescrita.
 
 ### Painel no celular
