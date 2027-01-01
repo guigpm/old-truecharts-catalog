@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.42 (app 0.2.42) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.43 (app 0.2.42) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1335,3 +1335,12 @@
   recusada, alias não autorizado e destino não encontrado.
 - Chart 0.2.42 usa `anime-organizer-v0.2.42` (`c4f1cd2`).
   Validados Helm, 77 testes do catálogo e digest amd64 no GHCR e Harbor.
+
+## Anime Organizer — inicialização com Secret de IA ausente
+
+- O chart marca apenas `AI_API_KEY` como opcional em `secretKeyRef`.
+  Uma dependência de IA ausente não impede o Kubernetes de criar o
+  contêiner. A imagem validada 0.2.42 foi reutilizada.
+- A imagem foi iniciada isoladamente sem acesso ao Gateway e
+  respondeu HTTP 200 em /health. No NAS, a porta 31821 não respondeu.
+  O aviso No Pools Found permanece sem diagnóstico confirmado.

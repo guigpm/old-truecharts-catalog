@@ -123,3 +123,6 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Homologar no NAS o agente RAG Gateway no chart 0.2.41, conferindo
   aliases, seleção automática, colisões e a atualização do catálogo RAG.
+
+- [ ] Verificar os eventos do Anime Organizer e o pool de Apps no
+  TrueNAS. Homologar o chart 0.2.43 com o Secret de IA ausente e válido.

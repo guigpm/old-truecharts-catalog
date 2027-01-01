@@ -557,3 +557,7 @@ dataset RAG está configurado, o app atualiza o catálogo exportado.
 Em **Configuração → Agente de IA**, clique em **Testar agente** para
 verificar o endpoint, a autorização do modelo e a validação de títulos.
 O teste funciona em modo TESTE e usa um título fictício.
+
+A partir do chart 0.2.43, a referência ao Secret de IA é opcional para
+inicializar o pod. Depois de corrigir ou criar o Secret, reinicie o pod
+para carregar a credencial e use **Testar agente**.
