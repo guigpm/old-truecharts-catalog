@@ -504,3 +504,12 @@ legenda, ao estado do arquivo de origem e à proteção contra sobrescrita.
 
 Nomes e caminhos longos quebram linha. A aba **Logs** empilha os campos de
 cada evento em telas estreitas e mostra a tabela no computador.
+
+### Busca e novidades na Triagem
+
+Busque na aba selecionada por anime, arquivo ou origem. Em **Animes**,
+use **O que mostrar** para separar episódios novos de temporadas
+existentes, temporadas novas e possíveis animes novos. Os filtros usam
+o inventário da última varredura. Destinos ou numerações indefinidos
+continuam disponíveis em **Todos os animes**. Selecione o título para
+abrir os detalhes e as ações. O modo TESTE oferece os mesmos filtros.

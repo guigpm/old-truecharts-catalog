@@ -166,6 +166,9 @@ estáveis 1.x e confirma o digest da imagem oficial.
   manual, da categoria da varredura e do nome do arquivo. Aprovações,
   downloads e resultados de TESTE usam os mesmos grupos no painel.
   Os grupos têm abas próprias em `index.html`, com Animes ativa na abertura.
+  `GET /api/triage` cruza os resultados da varredura com o inventário
+  para filtrar novidades e busca antes de paginar. A interface abre
+  os detalhes e as ações a partir do título de cada item.
 - `GET /api/rules` mostra regras ensinadas e sugestões de `library_patterns`.
   `deleted_rules` registra exclusões persistentes. `POST /api/rules` salva,
   ativa e enfileira `apply_rule` para aprovar pendências compatíveis.

@@ -111,3 +111,6 @@ A lista acompanha o trabalho em aberto. Consulte [MEMORY.md](MEMORY.md) para dec
 
 - [ ] Após atualizar o NAS para 0.2.36, conferir a navegação e os Logs
   no celular com os caminhos reais da biblioteca.
+
+- [ ] Homologar no NAS a busca e os filtros do chart 0.2.38 com a
+  biblioteca real, incluindo aliases e numerações ambíguas.
