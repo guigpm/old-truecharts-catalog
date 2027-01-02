@@ -184,6 +184,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
   quando configurado, consulta o agente pela API OpenAI compatível.
   A seleção automática usa as evidências de legenda, vídeo e áudio.
   `POST /api/ai/test` exercita a mesma validação com um título fictício.
+  O cliente solicita resposta estruturada e valida o JSON e o índice.
   O chart cria um Secret de IA a partir do campo mascarado Gateway API
   key. A referência externa opcional continua disponível no workload.
 - A aba Substituições consulta `GET /api/replacements`. A seleção explícita
