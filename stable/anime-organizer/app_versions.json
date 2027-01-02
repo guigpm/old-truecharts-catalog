@@ -1,4 +1,830 @@
 {
+    "0.2.44": {
+        "version": "0.2.44",
+        "human_version": "0.2.42_0.2.44",
+        "location": "/home/runner/_work/catalog/catalog/stable/anime-organizer/0.2.44",
+        "last_update": "2027-01-02 05:46:26",
+        "healthy": true,
+        "supported": true,
+        "healthy_error": null,
+        "required_features": [],
+        "chart_metadata": {
+            "apiVersion": "v2",
+            "name": "anime-organizer",
+            "description": "Mattioli Anime Organizer with review, safe copies and RAG export.",
+            "type": "application",
+            "version": "0.2.44",
+            "appVersion": "0.2.42",
+            "kubeVersion": ">=1.24.0-0",
+            "home": "https://github.com/guigpm/Charts-Extras/tree/main/anime-organizer",
+            "sources": [
+                "https://github.com/guigpm/Charts-Extras"
+            ],
+            "annotations": {
+                "catalog.extras/commit": "c4f1cd2435a2991a2c0de49c60a5eb9e4e41ce09",
+                "catalog.extras/tag": "anime-organizer-v0.2.42"
+            }
+        },
+        "schema": {
+            "groups": [
+                {
+                    "name": "Storage",
+                    "description": "Storage configuration."
+                },
+                {
+                    "name": "Identity",
+                    "description": "Identity configuration."
+                },
+                {
+                    "name": "Credentials",
+                    "description": "Credentials configuration."
+                },
+                {
+                    "name": "Image",
+                    "description": "Image configuration."
+                },
+                {
+                    "name": "Policy",
+                    "description": "Policy configuration."
+                },
+                {
+                    "name": "Specials",
+                    "description": "Specials configuration."
+                },
+                {
+                    "name": "Rag",
+                    "description": "Rag configuration."
+                },
+                {
+                    "name": "Ai",
+                    "description": "Ai configuration."
+                },
+                {
+                    "name": "Resources",
+                    "description": "Resources configuration."
+                },
+                {
+                    "name": "Service",
+                    "description": "Service configuration."
+                },
+                {
+                    "name": "Ingress",
+                    "description": "Ingress configuration."
+                },
+                {
+                    "name": "OCR",
+                    "description": "Sample burned-in subtitles with Tesseract."
+                },
+                {
+                    "name": "Triage",
+                    "description": "Triage configuration."
+                },
+                {
+                    "name": "Archives",
+                    "description": "Archives configuration."
+                },
+                {
+                    "name": "qBittorrent",
+                    "description": "qBittorrent configuration."
+                },
+                {
+                    "name": "Metadata",
+                    "description": "Optional credentials for metadata sources."
+                }
+            ],
+            "portals": {
+                "open": {
+                    "protocols": [
+                        "$kubernetes-resource_configmap_anime-organizer-portal_protocol"
+                    ],
+                    "host": [
+                        "$kubernetes-resource_configmap_anime-organizer-portal_host"
+                    ],
+                    "ports": [
+                        "$kubernetes-resource_configmap_anime-organizer-portal_port"
+                    ],
+                    "path": "/"
+                }
+            },
+            "questions": [
+                {
+                    "variable": "storage",
+                    "label": "Storage",
+                    "group": "Storage",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "sources",
+                                "label": "Read-only source datasets",
+                                "schema": {
+                                    "type": "list",
+                                    "default": [],
+                                    "required": true,
+                                    "items": [
+                                        {
+                                            "variable": "source",
+                                            "label": "Read-only source",
+                                            "schema": {
+                                                "type": "dict",
+                                                "attrs": [
+                                                    {
+                                                        "variable": "name",
+                                                        "label": "Stable source identifier",
+                                                        "schema": {
+                                                            "type": "string",
+                                                            "default": "",
+                                                            "required": true
+                                                        }
+                                                    },
+                                                    {
+                                                        "variable": "path",
+                                                        "label": "Source dataset",
+                                                        "schema": {
+                                                            "type": "hostpath",
+                                                            "default": "",
+                                                            "required": true
+                                                        }
+                                                    },
+                                                    {
+                                                        "variable": "torrentPath",
+                                                        "label": "Path inside the qBittorrent container (optional)",
+                                                        "schema": {
+                                                            "type": "string",
+                                                            "default": ""
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "variable": "library",
+                                "label": "Organized library dataset",
+                                "schema": {
+                                    "type": "hostpath",
+                                    "default": "",
+                                    "required": true
+                                }
+                            },
+                            {
+                                "variable": "data",
+                                "label": "Database dataset (blank uses PVC)",
+                                "schema": {
+                                    "type": "hostpath",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "cacheMode",
+                                "label": "Cache storage",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "temporary",
+                                    "enum": [
+                                        {
+                                            "value": "temporary",
+                                            "description": "Temporary volume (recommended)"
+                                        },
+                                        {
+                                            "value": "dataset",
+                                            "description": "Existing dataset"
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "variable": "cache",
+                                "label": "Cache dataset",
+                                "schema": {
+                                    "type": "hostpath",
+                                    "default": "",
+                                    "show_if": [
+                                        [
+                                            "cacheMode",
+                                            "=",
+                                            "dataset"
+                                        ]
+                                    ]
+                                }
+                            },
+                            {
+                                "variable": "temporary",
+                                "label": "Temporary dataset (optional)",
+                                "schema": {
+                                    "type": "hostpath",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "knowledge",
+                                "label": "RAG export dataset (optional)",
+                                "schema": {
+                                    "type": "hostpath",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "storageClass",
+                                "label": "Database storage class",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "openebs-zfspv-default"
+                                }
+                            },
+                            {
+                                "variable": "size",
+                                "label": "Database PVC size",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "2Gi"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "identity",
+                    "label": "Identity",
+                    "group": "Identity",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "uid",
+                                "label": "Run as UID",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 568,
+                                    "min": 1
+                                }
+                            },
+                            {
+                                "variable": "gid",
+                                "label": "Run as GID",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 568,
+                                    "min": 1
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "credentials",
+                    "label": "Credentials",
+                    "group": "Credentials",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "password",
+                                "label": "Administrator password",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "",
+                                    "private": true
+                                }
+                            },
+                            {
+                                "variable": "existingSecret",
+                                "label": "Existing Secret with ADMIN_PASSWORD",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "image",
+                    "label": "Image",
+                    "group": "Image",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "registry",
+                                "label": "Image registry",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "ghcr",
+                                    "enum": [
+                                        {
+                                            "value": "ghcr",
+                                            "description": "GitHub Container Registry (public)"
+                                        },
+                                        {
+                                            "value": "harbor",
+                                            "description": "Mattioli Harbor (requires pull credentials)"
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "variable": "pullSecret",
+                                "label": "Registry pull Secret",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "policy",
+                    "label": "Policy",
+                    "group": "Policy",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "automatic",
+                                "label": "Automatically organize confirmed rules",
+                                "description": "Learn and apply clear patterns from the existing library during operational scans.",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": false
+                                }
+                            },
+                            {
+                                "variable": "dryRun",
+                                "label": "Initial TESTE mode",
+                                "description": "Used until you save the mode in the dashboard. TESTE previews the results and blocks writes to the library and knowledge datasets.",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": true
+                                }
+                            },
+                            {
+                                "variable": "scanInterval",
+                                "label": "Scan interval in seconds (0 means manual)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 0,
+                                    "min": 0
+                                }
+                            },
+                            {
+                                "variable": "stability",
+                                "label": "Minimum stability in seconds",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 120,
+                                    "min": 0
+                                }
+                            },
+                            {
+                                "variable": "minBytes",
+                                "label": "Minimum file bytes",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 1048576,
+                                    "min": 0
+                                }
+                            },
+                            {
+                                "variable": "checksum",
+                                "label": "Validate copies with SHA-256",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": true
+                                }
+                            },
+                            {
+                                "variable": "videos",
+                                "label": "Video extensions (comma-separated)",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ".mkv,.mp4"
+                                }
+                            },
+                            {
+                                "variable": "subtitles",
+                                "label": "Subtitle extensions (comma-separated)",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ".srt,.ass,.ssa,.vtt"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "specials",
+                    "label": "Specials",
+                    "group": "Specials",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "directory",
+                                "label": "Specials directory",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "S0"
+                                }
+                            },
+                            {
+                                "variable": "movies",
+                                "label": "Store related movies in season zero",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": true
+                                }
+                            },
+                            {
+                                "variable": "yearNumber",
+                                "label": "Use release year for movie episode number",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": true
+                                }
+                            },
+                            {
+                                "variable": "preserveExisting",
+                                "label": "Preserve existing directory capitalization",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": true
+                                }
+                            },
+                            {
+                                "variable": "movieCollision",
+                                "label": "Collision policy for movies in the same year",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "ask",
+                                    "enum": [
+                                        {
+                                            "value": "ask",
+                                            "description": "Ask for confirmation"
+                                        },
+                                        {
+                                            "value": "remembered",
+                                            "description": "Use a confirmed remembered slot for the same filename"
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "rag",
+                    "label": "Rag",
+                    "group": "Rag",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "exportInterval",
+                                "label": "Markdown export interval in seconds (0 means manual)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 300,
+                                    "min": 0
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "ai",
+                    "label": "Ai",
+                    "group": "Ai",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "url",
+                                "label": "OpenAI-compatible base URL ending in /v1",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "model",
+                                "label": "Model or RAG Gateway alias",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "timeout",
+                                "label": "Inference timeout in seconds",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 20,
+                                    "min": 1
+                                }
+                            },
+                            {
+                                "variable": "keySecret",
+                                "label": "Existing Secret with AI_API_KEY (optional)",
+                                "description": "If the Secret or key is missing, the app still starts. Use Testar agente in the dashboard to verify access.",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "",
+                                    "private": true
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "resources",
+                    "label": "Resources",
+                    "group": "Resources",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "cpuRequest",
+                                "label": "Requested CPU",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "250m"
+                                }
+                            },
+                            {
+                                "variable": "memoryRequest",
+                                "label": "Requested memory",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "256Mi"
+                                }
+                            },
+                            {
+                                "variable": "cpuLimit",
+                                "label": "CPU limit",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "2"
+                                }
+                            },
+                            {
+                                "variable": "memoryLimit",
+                                "label": "Memory limit",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "2Gi"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "service",
+                    "label": "Service",
+                    "group": "Service",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "type",
+                                "label": "Service type",
+                                "schema": {
+                                    "type": "string",
+                                    "default": "ClusterIP",
+                                    "enum": [
+                                        {
+                                            "value": "ClusterIP",
+                                            "description": "ClusterIP"
+                                        },
+                                        {
+                                            "value": "NodePort",
+                                            "description": "NodePort"
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "variable": "nodePort",
+                                "label": "LAN NodePort",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 31821,
+                                    "min": 30000,
+                                    "max": 32767,
+                                    "show_if": [
+                                        [
+                                            "type",
+                                            "=",
+                                            "NodePort"
+                                        ]
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "ingress",
+                    "label": "Ingress",
+                    "group": "Ingress",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "host",
+                                "label": "Ingress host (optional)",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "className",
+                                "label": "Ingress class name",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "tlsSecret",
+                                "label": "Ingress TLS Secret",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "ocr",
+                    "label": "OCR",
+                    "group": "OCR",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "frames",
+                                "label": "Frames to sample (0 disables OCR)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 0,
+                                    "min": 0,
+                                    "max": 12
+                                }
+                            },
+                            {
+                                "variable": "minimum",
+                                "label": "Minimum detected text length",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 24,
+                                    "min": 1,
+                                    "max": 512
+                                }
+                            },
+                            {
+                                "variable": "confidence",
+                                "label": "Minimum OCR word confidence",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 65,
+                                    "min": 0,
+                                    "max": 100
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "triage",
+                    "label": "Triage",
+                    "group": "Triage",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "similarityPercent",
+                                "label": "Weight of name similarity (%)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 92,
+                                    "min": 50,
+                                    "max": 100
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "archive",
+                    "label": "Archives",
+                    "group": "Archives",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "formats",
+                                "label": "Extract supported formats (comma-separated, blank disables)",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "maxGiB",
+                                "label": "Maximum total unpacked size (GiB)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 16,
+                                    "min": 1,
+                                    "max": 256
+                                }
+                            },
+                            {
+                                "variable": "reserveGiB",
+                                "label": "Minimum free space after extraction (GiB)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 2,
+                                    "min": 0,
+                                    "max": 256
+                                }
+                            },
+                            {
+                                "variable": "timeout",
+                                "label": "Maximum extraction time (seconds)",
+                                "schema": {
+                                    "type": "int",
+                                    "default": 120,
+                                    "min": 1,
+                                    "max": 900
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "qbittorrent",
+                    "label": "qBittorrent",
+                    "group": "qBittorrent",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "url",
+                                "label": "qBittorrent WebUI URL (optional)",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "authSecret",
+                                "label": "Existing Secret with QBIT_USERNAME and QBIT_PASSWORD",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            },
+                            {
+                                "variable": "requireComplete",
+                                "label": "Require completed torrents for mapped sources",
+                                "schema": {
+                                    "type": "boolean",
+                                    "default": true
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "variable": "metadata",
+                    "label": "Metadata",
+                    "group": "Metadata",
+                    "schema": {
+                        "type": "dict",
+                        "attrs": [
+                            {
+                                "variable": "tmdbSecret",
+                                "label": "Existing Secret with TMDB_TOKEN (optional)",
+                                "schema": {
+                                    "type": "string",
+                                    "default": ""
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "app_metadata": null,
+        "changelog": "<p>O formul\u00e1rio mascara a refer\u00eancia ao Secret do agente de IA.</p>"
+    },
     "0.2.43": {
         "version": "0.2.43",
         "human_version": "0.2.42_0.2.43",

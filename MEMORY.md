@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.43 (app 0.2.42) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.44 (app 0.2.42) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1344,3 +1344,9 @@
 - A imagem foi iniciada isoladamente sem acesso ao Gateway e
   respondeu HTTP 200 em /health. No NAS, a porta 31821 não respondeu.
   O aviso No Pools Found permanece sem diagnóstico confirmado.
+
+## Anime Organizer — referência de IA mascarada
+
+- O chart 0.2.44 usa private: true no campo de referência ao Secret de IA.
+  O formulário continua recebendo o nome do Secret. Imagem 0.2.42.
+  O esquema foi validado e os 77 testes do catálogo passaram.

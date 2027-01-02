@@ -184,7 +184,8 @@ estáveis 1.x e confirma o digest da imagem oficial.
   quando configurado, consulta o agente pela API OpenAI compatível.
   A seleção automática usa as evidências de legenda, vídeo e áudio.
   `POST /api/ai/test` exercita a mesma validação com um título fictício.
-  No chart, a referência ao Secret de IA é opcional no workload.
+  No chart, a referência ao Secret de IA é opcional no workload e o
+  formulário mascara o nome em questions.yaml.
 - A aba Substituições consulta `GET /api/replacements`. A seleção explícita
   cria uma tarefa `replace_hevc`. `replacements.py` verifica arquivos,
   codecs, integridade e guarda um backup antes da publicação.
