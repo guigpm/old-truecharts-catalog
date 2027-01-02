@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.44 (app 0.2.42) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.45 (app 0.2.42) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1350,3 +1350,10 @@
 - O chart 0.2.44 usa private: true no campo de referência ao Secret de IA.
   O formulário continua recebendo o nome do Secret. Imagem 0.2.42.
   O esquema foi validado e os 77 testes do catálogo passaram.
+
+## Anime Organizer — token configurado pela interface
+
+- Chart 0.2.45 aceita Gateway API key em campo mascarado e cria o
+  Secret que fornece AI_API_KEY. A referência externa é alternativa
+  para instalações existentes. Imagem 0.2.42 reutilizada.
+  Validados os três modos do manifesto e os 77 testes do catálogo.

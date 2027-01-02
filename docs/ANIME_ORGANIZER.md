@@ -561,3 +561,7 @@ O teste funciona em modo TESTE e usa um título fictício.
 A partir do chart 0.2.43, a referência ao Secret de IA é opcional para
 inicializar o pod. Depois de corrigir ou criar o Secret, reinicie o pod
 para carregar a credencial e use **Testar agente**.
+
+A partir do chart 0.2.45, cole o token em **Ai → Gateway API key**.
+O chart administra o Secret e usa esse campo antes de uma eventual
+referência externa. O formulário mascara o token.
