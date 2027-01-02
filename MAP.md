@@ -183,7 +183,7 @@ estáveis 1.x e confirma o digest da imagem oficial.
 - `identity.py` valida aliases do AniList contra as pastas locais e,
   quando configurado, consulta o agente pela API OpenAI compatível.
   A seleção automática usa as evidências de legenda, vídeo e áudio.
-  `POST /api/ai/test` exercita a mesma validação com um título fictício.
+  `POST /api/ai/test` exercita a mesma validação com um alias conhecido.
   O cliente solicita resposta estruturada e valida o JSON e o índice.
   O chart cria um Secret de IA a partir do campo mascarado Gateway API
   key. A referência externa opcional continua disponível no workload.

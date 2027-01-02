@@ -2,7 +2,7 @@
 
 ## Resumo atual
 
-- O Anime Organizer chart 0.2.46 (app 0.2.43) está preparado para homologação em datasets isolados.
+- O Anime Organizer chart 0.2.47 (app 0.2.44) está preparado para homologação em datasets isolados.
   O painel tem histórico pesquisável, tempos em horas e consulta por
   SHA-256. O estado persistente de `/data` guarda evidência de vídeos
   analisados, inclusive em TESTE. O chart usa GHCR por padrão e Harbor
@@ -1366,4 +1366,14 @@
 - Suite local passou 57 testes, com dois FFmpeg reservados à CI.
   Houve teste de resposta alternativa e de truncamento.
 - Chart 0.2.46 usa app 0.2.43. Falta repetir Testar agente no NAS.
+  Validados os 77 testes do catálogo e o mesmo digest no GHCR e Harbor.
+
+## Anime Organizer — verificação semântica do agente
+
+- O testador usa Gochiusa com o título canônico e um candidato distinto.
+  Mensagens distinguem JSON válido com resultado incerto, anime novo
+  e associação incorreta. A validação operacional considera aliases
+  fornecidos como evidência explícita.
+- Suite local passou 57 casos, com dois FFmpeg reservados à CI.
+  Falta verificar o resultado com o modelo no NAS.
   Validados os 77 testes do catálogo e o mesmo digest no GHCR e Harbor.
